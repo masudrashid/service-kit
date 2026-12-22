@@ -1,5 +1,2 @@
-Django>=5.2,<5.3
-wagtail>=6.4,<7.0
-python-dotenv>=1.0,<2.0
-psycopg[binary]>=3.2,<4.0
-Pillow>=10.0
+# Kept for tools that expect a top-level requirements file.
+-r requirements/base.txt

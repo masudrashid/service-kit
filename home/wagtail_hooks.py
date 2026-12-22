@@ -1,6 +1,7 @@
+from django.urls import reverse
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
-from django.urls import reverse
+
 
 @hooks.register("register_admin_menu_item")
 def register_enquiries_menu():

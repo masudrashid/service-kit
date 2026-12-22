@@ -1,0 +1,35 @@
+[project]
+name = "servicekit"
+version = "0.1.0"
+description = "ServiceKit: reusable CMS-driven website template for service businesses (vehicle services first)."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["**/migrations/**", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM"]
+ignore = [
+    "E501",   # long lines are allowed in templates-adjacent strings; formatter handles code
+    "S101",   # assert is fine in tests
+    "DJ001",  # CharField null=True is a deliberate choice where used
+]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F403", "F405"]
+"tests/**" = ["S105", "S106"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "home"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["home", "config"]
+omit = ["*/migrations/*"]

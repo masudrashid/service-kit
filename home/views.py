@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
+
 from .models import Enquiry
+
 
 @require_POST
 def enquiry(request):
