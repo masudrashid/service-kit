@@ -14,6 +14,11 @@ Work in phases; each ends with a runnable site and passing tests. Issue IDs refe
 - ruff config, pytest config, a smoke test; optional pre-commit + GitHub Actions CI.
 - **Done when:** `pytest` passes in CI; `ruff check` is clean.
 
+## Demo hosting on Render ✅ ready 2026-12-22
+This uses the free Render plan via `render.yaml`. It is a self-resetting SQLite demo (README > Demo hosting on Render).
+Left for Phase 6: `client_ip` trusts the leftmost X-Forwarded-For entry, which a client can spoof. On EC2, read the entry
+added by nginx instead.
+
 ## Demo 1 — first client demo ✅ done 2026-12-22
 The demo uses real car wash photos (free Pexels stock, in `home/demo_assets/carwash/`, imported by `seed_demo`, which also upgrades
 old placeholder images in place). It also adds:

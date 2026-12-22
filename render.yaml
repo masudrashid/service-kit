@@ -1,0 +1,37 @@
+# Render Blueprint: self-resetting demo on the free plan.
+# SQLite + demo photos are created at build time and baked into the deploy; the free plan's disk is
+# ephemeral, so admin edits last until the service restarts or sleeps (~15 min idle), then the demo resets.
+# Production hosting is AWS EC2 (see README / docs/ROADMAP.md Phase 6), not this file.
+services:
+  - type: web
+    name: shineworks-demo
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: bash bin/render-build.sh
+    startCommand: bash bin/render-start.sh
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SERVE_MEDIA
+        value: "true"
+      - key: TRUST_X_FORWARDED_FOR
+        value: "true"
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.console.EmailBackend
+      - key: WEB_CONCURRENCY
+        value: "2"
+      # Asked for when you create the Blueprint (not stored in git):
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: DEMO_WHATSAPP
+        sync: false
+      # Optional: DJANGO_SUPERUSER_EMAIL, DEMO_PHONE, DEMO_EMAIL can be added in the dashboard.

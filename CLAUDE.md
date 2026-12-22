@@ -25,6 +25,8 @@ next is Phase 2 (restructure). See `docs/ROADMAP.md` and `docs/ISSUES.md`.
 - SQLite in dev, PostgreSQL in prod (`DB_ENGINE=postgres` in `.env`)
 - Config via `.env` loaded by `python-dotenv` in `config/settings/base.py`
 - **Hosting: AWS EC2** (nginx + gunicorn; RDS Postgres, S3/CloudFront, SES). **One deployment per client business.**
+- **Interim demo hosting: Render free** (`render.yaml`, `bin/render-*.sh`): self-resetting SQLite demo, deploys `main`.
+  WhiteNoise serves static files (prod settings only); `SERVE_MEDIA=true` makes Django serve media (demo only).
 - **Booking = enquiry form + WhatsApp only.** No slot scheduling unless the user asks.
   (These decisions are recorded in `docs/PROJECT_CONTEXT.md` → Decisions.)
 
