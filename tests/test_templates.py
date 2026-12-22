@@ -57,3 +57,21 @@ def test_theme_color_validation(seeded):
     business.primary_color = "red;} body{display:none"
     with pytest.raises(ValidationError):
         business.full_clean()
+
+
+def test_accent_headline_splits_and_escapes():
+    from home.templatetags.home_tags import accent_headline
+
+    assert (
+        accent_headline("A cleaner car. A better drive.") == "A cleaner car.<br><span>A better drive.</span>"
+    )
+    assert accent_headline("One line only") == "One line only"
+    assert "<script>" not in accent_headline("Hi. <script>x</script>")
+
+
+@pytest.mark.django_db
+def test_homepage_renders_demo_photos(client, seeded):
+    html = client.get("/").content.decode()
+    assert 'fetchpriority="high"' in html
+    assert html.count('loading="lazy"') >= 9  # 3 service + 6 gallery images
+    assert "SUV covered in snow foam" in html  # gallery alt text comes from the image title

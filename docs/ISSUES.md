@@ -11,6 +11,14 @@ Mark items `✅ fixed (…)` when done; don't delete them.
 left by earlier failed `seed_demo` runs that had no transaction. The new `seed_demo` repairs it automatically.
 Wagtail was upgraded 6.4 → 7.4 LTS (6.4 had no security support left). BUG-05 is partly done: the hero `secondary_label` is now rendered.
 
+**Demo 1 polish (branch `demo-1`)** partly fixed BUG-04, BUG-05, PERF-01, PERF-03 and A11Y-01, as follows:
+- Real demo photos.
+- Lazy images with width/height and WebP renditions; the hero uses `fetchpriority`.
+- Gallery lightbox.
+- Sticky header.
+- Brand letter, title and meta description come from settings; the social links render; the hero counter and proof badges are gone.
+- SVG WhatsApp icon; image titles are used as alt text; minimum font sizes were raised.
+
 ## P0 — blockers
 
 | ID | Issue | Where | Fix |

@@ -16,7 +16,7 @@ mobile mechanic, tyre/battery, towing). The **Car Wash** site ("ShineWorks", Ban
 first reference implementation. Admins must be able to change colours, logo, images, menus, pages, headlines
 and text **without code**. The public site must look **flashy/premium and load fast** (inspiration: arabwood.ae).
 
-Product name: **ServiceKit** (placeholder). Status: Phases 0–1 done (tooling, Wagtail 7.4 LTS, blockers fixed);
+Product name: **ServiceKit** (placeholder). Status: Phases 0–1 done (tooling, Wagtail 7.4 LTS, blockers fixed), plus Demo 1 polish (real photos, motion);
 next is Phase 2 (restructure). See `docs/ROADMAP.md` and `docs/ISSUES.md`.
 
 ## Stack
@@ -36,8 +36,9 @@ home/models.py                       ALL models: StreamField blocks, HomePage, S
                                      BusinessSettings (site setting), Enquiry (snippet)
 home/forms.py, home/views.py         EnquiryForm (validation, honeypot) + POST handler (safe redirect,
                                      rate limit, email notify, session-stashed errors)
-home/templatetags/home_tags.py       whatsapp_url, service_enquiry_message, css_color, enquiry_form
-home/management/commands/seed_demo.py idempotent demo seed (transactional; repairs tree; placeholder images)
+home/templatetags/home_tags.py       whatsapp_url, service_enquiry_message, css_color, enquiry_form, accent_headline
+home/management/commands/seed_demo.py idempotent demo seed (transactional; repairs tree; imports photos)
+home/demo_assets/carwash/            demo photos (Pexels licence, CREDITS.md); replace with client photos
 tests/                               pytest suite (seed, enquiry, templates, settings, smoke)
 templates/base.html                  header/nav/footer/WhatsApp float, CSS vars from settings
 templates/home/*.html                page templates; blocks rendered via if/elif chains
@@ -91,4 +92,6 @@ Git: `main` holds released work; do phase work on a branch (e.g. `phase-2`) and 
 - `{{ x|default:"a"|add:y }}` applies `add` after `default`, which corrupts custom values. Use a template tag.
 - All WhatsApp links go through `{% whatsapp_url number message as url %}`; never hand-build `wa.me` URLs.
 - Theme colours reach CSS only through the `css_color` filter (plus the model's hex validator).
+- Motion (hero entrance, `.reveal`) only hides content under `html.js`, so pages work without JS; all motion is off
+  under `prefers-reduced-motion`. Keep that pattern.
 - `db.sqlite3` in the repo folder is the user's local DB. Don't delete or reseed it without asking; test against a copy.

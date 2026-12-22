@@ -14,6 +14,17 @@ Work in phases; each ends with a runnable site and passing tests. Issue IDs refe
 - ruff config, pytest config, a smoke test; optional pre-commit + GitHub Actions CI.
 - **Done when:** `pytest` passes in CI; `ruff check` is clean.
 
+## Demo 1 — first client demo ✅ done 2026-12-22
+The demo uses real car wash photos (free Pexels stock, in `home/demo_assets/carwash/`, imported by `seed_demo`, which also upgrades
+old placeholder images in place). It also adds:
+- A two-line accent headline and hero entrance animation.
+- A service marquee.
+- Reveal-on-scroll and a bento gallery with a lightbox.
+- A sticky header, an SVG WhatsApp icon and a favicon.
+- Fixes for invisible dark buttons.
+
+These changes are still in the `home/` templates; Phase 2 moves them into per-block templates.
+
 ## Phase 1 — Fix blockers ✅ done 2026-12-22
 BUG-01 (idempotent seed that also seeds settings and demo images), SEC-01..04, BUG-02, BUG-03, BUG-06,
 CODE-02/03, README update.

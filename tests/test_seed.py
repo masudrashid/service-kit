@@ -53,3 +53,26 @@ def test_seed_sets_settings_without_overwriting():
     call_command("seed_demo", "--whatsapp", "8801700000000", verbosity=0)
     business.refresh_from_db()
     assert business.whatsapp_number == "8801811111111"
+
+
+@pytest.mark.django_db
+def test_seed_upgrades_legacy_placeholder_images():
+    import io
+
+    from django.core.files.images import ImageFile
+    from PIL import Image as PILImage
+    from wagtail.images.models import Image
+
+    buf = io.BytesIO()
+    PILImage.new("RGB", (40, 30), "black").save(buf, "JPEG")
+    legacy = Image(title="Demo hero")
+    legacy.file = ImageFile(io.BytesIO(buf.getvalue()), name="demo-hero.jpg")
+    legacy.save()
+    legacy.tags.add("demo")
+
+    call_command("seed_demo", verbosity=0)
+
+    legacy.refresh_from_db()
+    assert legacy.title == "Snow foam wash in the detailing bay"
+    assert legacy.width == 1920
+    assert Image.objects.count() == 10

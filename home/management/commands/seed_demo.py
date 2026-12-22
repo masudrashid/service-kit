@@ -1,75 +1,66 @@
-"""Create the ShineWorks car wash demo: homepage, default Site, business settings and placeholder images.
+"""Create the ShineWorks car wash demo: homepage, default Site, business settings and demo photos.
 
 Safe to run repeatedly: it only creates what is missing and never overwrites edited content.
+Demo photos live in home/demo_assets/carwash/ (free Pexels photos, see CREDITS.md there).
 """
 
-import io
+from pathlib import Path
 
 from django.core.files.images import ImageFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from PIL import Image as PILImage
-from PIL import ImageDraw, ImageFilter, ImageFont
 from wagtail.images.models import Image
 from wagtail.models import Page, Site
 
 from home.models import BusinessSettings, HomePage
 
 DEMO_TAG = "demo"
+ASSET_DIR = Path(__file__).resolve().parents[2] / "demo_assets" / "carwash"
 
-# (title, size, label) — generated placeholder art, replace with real photos in the admin.
-HERO_IMAGE = ("Demo hero", (1800, 1100), "")  # no label: the hero headline sits on top
+# (asset file, image title, legacy title). The legacy title matches the generated placeholder art
+# that earlier versions of this command created; such images get the real photo swapped in.
+HERO_IMAGE = ("hero-foam-bay.jpg", "Snow foam wash in the detailing bay", "Demo hero")
 SERVICE_IMAGES = [
-    ("Demo service exterior", (1200, 800), "EXTERIOR"),
-    ("Demo service interior", (1200, 800), "INTERIOR"),
-    ("Demo service detailing", (1200, 800), "DETAILING"),
+    ("service-exterior.jpg", "Exterior foam wash", "Demo service exterior"),
+    ("service-interior.jpg", "Interior detailing", "Demo service interior"),
+    ("service-detailing.jpg", "Machine polishing", "Demo service detailing"),
 ]
-GALLERY_IMAGES = [(f"Demo gallery {i}", (1200, 975), f"FINISH {i:02d}") for i in range(1, 7)]
+GALLERY_IMAGES = [
+    ("gallery-snow-foam-suv.jpg", "SUV covered in snow foam", "Demo gallery 1"),
+    ("gallery-foam-glass.jpg", "Foam on glass and mirror", "Demo gallery 2"),
+    ("gallery-final-dry.jpg", "Final dry on a white sports car", "Demo gallery 3"),
+    ("gallery-wheel-rinse.jpg", "Wheel and tyre foam rinse", "Demo gallery 4"),
+    ("gallery-machine-polish.jpg", "Machine polish on the bonnet", "Demo gallery 5"),
+    ("gallery-wash-tunnel.jpg", "Car in the wash tunnel", "Demo gallery 6"),
+]
 
 
-def placeholder_jpeg(size, label, hue_shift=0) -> bytes:
-    """A dark, glossy gradient with a soft glow and a label: on-brand placeholder art."""
-    width, height = size
-    img = PILImage.new("RGB", size)
-    draw = ImageDraw.Draw(img)
-    top = (8, 13, 22)
-    bottom = (18 + hue_shift, 62, 85 + hue_shift // 2)
-    for y in range(height):
-        t = y / height
-        draw.line([(0, y), (width, y)], fill=tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
-    glow = PILImage.new("RGB", size, (0, 0, 0))
-    gdraw = ImageDraw.Draw(glow)
-    cx, cy, r = int(width * 0.68), int(height * 0.45), int(min(size) * 0.42)
-    gdraw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(33, 199, 243))
-    glow = glow.filter(ImageFilter.GaussianBlur(radius=min(size) // 6))
-    img = PILImage.blend(img, glow, 0.35)
-    draw = ImageDraw.Draw(img)
-    # A sweeping highlight line, like a reflection on paint.
-    draw.arc(
-        [int(-width * 0.2), int(height * 0.35), int(width * 1.2), int(height * 1.6)],
-        200,
-        330,
-        fill=(184, 255, 92),
-        width=4,
-    )
-    font = ImageFont.load_default(size=max(28, width // 18))
-    if label:
-        draw.text((int(width * 0.06), int(height * 0.78)), label, font=font, fill=(245, 247, 250))
-    buffer = io.BytesIO()
-    img.save(buffer, format="JPEG", quality=82, optimize=True, progressive=True)
-    return buffer.getvalue()
+def _attach_file(image: Image, asset: str) -> None:
+    path = ASSET_DIR / asset
+    with path.open("rb") as fh:
+        image.file = ImageFile(fh, name=asset)
+        image.file_size = None
+        image.file_hash = ""
+        image.focal_point_x = image.focal_point_y = None
+        image.focal_point_width = image.focal_point_height = None
+        image.save()
 
 
-def get_or_create_image(title, size, label, hue_shift=0) -> Image:
+def get_or_create_image(asset, title, legacy_title) -> tuple[Image, bool]:
+    """Return (image, changed). Reuses an image by title; upgrades old generated placeholders."""
     existing = Image.objects.filter(title=title).first()
     if existing:
-        return existing
-    filename = title.lower().replace(" ", "-") + ".jpg"
+        return existing, False
+    legacy = Image.objects.filter(title=legacy_title, tags__name=DEMO_TAG).first()
+    if legacy:
+        legacy.renditions.all().delete()
+        legacy.title = title
+        _attach_file(legacy, asset)
+        return legacy, True
     image = Image(title=title)
-    image.file = ImageFile(io.BytesIO(placeholder_jpeg(size, label, hue_shift)), name=filename)
-    image.save()
+    _attach_file(image, asset)
     image.tags.add(DEMO_TAG)
-    return image
+    return image, True
 
 
 def homepage_body(hero, services, gallery):
@@ -173,6 +164,11 @@ def homepage_body(hero, services, gallery):
                         "customer": "Returning customer",
                         "detail": "Full detailing",
                     },
+                    {
+                        "quote": "Booked on WhatsApp in two minutes. The interior smells and looks brand new.",
+                        "customer": "Weekly regular",
+                        "detail": "Interior detailing",
+                    },
                 ],
             },
         ),
@@ -188,7 +184,7 @@ def homepage_body(hero, services, gallery):
 
 
 class Command(BaseCommand):
-    help = "Create the demo homepage, default site, business settings and placeholder images (idempotent)."
+    help = "Create the demo homepage, default site, business settings and demo photos (idempotent)."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -199,7 +195,7 @@ class Command(BaseCommand):
             "--email", default="", help="Business email (also receives enquiry notifications)."
         )
         parser.add_argument("--hostname", default="localhost", help="Hostname for the default Wagtail Site.")
-        parser.add_argument("--no-images", action="store_true", help="Skip generating placeholder images.")
+        parser.add_argument("--no-images", action="store_true", help="Skip importing the demo photos.")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -209,8 +205,14 @@ class Command(BaseCommand):
         root = Page.get_first_root_node()  # re-read: treebeard caches numchild/paths on the instance
 
         home = HomePage.objects.first()
+        # Import photos for a new homepage, or to upgrade placeholders from an older seed; otherwise leave
+        # the image library alone.
+        images = None
+        if not options["no_images"] and (home is None or Image.objects.filter(tags__name=DEMO_TAG).exists()):
+            images = self.import_images()
+
         if home is None:
-            home = self.create_homepage(root, with_images=not options["no_images"])
+            home = self.create_homepage(root, images)
             self.stdout.write(self.style.SUCCESS(f"Created demo homepage '{home.title}'."))
         else:
             self.stdout.write(f"Homepage '{home.title}' already exists; leaving its content unchanged.")
@@ -247,12 +249,24 @@ class Command(BaseCommand):
                 page.delete()
                 self.stdout.write("Removed Wagtail's default 'Welcome' page.")
 
-    def create_homepage(self, root, with_images: bool) -> HomePage:
-        hero, services, gallery = None, [None, None, None], []
-        if with_images:
-            hero = get_or_create_image(*HERO_IMAGE)
-            services = [get_or_create_image(*spec, hue_shift=i * 12) for i, spec in enumerate(SERVICE_IMAGES)]
-            gallery = [get_or_create_image(*spec, hue_shift=i * 8) for i, spec in enumerate(GALLERY_IMAGES)]
+    def import_images(self):
+        changed = 0
+
+        def load(spec):
+            nonlocal changed
+            image, was_changed = get_or_create_image(*spec)
+            changed += was_changed
+            return image
+
+        hero = load(HERO_IMAGE)
+        services = [load(spec) for spec in SERVICE_IMAGES]
+        gallery = [load(spec) for spec in GALLERY_IMAGES]
+        if changed:
+            self.stdout.write(self.style.SUCCESS(f"Imported {changed} demo photo(s)."))
+        return hero, services, gallery
+
+    def create_homepage(self, root, images) -> HomePage:
+        hero, services, gallery = images or (None, [None, None, None], [])
         body = homepage_body(hero, services, gallery)
         if not gallery:
             body = [block for block in body if block[0] != "gallery"]  # gallery needs at least one image

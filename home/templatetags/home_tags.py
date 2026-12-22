@@ -2,6 +2,7 @@ import re
 from urllib.parse import quote
 
 from django import template
+from django.utils.html import conditional_escape, format_html
 
 from home.forms import EnquiryForm
 
@@ -47,3 +48,19 @@ def enquiry_form(context):
     form = EnquiryForm(data=stashed.get("data", {}))
     form.is_valid()  # recompute errors for display
     return form
+
+
+HEADLINE_SPLIT = re.compile(r"^(.+?[.!?])\s+(\S.*)$", re.DOTALL)
+
+
+@register.filter
+def accent_headline(value):
+    """Two-line headline: 'A cleaner car. A better drive.' -> 'A cleaner car.<br><span>A better drive.</span>'.
+
+    Splits after the first sentence; the second part gets the accent style. Text is escaped.
+    """
+    text = str(value or "")
+    match = HEADLINE_SPLIT.match(text)
+    if not match:
+        return conditional_escape(text)
+    return format_html("{}<br><span>{}</span>", match.group(1), match.group(2))
