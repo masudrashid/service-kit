@@ -62,11 +62,13 @@ users and permissions, preview before publish (Wagtail provides this natively).
 2. **Booking depth:** **enquiry / request-a-slot form + WhatsApp** only. Real slot-based scheduling (availability,
    time slots, SMS confirmations) is a later optional module. Don't build it without asking.
 3. **CSS approach:** **plain CSS with design tokens, no Node/Tailwind build step**. Split into token and component files.
-4. **Hosting:** **AWS, for now** (the user may revisit). Target: S3 for media + static (or WhiteNoise for static),
-   CloudFront CDN, RDS PostgreSQL, SES for email. Compute choice (Lightsail / EC2 / ECS Fargate / App Runner)
-   is still open; pick the simplest that fits per-client deployments and propose it in Phase 6. Keep the
-   app host-agnostic (12-factor env config, Docker image) so a cheaper host can be swapped in later.
+4. **Hosting:** **AWS EC2, for now** (the user may revisit). Target: EC2 running nginx + gunicorn,
+   RDS PostgreSQL (or Postgres on the instance for small clients, decided in Phase 6), S3 for media,
+   WhiteNoise or S3 + CloudFront for static, SES for email. Keep the app host-agnostic
+   (12-factor env config, Docker image) so a cheaper host can be swapped in later.
+5. **Product name:** **ServiceKit** (placeholder; the user asked for "something simple for now"). Vertical:
+   "ServiceKit, Vehicle Services template". The demo brand "ShineWorks" is separate and stays as demo content.
 
 ## Still open
-- **Product name / brand** for the template itself (currently only the demo brand "ShineWorks" exists).
-- **AWS compute service** and per-client cost target (decide in Phase 6).
+- Final product name (ServiceKit is a placeholder).
+- Per-client EC2 sizing / cost target, and RDS vs Postgres on the instance (decide in Phase 6).

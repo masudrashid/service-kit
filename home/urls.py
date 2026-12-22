@@ -2,4 +2,4 @@ from django.urls import path
 
 from . import views
 
-urlpatterns = [path("enquiry/", views.enquiry, name="enquiry")]
+urlpatterns = [path("", views.enquiry, name="enquiry")]

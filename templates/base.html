@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags %}
+{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags home_tags %}
 {% get_settings %}
 <!doctype html>
 <html lang="en">
@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <style>
     :root {
-      --primary: {{ settings.home.BusinessSettings.primary_color|default:'#21c7f3' }};
-      --accent: {{ settings.home.BusinessSettings.accent_color|default:'#b8ff5c' }};
-      --dark: {{ settings.home.BusinessSettings.dark_color|default:'#080d16' }};
+      --primary: {{ settings.home.BusinessSettings.primary_color|css_color:'#21c7f3' }};
+      --accent: {{ settings.home.BusinessSettings.accent_color|css_color:'#b8ff5c' }};
+      --dark: {{ settings.home.BusinessSettings.dark_color|css_color:'#080d16' }};
     }
   </style>
   {% block extra_head %}{% endblock %}
@@ -38,11 +38,11 @@
 </header>
 
 {% if messages %}
-<div class="messages">{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}</div>
+<div class="messages" role="status">{% for message in messages %}<div class="message{% if message.tags %} message-{{ message.tags }}{% endif %}">{{ message }}</div>{% endfor %}</div>
 {% endif %}
 <main>{% block content %}{% endblock %}</main>
 
-<footer class="site-footer" id="contact">
+<footer class="site-footer" id="site-footer">
   <div class="footer-top">
     <div><a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>{{ settings.home.BusinessSettings.business_name|default:"SHINEWORKS" }}</span></a>
       <p>{{ settings.home.BusinessSettings.tagline|default:"Premium car care, made effortless." }}</p></div>
@@ -56,9 +56,9 @@
   <div class="footer-bottom"><span>© {% now "Y" %} {{ settings.home.BusinessSettings.business_name|default:"ShineWorks" }}. All rights reserved.</span><span>Made for the love of a spotless drive.</span></div>
 </footer>
 
-{% if settings.home.BusinessSettings.whatsapp_number %}
-<a class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"
- href="https://wa.me/{{ settings.home.BusinessSettings.whatsapp_number }}?text={{ settings.home.BusinessSettings.whatsapp_message|urlencode }}">
+{% whatsapp_url settings.home.BusinessSettings.whatsapp_number settings.home.BusinessSettings.whatsapp_message as wa_url %}
+{% if wa_url %}
+<a class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" href="{{ wa_url }}">
   <span class="wa-icon">◉</span><span class="wa-label">Chat with us</span>
 </a>
 {% endif %}

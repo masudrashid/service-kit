@@ -1,3 +1,5 @@
+from django import forms
+from django.core.validators import RegexValidator
 from django.db import models
 from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
@@ -162,6 +164,17 @@ class StandardPage(Page):
     parent_page_types = ["home.HomePage", "home.StandardPage"]
 
 
+hex_color_validator = RegexValidator(
+    regex=r"^#[0-9a-fA-F]{6}$",
+    message="Enter a colour as #RRGGBB, for example #21c7f3.",
+)
+whatsapp_number_validator = RegexValidator(
+    regex=r"^[1-9][0-9]{7,14}$",
+    message="Digits only, in international format without + or spaces, for example 8801712345678.",
+)
+COLOR_WIDGET = forms.TextInput(attrs={"type": "color"})
+
+
 @register_setting
 class BusinessSettings(BaseSiteSetting):
     business_name = models.CharField(max_length=120, default="ShineWorks")
@@ -170,7 +183,10 @@ class BusinessSettings(BaseSiteSetting):
         "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     whatsapp_number = models.CharField(
-        max_length=30, blank=True, help_text="International format, digits only. Example: 8801XXXXXXXXX"
+        max_length=30,
+        blank=True,
+        validators=[whatsapp_number_validator],
+        help_text="International format, digits only. Example: 8801XXXXXXXXX",
     )
     whatsapp_message = models.CharField(
         max_length=250, default="Hello! I'd like to know more about your car wash services."
@@ -178,9 +194,9 @@ class BusinessSettings(BaseSiteSetting):
     phone = models.CharField(max_length=40, blank=True)
     email = models.EmailField(blank=True)
     address = models.CharField(max_length=250, blank=True)
-    primary_color = models.CharField(max_length=20, default="#21c7f3")
-    accent_color = models.CharField(max_length=20, default="#b8ff5c")
-    dark_color = models.CharField(max_length=20, default="#080d16")
+    primary_color = models.CharField(max_length=7, default="#21c7f3", validators=[hex_color_validator])
+    accent_color = models.CharField(max_length=7, default="#b8ff5c", validators=[hex_color_validator])
+    dark_color = models.CharField(max_length=7, default="#080d16", validators=[hex_color_validator])
     instagram_url = models.URLField(blank=True)
     facebook_url = models.URLField(blank=True)
 
@@ -189,7 +205,11 @@ class BusinessSettings(BaseSiteSetting):
             [FieldPanel("business_name"), FieldPanel("tagline"), FieldPanel("logo")], heading="Brand"
         ),
         MultiFieldPanel(
-            [FieldPanel("primary_color"), FieldPanel("accent_color"), FieldPanel("dark_color")],
+            [
+                FieldPanel("primary_color", widget=COLOR_WIDGET),
+                FieldPanel("accent_color", widget=COLOR_WIDGET),
+                FieldPanel("dark_color", widget=COLOR_WIDGET),
+            ],
             heading="Theme colors",
         ),
         MultiFieldPanel(

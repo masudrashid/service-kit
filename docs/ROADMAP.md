@@ -7,14 +7,14 @@ site-config before adding features.** Restructuring now is cheap because there i
 
 Work in phases; each ends with a runnable site and passing tests. Issue IDs refer to `ISSUES.md`.
 
-## Phase 0 — Foundations (0.5–1 day)
+## Phase 0 — Foundations ✅ done 2026-12-22
 - `git init`, first commit of the starter as-is (baseline), `.gitattributes`, `.editorconfig`.
 - `requirements/base.txt`, `dev.txt` (ruff, pytest, pytest-django, coverage), pinned versions.
 - Upgrade to the current Wagtail LTS (7.x) while the codebase is tiny (CODE-04).
 - ruff config, pytest config, a smoke test; optional pre-commit + GitHub Actions CI.
 - **Done when:** `pytest` passes in CI; `ruff check` is clean.
 
-## Phase 1 — Fix blockers (1 day)
+## Phase 1 — Fix blockers ✅ done 2026-12-22
 BUG-01 (idempotent seed that also seeds settings and demo images), SEC-01..04, BUG-02, BUG-03, BUG-06,
 CODE-02/03, README update.
 - **Done when:** a fresh clone → `migrate` → `seed_demo` → `runserver` shows the full demo homepage;
@@ -56,8 +56,8 @@ CODE-02/03, README update.
 - **AWS** (decided): RDS PostgreSQL, S3 media via `django-storages` (+ static via WhiteNoise or S3),
   CloudFront CDN, SES email, CloudWatch logging, Sentry (optional), caching (fragment + CDN), RDS snapshots +
   S3 versioning for backups. Secrets in SSM Parameter Store / Secrets Manager.
-- Pick the compute option (Lightsail containers / EC2 / ECS Fargate / App Runner), weighing per-client
-  cost, since each business gets its own deployment. Propose it to the user before building infra.
+- Compute: **EC2** (decided). nginx (TLS via Let's Encrypt or an ALB + ACM) → gunicorn (systemd);
+  set `TRUST_X_FORWARDED_FOR=True`. Decide instance size and RDS vs on-instance Postgres per client cost.
 - Dockerfile + compose (web + db), gunicorn, deploy docs; infra as code (CDK/Terraform) so a new client stack
   is one command.
 - Editor roles: "Editor" group with no settings/users access; "Site admin" group.

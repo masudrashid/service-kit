@@ -1,102 +1,113 @@
-# ShineWorks — Vehicle Services Website Template
+# ServiceKit: Vehicle Services Website Template
 
-A reusable, CMS-driven Car Wash website starter built with Django, Wagtail, PostgreSQL-ready settings, and custom responsive CSS.
+A reusable, CMS-driven website template for vehicle-related service businesses, built with Django 5.2 LTS
+and Wagtail 7.4 LTS. The first reference site is **ShineWorks**, a demo car wash brand.
+
+Project context, known issues, architecture, design guidelines and the roadmap are in [`docs/`](docs/).
+Notes for AI assistants are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Included
-- Public Car Wash homepage and editable CMS pages
-- Wagtail admin for pages, content blocks, images, and site settings
-- Editable hero, service cards, pricing/packages, gallery, testimonials, contact details
-- Configurable floating WhatsApp button and service-specific enquiry links
-- Configurable branding colors, logo, phone, email, address, social links and WhatsApp number
-- Responsive layouts and lightweight CSS/JavaScript (no frontend build step required)
-- SQLite by default for quick local development; PostgreSQL configuration supported
+- Public car wash homepage and editable CMS pages (Wagtail StreamField sections)
+- Wagtail admin for pages, content blocks, images and business settings
+- Editable hero, service cards, pricing packages, gallery, testimonials and contact details
+- WhatsApp float button and per-service / per-package WhatsApp enquiry links
+- Validated enquiry form (honeypot, rate limit, email notification) with an admin inbox
+- Theme colours (validated, colour picker), logo, phone, email, address and social links
+- Lightweight CSS/JS with no frontend build step
+- SQLite for local development; PostgreSQL for production
 
 ## Requirements
-- Python 3.11+
-- pip
-- Optional: PostgreSQL 14+ for production-like local setup
+- Python 3.11 – 3.13
+- Optional: PostgreSQL 14+
 
 ## Quick start (Windows PowerShell)
 ```powershell
-py -3.11 -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements/dev.txt
 Copy-Item .env.example .env
-python manage.py makemigrations home
 python manage.py migrate
-python manage.py seed_demo
+python manage.py seed_demo --whatsapp 8801XXXXXXXXX   # the WhatsApp number is optional
 python manage.py createsuperuser
 python manage.py runserver
 ```
+
+## Quick start (Linux/macOS)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements/dev.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py seed_demo --whatsapp 8801XXXXXXXXX
+python manage.py createsuperuser
+python manage.py runserver
+```
+
 Open:
 - Website: http://127.0.0.1:8000/
 - Admin: http://127.0.0.1:8000/admin/
 
-## Quick start (Linux/macOS)
+`seed_demo` is safe to run more than once. It replaces Wagtail's default "Welcome" page, creates the demo
+homepage and placeholder images, points the default site at the homepage and fills in any empty business
+settings. It never overwrites content you have edited. Options: `--whatsapp`, `--phone`, `--email`,
+`--hostname`, `--no-images`.
+
+Do not run `makemigrations` as a setup step. Migrations are committed; run it only after changing models.
+
+## Development
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py makemigrations home
-python manage.py migrate
-python manage.py seed_demo
-python manage.py createsuperuser
-python manage.py runserver
+pytest                 # test suite (uses config.settings.test, in-memory SQLite)
+ruff check .           # lint
+ruff format .          # format
+python manage.py makemigrations --check --dry-run   # model/migration drift
 ```
+CI (`.github/workflows/ci.yml`) runs all of the above, plus `check --deploy` with production settings.
+
+## Settings modules
+| Module | Used by | Notes |
+|---|---|---|
+| `config.settings.dev` | `manage.py` (default) | DEBUG on, emails printed to the console |
+| `config.settings.prod` | `wsgi.py` / `asgi.py` (default) | Refuses to start without a strong `SECRET_KEY` and real `ALLOWED_HOSTS`; HTTPS/HSTS enabled |
+| `config.settings.test` | pytest | In-memory DB and storage |
+
+All configuration is read from environment variables or `.env`. See [`.env.example`](.env.example).
 
 ## First-time content setup
 1. Sign in at `/admin/`.
-2. Open **Settings → Site settings** and edit the business name, WhatsApp number, phone, email, address, and theme colors.
-3. Open **Pages** and edit the homepage. The homepage uses editable StreamField sections.
-4. Add service pages or ordinary pages using the Wagtail page explorer.
-5. Upload images through the Wagtail image library and select them in page fields/blocks.
-6. Add your own WhatsApp number in international format, digits only, e.g. `8801XXXXXXXXX`. Do not include `+`, spaces or hyphens.
+2. Open **Settings → Business settings** and edit the business name, WhatsApp number, phone, email,
+   address and theme colours.
+3. Open **Pages** and edit the homepage. Its sections are editable StreamField blocks.
+4. Replace the generated demo images (tagged `demo`) with real photos in **Images**.
+5. Enter WhatsApp numbers in international format, digits only, e.g. `8801XXXXXXXXX` (no `+`, spaces or hyphens).
 
-## WhatsApp behaviour
-- Floating WhatsApp button appears on all public pages.
-- Number and default greeting are editable in Site settings.
-- Service cards can provide their own pre-filled enquiry text.
-- If no WhatsApp number is configured, the floating button is hidden.
-- WhatsApp links open `https://wa.me/<number>?text=<encoded-message>`.
+## Enquiries
+- The form validates the name and phone number and keeps what the visitor typed if there are errors.
+- Notifications go to the business email from Business settings plus any addresses in `ENQUIRY_NOTIFICATION_EMAILS`.
+- Spam protection: a hidden honeypot field, plus a per-IP rate limit (`ENQUIRY_RATE_LIMIT` per
+  `ENQUIRY_RATE_WINDOW` seconds). Behind nginx, set `TRUST_X_FORWARDED_FOR=True`.
+- Enquiries are listed in the admin under **Enquiries**.
 
-## PostgreSQL (optional)
-Set these in `.env`:
-```env
-DB_ENGINE=postgres
-DB_NAME=carwash
-DB_USER=postgres
-DB_PASSWORD=your-password
-DB_HOST=127.0.0.1
-DB_PORT=5432
-```
-Then run migrations. Install `psycopg[binary]` (included in requirements).
-
-## Production checklist
-- Set `DEBUG=False` and a strong `SECRET_KEY`.
-- Set `ALLOWED_HOSTS` to your domain.
-- Configure HTTPS and secure cookies at your reverse proxy.
-- Use PostgreSQL and persistent media storage (S3-compatible storage recommended).
-- Run `python manage.py collectstatic`.
-- Configure backups for database and uploaded media.
-- Review Wagtail user permissions and create non-superuser editor accounts.
-- Configure email delivery for form notifications.
-- Replace demo imagery/content and add legally appropriate privacy/terms pages.
+## Production
+Target hosting is **AWS EC2** (nginx + gunicorn), with RDS PostgreSQL, S3/CloudFront and SES.
+Step-by-step deployment docs come in Roadmap Phase 6. Minimum checklist:
+- `DJANGO_SETTINGS_MODULE=config.settings.prod` (the wsgi/asgi default), a strong `SECRET_KEY`,
+  `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `WAGTAILADMIN_BASE_URL`.
+- Terminate HTTPS at nginx and forward `X-Forwarded-Proto`.
+- PostgreSQL (`DB_ENGINE=postgres`), persistent media storage, `python manage.py collectstatic`.
+- Configure SMTP/SES for enquiry notifications.
+- Backups for the database and media; non-superuser editor accounts.
+- Raise `SECURE_HSTS_SECONDS` to one year once HTTPS is confirmed.
 
 ## Project structure
 ```text
-config/                 Django project settings and URLs
-home/                   Homepage, content blocks, snippets, settings
-templates/              Public website templates
-static/css/             Responsive visual system
-static/js/              Lightweight interactions
-media/                  Local development uploads (created at runtime)
-manage.py
-requirements.txt
-.env.example
+config/                 settings (base/dev/prod/test), URLs, wsgi/asgi
+home/                   models, blocks, enquiry form/view, template tags, seed command
+templates/              public website templates
+static/css, static/js   visual system and small interactions
+tests/                  pytest suite
+docs/                   context, issues, architecture, design, roadmap
+requirements/           base.txt (runtime), dev.txt (tests and lint)
 ```
-
-## Notes
-This is a runnable starter, not a hosted deployment. The project uses editable Wagtail content rather than allowing arbitrary HTML editing, which is safer and easier to maintain. A booking request form is included as an enquiry capture starting point; production email/CRM delivery must be configured for your environment.
