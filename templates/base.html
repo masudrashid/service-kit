@@ -1,0 +1,66 @@
+{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags %}
+{% get_settings %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ settings.home.BusinessSettings.business_name|default:"ShineWorks" }} — Premium Car Care{% endblock %}</title>
+  <meta name="description" content="Premium car wash, detailing and vehicle care. Book your next clean with ShineWorks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <style>
+    :root {
+      --primary: {{ settings.home.BusinessSettings.primary_color|default:'#21c7f3' }};
+      --accent: {{ settings.home.BusinessSettings.accent_color|default:'#b8ff5c' }};
+      --dark: {{ settings.home.BusinessSettings.dark_color|default:'#080d16' }};
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">
+    {% if settings.home.BusinessSettings.logo %}
+      {% image settings.home.BusinessSettings.logo width-180 as logo_img %}
+      <img src="{{ logo_img.url }}" alt="{{ settings.home.BusinessSettings.business_name }}">
+    {% else %}
+      <span class="brand-mark">S</span><span>{{ settings.home.BusinessSettings.business_name|default:"SHINEWORKS" }}</span>
+    {% endif %}
+  </a>
+  <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  <nav class="main-nav">
+    <a href="/#services">Services</a><a href="/#packages">Packages</a><a href="/#gallery">Gallery</a><a href="/#contact">Contact</a>
+  </nav>
+  <a class="button button-small header-cta" href="/#contact">Get a quote <span>↗</span></a>
+</header>
+
+{% if messages %}
+<div class="messages">{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}</div>
+{% endif %}
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="site-footer" id="contact">
+  <div class="footer-top">
+    <div><a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>{{ settings.home.BusinessSettings.business_name|default:"SHINEWORKS" }}</span></a>
+      <p>{{ settings.home.BusinessSettings.tagline|default:"Premium car care, made effortless." }}</p></div>
+    <div><h4>Explore</h4><a href="/#services">Services</a><a href="/#packages">Packages</a><a href="/#gallery">Gallery</a></div>
+    <div><h4>Get in touch</h4>
+      {% if settings.home.BusinessSettings.phone %}<a href="tel:{{ settings.home.BusinessSettings.phone }}">{{ settings.home.BusinessSettings.phone }}</a>{% endif %}
+      {% if settings.home.BusinessSettings.email %}<a href="mailto:{{ settings.home.BusinessSettings.email }}">{{ settings.home.BusinessSettings.email }}</a>{% endif %}
+      {% if settings.home.BusinessSettings.address %}<span>{{ settings.home.BusinessSettings.address }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="footer-bottom"><span>© {% now "Y" %} {{ settings.home.BusinessSettings.business_name|default:"ShineWorks" }}. All rights reserved.</span><span>Made for the love of a spotless drive.</span></div>
+</footer>
+
+{% if settings.home.BusinessSettings.whatsapp_number %}
+<a class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"
+ href="https://wa.me/{{ settings.home.BusinessSettings.whatsapp_number }}?text={{ settings.home.BusinessSettings.whatsapp_message|urlencode }}">
+  <span class="wa-icon">◉</span><span class="wa-label">Chat with us</span>
+</a>
+{% endif %}
+<script src="{% static 'js/site.js' %}" defer></script>
+</body></html>
