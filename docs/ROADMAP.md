@@ -1,98 +1,45 @@
-# Roadmap / way forward
+# Roadmap
 
-> **Note:** written for the earlier Django/Wagtail version. Goals still apply; file, framework and command references do not.
-> See `ARCHITECTURE.md` for the current Node.js app.
+Rewritten 2026-12-29 for the Node.js app. The earlier Django plan is in git history. IDs refer to `ISSUES.md`.
+Each phase ends with a runnable site and passing tests.
 
-The ChatGPT starter is a reasonable **seed**, but it is about 15% of the requirement: 2 page types, 7 blocks,
-3 colours, hardcoded menus, no motion, and a broken first-run. Recommendation: **keep the stack (Django 5.2 +
-Wagtail, server-rendered, no build step), fix the blockers, then restructure into core / vehicle_services /
-site-config before adding features.** Restructuring now is cheap because there is no production data.
+## Done
+- **Foundations:** git, tests (`npm test`), CI on Node 24 and 26, Render demo config.
+- **Conversion to Node.js:** same public design and demo content; one template per block; every block works on every page.
+- **Admin:** dashboard, pages with live preview, photos, enquiries (search, reply), brand, colours, menus, SEO title and
+  description, password.
+- **Visitor features:** enquiry form, WhatsApp links, packages PDF, site search, 404 page.
+- **Motion:** hero entrance, reveal on scroll, service marquee, gallery lightbox, reduced-motion support.
 
-Work in phases; each ends with a runnable site and passing tests. Issue IDs refer to `ISSUES.md`.
+## Next 1: release the Node version
+- Merge `node-stack` into `main`. Render deploys `main`, so this replaces the Django demo if it is live there.
+- Check the first Render deploy (it has not been tried yet), including sign-in and the enquiry form over HTTPS.
+- **Done when:** the public demo URL runs the Node version and CI is green.
 
-## Phase 0 — Foundations ✅ done 2026-12-22
-- `git init`, first commit of the starter as-is (baseline), `.gitattributes`, `.editorconfig`.
-- `requirements/base.txt`, `dev.txt` (ruff, pytest, pytest-django, coverage), pinned versions.
-- Upgrade to the current Wagtail LTS (7.x) while the codebase is tiny (CODE-04).
-- ruff config, pytest config, a smoke test; optional pre-commit + GitHub Actions CI.
-- **Done when:** `pytest` passes in CI; `ruff check` is clean.
+## Next 2: admin control
+- Enquiries: status (new / contacted / booked) and CSV export (BUG-08).
+- Remaining fixed wording into settings (BUG-04). Theme: fonts, favicon, panel colours derived from the theme (GAP-02).
+- Editor role without access to settings (ADM-02). Page history or undo (ADM-01).
+- **Done when:** an admin can rebrand the site completely without touching code.
 
-## Demo hosting on Render ✅ ready 2026-12-22
-This uses the free Render plan via `render.yaml`. It is a self-resetting SQLite demo (README > Demo hosting on Render).
-Left for Phase 6: `client_ip` trusts the leftmost X-Forwarded-For entry, which a client can spoof. On EC2, read the entry
-added by nginx instead.
+## Next 3: complete car wash site
+- Blocks: stats, features / why us, before-and-after slider, FAQ, locations with hours and map (GAP-03).
+- Demo pages: About, Services, Pricing, Gallery, Contact, FAQ, Privacy and terms.
+- SEO: sitemap, robots.txt, Open Graph, `AutoWash` structured data (GAP-05).
+- Performance and accessibility: PERF-01, PERF-02, A11Y-01, A11Y-02.
+- **Done when:** the pages listed in `PROJECT_CONTEXT.md` exist and are editable, and Lighthouse mobile is at least
+  90 for performance and 95 for accessibility.
 
-## Demo 1 — first client demo ✅ done 2026-12-22
-The demo uses real car wash photos (free Pexels stock, in `home/demo_assets/carwash/`, imported by `seed_demo`, which also upgrades
-old placeholder images in place). It also adds:
-- A two-line accent headline and hero entrance animation.
-- A service marquee.
-- Reveal-on-scroll and a bento gallery with a lightbox.
-- A sticky header, an SVG WhatsApp icon and a favicon.
-- Fixes for invisible dark buttons.
+## Next 4: production on AWS EC2
+- nginx (HTTPS) in front of the app, systemd service, SES email, deploy guide, optional Dockerfile (TOOL-01).
+- Scheduled backups with a tested restore (OPS-01). Decide SQLite or PostgreSQL first (see `PROJECT_CONTEXT.md`).
+- **Done when:** a staging site runs over HTTPS and a restore from backup has been tested.
 
-These changes are still in the `home/` templates; Phase 2 moves them into per-block templates.
-
-## Phase 1 — Fix blockers ✅ done 2026-12-22
-BUG-01 (idempotent seed that also seeds settings and demo images), SEC-01..04, BUG-02, BUG-03, BUG-06,
-CODE-02/03, README update.
-- **Done when:** a fresh clone → `migrate` → `seed_demo` → `runserver` shows the full demo homepage;
-  `check --deploy` with prod settings has no warnings; tests cover the enquiry form and the redirect guard.
-
-## Phase 2 — Restructure to the target architecture (1–2 days)
-- Create `core/` and `vehicle_services/` (see ARCHITECTURE.md); move `home` → `core`; reset migrations (confirm first).
-- Per-block templates + `{% include_block %}`; shared block registry; `BasePage` with SEO fields.
-- Template tags: `whatsapp_url`, `theme_css`, `menu`.
-- **Done when:** the homepage renders identically through block templates; no if/elif block chains remain.
-
-## Phase 3 — Admin control (2–3 days) ← the core user requirement
-- Brand / Theme / Contact / Navigation / SEO / Features settings (validated colours, colour widget, font list,
-  presets, favicon, logo variants).
-- Menu management (header + footer columns, CTA), social links repeatable.
-- Snippets: Service, Package, Testimonial, FAQ, Location.
-- Enquiry inbox: `ModelViewSet`, status, filters, CSV export, email notification.
-- Remove every hardcoded string listed in BUG-04/05.
-- **Done when:** an admin can rebrand the site completely (name, logo, colours, fonts, menus, every headline)
-  without touching code, and preview before publishing.
-
-## Phase 4 — Design system and "flashy" front end (3–4 days)
-- Token-based CSS split into files; light + dark presets; self-hosted fonts.
-- Block catalogue from ARCHITECTURE.md: Stats, Features, ProcessSteps, BeforeAfter, Gallery+lightbox, FAQ,
-  TextMedia, Hero variants, EnquiryForm block, Locations/map.
-- Motion toolkit (DESIGN.md): reveals, count-ups, before/after, header transitions, reduced-motion support.
-- Responsive images (`{% picture %}`, AVIF/WebP, lazy loading), a11y fixes (A11Y-01/02).
-- **Done when:** Lighthouse mobile ≥ 90 perf / ≥ 95 a11y on the seeded homepage; the design review against
-  arabwood-style rhythm passes (user sign-off).
-
-## Phase 5 — Car Wash site complete (2 days)
-- Page types: Services index/detail, Pricing (package compare, vehicle-type tabs, add-ons), Gallery, Locations,
-  Contact, FAQ, About, Legal; custom 404/500.
-- SEO: OG tags, sitemap, robots.txt, `AutoWash` LocalBusiness JSON-LD, FAQPage JSON-LD.
-- Real demo photography (licensed or client-supplied) and polished copy.
-- **Done when:** all pages from PROJECT_CONTEXT.md exist and are editable; the user accepts the demo.
-
-## Phase 6 — Production readiness (1–2 days)
-- **AWS** (decided): RDS PostgreSQL, S3 media via `django-storages` (+ static via WhiteNoise or S3),
-  CloudFront CDN, SES email, CloudWatch logging, Sentry (optional), caching (fragment + CDN), RDS snapshots +
-  S3 versioning for backups. Secrets in SSM Parameter Store / Secrets Manager.
-- Compute: **EC2** (decided). nginx (TLS via Let's Encrypt or an ALB + ACM) → gunicorn (systemd);
-  set `TRUST_X_FORWARDED_FOR=True`. Decide instance size and RDS vs on-instance Postgres per client cost.
-- Dockerfile + compose (web + db), gunicorn, deploy docs; infra as code (CDK/Terraform) so a new client stack
-  is one command.
-- Editor roles: "Editor" group with no settings/users access; "Site admin" group.
-- **Done when:** deployed to a staging URL over HTTPS; `check --deploy` is clean; the backup/restore procedure has been tested.
-
-## Phase 7 — Prove reusability (1–2 days)
-- Create a second site config (e.g. **Mobile Mechanic**, emergency archetype) using only data:
-  a theme preset, seed content and the EmergencyBar/CoverageArea blocks. Note any code changes it needed; each one is a
-  template-abstraction gap to fix.
-- Package "new site" as one command: `python manage.py create_site --preset mobile_mechanic`.
+## Next 5: prove it is reusable
+- Build a second site (for example Mobile Mechanic, emergency style) from data only: theme preset, seed content, and new
+  emergency bar and coverage area blocks. Anything that needs other code changes is a gap to fix.
+- Turn the seed script into "new site from a preset".
 
 ## Later / optional
-Slot-based booking with availability and SMS/WhatsApp confirmations (deferred by decision) · Bengali localisation (wagtail-localize) ·
-Blog · Online payments (bKash/SSLCommerz/Stripe) · Multi-site single deployment (deferred by decision) · Client-facing
-template gallery/marketing site for selling the templates.
-
-## Immediate next step suggestion
-Start with **Phase 0 + Phase 1** in one session: git init, Wagtail LTS upgrade, fix the seed command and
-the P0 security items, and add the first tests. That makes the project runnable for anyone in five commands.
+Slot booking (deferred by decision) · Bengali interface text · blog · online payments · several sites in one
+deployment (deferred by decision).

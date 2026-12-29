@@ -3,7 +3,7 @@ data/
 .env
 .DS_Store
 
-# Left over from the Django version on `main`
+# Local files from the earlier Django version; harmless once deleted
 .venv/
 __pycache__/
 *.py[cod]

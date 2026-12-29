@@ -1,7 +1,6 @@
 # Design system and front-end guidelines
 
-> **Note:** written for the earlier Django/Wagtail version. Goals still apply; file, framework and command references do not.
-> See `ARCHITECTURE.md` for the current Node.js app.
+> This is the design target. What isn't built yet is in `ISSUES.md` and `ROADMAP.md`.
 
 ## Direction
 **Dark, premium, high-energy**: a wet-gloss night-detailing studio, not a cheap discount car wash. The dark theme is the
@@ -26,6 +25,7 @@ Observed on the homepage (text-level analysis; exact fonts/colours could not be 
 Do **not** copy their copy, images, logo or exact layout.
 
 ## Tokens (CSS custom properties)
+Target set. Today `public/css/site.css` has `--primary --accent --dark --ink --muted --panel --line --font --display`.
 ```
 Colour   --c-primary --c-accent --c-bg --c-surface --c-surface-2 --c-text --c-muted --c-line --c-on-primary --c-on-accent
          Derive surfaces/lines from bg + text with color-mix() so ONE admin change re-themes everything:
@@ -69,10 +69,11 @@ via a `data-motion` attribute on `<html>`.
 | Lighthouse | ≥ 90 performance, ≥ 95 accessibility/SEO/best practices |
 
 ## Images
-- Wagtail renditions: `{% picture img format-{avif,webp,jpeg} width-{480,960,1440} sizes="…" loading="lazy" %}`.
-- Require alt text: use the Wagtail image `description` field (6.3+), or a per-block `alt` override; decorative images get `alt=""`.
-- Gallery thumbs crop with `fill-…` and `focal_point`; the lightbox loads a larger `max-1600x1600`.
-- Admin guidance in help_text: recommended dimensions per block.
+- `src/images.js` converts every upload to WebP in fixed sizes (`VARIANTS`); templates use `imageUrl(image, 'card')`.
+  Several widths per image with `srcset` are still to do (PERF-01).
+- The photo's description in the admin is its alt text; decorative images get `alt=""`.
+- Crops centre on the most detailed area automatically; the lightbox loads the larger `full` size.
+- Give admins guidance through a field's `help` text in `src/blocks.js`.
 
 ## Accessibility baseline
 WCAG 2.2 AA: contrast ≥ 4.5:1 for body text, visible `:focus-visible` ring in `--c-accent`, skip link, landmark

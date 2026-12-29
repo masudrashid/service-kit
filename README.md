@@ -50,7 +50,7 @@ scripts/        seed.js, create-admin.js
 assets/fonts/   font embedded in the PDF (Hind Siliguri, Open Font License)
 demo-assets/    demo photos (Pexels licence, see CREDITS.md)
 test/           node:test suite
-data/           created at run time: site.sqlite3 and media/ (not in git; back this up)
+data/           created at run time: site.sqlite3 and media/ (not in git; stop the app before copying it as a backup)
 ```
 
 ## Working on it
@@ -73,6 +73,7 @@ in `ADMIN_USERNAME`, `ADMIN_PASSWORD` (the admin is public, so use a strong one)
 A service created for the earlier Django version may need to be recreated, because the runtime changed.
 
 ## Production (AWS EC2)
-nginx (HTTPS) in front of `npm start`, kept running by systemd or similar. Back up the `data/` folder.
+nginx (HTTPS) in front of `npm start`, kept running by systemd or similar. Back up the `data/` folder; stop the app first, because copying a live
+SQLite database can miss recent changes.
 The database is SQLite, which suits one server per client business. Moving to PostgreSQL would mean changing
 the queries in `src/`.

@@ -1,4 +1,4 @@
-// Nunjucks setup and the template filters (the old Django template tags).
+// Nunjucks setup and the template helpers.
 import path from 'node:path';
 import nunjucks from 'nunjucks';
 import { ROOT } from './config.js';

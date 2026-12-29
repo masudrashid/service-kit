@@ -1,9 +1,8 @@
 # CLAUDE.md — ServiceKit: Vehicle Services Website Template (Car Wash reference build)
 
 Setup and layout are in `README.md`. Deeper context: `docs/PROJECT_CONTEXT.md` (goal, decisions),
-`docs/ARCHITECTURE.md` (how the app is put together), `docs/DESIGN.md`, `docs/ISSUES.md`, `docs/ROADMAP.md`.
-The last three were written for the earlier Django/Wagtail version: the goals still apply, file and
-framework references do not.
+`docs/ARCHITECTURE.md` (how the app is put together), `docs/DESIGN.md` (design target), `docs/ISSUES.md` (open issues by
+ID; update it when you fix one), `docs/ROADMAP.md` (what comes next).
 
 ## Stack
 Node.js 24+ (ES modules), Express 5, Nunjucks, SQLite via `node:sqlite`, plain CSS and vanilla JS.

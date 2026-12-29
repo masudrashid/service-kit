@@ -1,6 +1,6 @@
 # Demo photo credits
 
-Demo images for the ShineWorks car wash demo. They are imported by `python manage.py seed_demo`.
+Demo images for the ShineWorks car wash demo. They are imported by `npm run seed`.
 All are free stock photos from [Pexels](https://www.pexels.com), used under the
 [Pexels License](https://www.pexels.com/license/) (free for commercial use, attribution not required).
 They were resized to at most 1920 px on the long side.

@@ -7,7 +7,7 @@ category, and ship a polished **Car Wash** website as the first reference implem
 content and theme rather than code.
 
 Source: `everyday_services_and_website_template_opportunities.pdf` (user-provided), plus the initial ChatGPT
-design proposal that led to this Django + Wagtail starter.
+design proposal. The first version was built with Django + Wagtail; see decision 6.
 
 ## Hard requirements (from the user)
 1. **Dynamic site with an admin panel.** Admins can update most UI settings: colours, images, logos, menus,
@@ -44,36 +44,33 @@ Homepage · Services and pricing · About us · Gallery/portfolio (before/after)
 Booking or quotation request · WhatsApp and contact integration · Locations/hours/map · FAQ · Blog (later) ·
 Privacy/terms · custom pages.
 
-Admin areas: dashboard, theme and branding, page builder (StreamField), navigation, media library,
+Admin areas: dashboard, theme and branding, page builder (sections), navigation, media library,
 services and packages, gallery, testimonials, booking enquiries (inbox with status), contact info, SEO,
-users and permissions, preview before publish (Wagtail provides this natively).
+users and permissions, preview before publish. What exists today is in `README.md`; the rest is in `ROADMAP.md`.
 
 ## Market and locale assumptions
-- First client market: **Bangladesh** (৳ prices, +880 numbers, `TIME_ZONE=Asia/Dhaka`). WhatsApp is the
+- First client market: **Bangladesh** (৳ prices, +880 numbers, default `TIME_ZONE=Asia/Dhaka`). WhatsApp is the
   primary contact channel. Many visitors are on **mobile with mid-range connections**, so performance
   matters more than heavy visual effects.
-- Possibly Bengali-language content later; keep templates i18n-ready (`{% translate %}` for UI strings).
+- Possibly Bengali-language content later; keep interface wording in settings rather than templates.
 - Don't assume a single market: currency, phone format and language should be settings, not code.
 
-## Decisions (confirmed by the user, 2026-12-22)
-1. **Deployment model:** one codebase, **one deployment per client business**. Still keep all business config
-   per Wagtail `Site` (`BaseSiteSetting`) so a multi-site install remains possible later. Don't build
+## Decisions (confirmed by the user, 2026-12-22; stack changed 2026-12-29)
+1. **Deployment model:** one codebase, **one deployment per client business**. Don't build
    tenant-switching or cross-site admin features now.
 2. **Booking depth:** **enquiry / request-a-slot form + WhatsApp** only. Real slot-based scheduling (availability,
    time slots, SMS confirmations) is a later optional module. Don't build it without asking.
-3. **CSS approach:** **plain CSS with design tokens, no Node/Tailwind build step**. Split into token and component files.
-4. **Hosting:** **AWS EC2, for now** (the user may revisit). Target: EC2 running nginx + gunicorn,
-   RDS PostgreSQL (or Postgres on the instance for small clients, decided in Phase 6), S3 for media,
-   WhiteNoise or S3 + CloudFront for static, SES for email. Keep the app host-agnostic
-   (12-factor env config, Docker image) so a cheaper host can be swapped in later.
+3. **CSS approach:** **plain CSS with design tokens, no build step** (no Tailwind, no bundler).
+4. **Hosting:** **AWS EC2, for now** (the user may revisit). Target: EC2 running nginx in front of the Node app,
+   SES for email. Keep all configuration in environment variables so a cheaper host can be swapped in later.
 5. **Product name:** **ServiceKit** (placeholder; the user asked for "something simple for now"). Vertical:
    "ServiceKit, Vehicle Services template". The demo brand "ShineWorks" is separate and stays as demo content.
-
-## Change of stack (2026-12-29)
-The client's requirements changed: the project now uses **Node.js (Express) + HTML + CSS** so that developers used to
-that stack can work on it, with a small custom admin replacing Wagtail's. This replaces the Django references above
-(decisions 1 and 3, and the RDS PostgreSQL part of decision 4: the database is now SQLite).
+6. **Stack (2026-12-29):** **Node.js (Express) + HTML + CSS**, because the client's requirements changed and other
+   developers know that stack. A small custom admin replaces Wagtail's; the user chose this over a ready-made Node CMS.
 
 ## Still open
 - Final product name (ServiceKit is a placeholder).
-- Per-client EC2 sizing / cost target, and RDS vs Postgres on the instance (decide in Phase 6).
+- **Database for production.** The original plan was PostgreSQL (RDS or on the instance). The Node version uses SQLite,
+  which suits one server per client; PostgreSQL would mean changing the queries in `src/`. Not yet confirmed by the user.
+- Media on the server's disk (today) or in S3.
+- Per-client EC2 sizing / cost target.
