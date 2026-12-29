@@ -1,28 +1,41 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{% macro navLink(url, name, iconName, label, section) %}<a href="{{ url }}"{% if section == name %} aria-current="page"{% endif %}>{{ icon(iconName) }}<span>{{ label }}</span></a>{% endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>{% block title %}Admin{% endblock %}</title>
+  <title>{% block title %}Admin{% endblock %} | {{ brand.business_name }}</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
-<body>
+<body class="{{ 'app' if user else 'signed-out' }}">
+{% include "admin/icons.html" %}
 {% if user %}
-<nav class="topbar">
-  <a href="/admin">Pages</a>
-  <a href="/admin/settings">Settings</a>
-  <a href="/admin/images">Images</a>
-  <a href="/admin/enquiries">Enquiries</a>
-  <span class="spacer"></span>
-  <a href="/" target="_blank" rel="noopener">View site ↗</a>
-  <a href="/admin/password">Password ({{ user }})</a>
-  <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="link">Sign out</button></form>
-</nav>
+<aside class="sidebar">
+  <a class="brand" href="/admin"><span class="brand-mark">{{ brand.business_name.slice(0, 1) | upper }}</span><span>{{ brand.business_name }}<small>Control panel</small></span></a>
+  <nav aria-label="Admin">
+    {{ navLink('/admin', 'dashboard', 'dashboard', 'Dashboard', section) }}
+    {{ navLink('/admin/pages', 'pages', 'pages', 'Pages', section) }}
+    {{ navLink('/admin/images', 'images', 'gallery', 'Photos', section) }}
+    {{ navLink('/admin/enquiries', 'enquiries', 'contact', 'Enquiries', section) }}
+    {{ navLink('/admin/settings', 'settings', 'settings', 'Brand & settings', section) }}
+  </nav>
+  <div class="account">
+    <a href="/" target="_blank" rel="noopener">{{ icon('external') }}<span>View website</span></a>
+    {{ navLink('/admin/password', 'password', 'key', 'Password', section) }}
+    <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="plain">{{ icon('out') }}<span>Sign out ({{ user }})</span></button></form>
+  </div>
+</aside>
 {% endif %}
 <main>
-  {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+  {% if notice %}<p class="toast" role="status">✓ {{ notice }}</p>{% endif %}
+  {% block before %}{% endblock %}
   {% if errors.length %}<ul class="errors" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
   {% block content %}{% endblock %}
 </main>

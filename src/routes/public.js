@@ -18,6 +18,19 @@ function withAnchors(body) {
   });
 }
 
+/** Everything views/page.html needs. Also used by the admin's live preview. */
+export function pageContext(db, page, settings = getSettings(db)) {
+  return {
+    page: { ...page, body: withAnchors(page.body) },
+    hasHero: page.body.some((block) => block.type === 'hero'),
+    marquee: page.body.find((block) => block.type === 'services')?.value.services ?? [],
+    settings,
+    images: imageMap(db),
+    form: { data: {}, errors: {} },
+    path: `/${page.slug ?? ''}`,
+  };
+}
+
 const THANKS = "Thanks! Your request has been received. We'll get back to you soon.";
 
 /** Only ever redirect to a path on this site. */
@@ -87,14 +100,9 @@ export function publicRoutes({ db, config, send }) {
     delete req.session.form;
 
     return res.render('page', {
-      page: { ...page, body: withAnchors(page.body) },
-      hasHero: page.body.some((block) => block.type === 'hero'),
-      marquee: page.body.find((block) => block.type === 'services')?.value.services ?? [],
-      settings: getSettings(db),
-      images: imageMap(db),
+      ...pageContext(db, page),
       flash,
       form: form ?? { data: {}, errors: {} },
-      path: req.path,
     });
   });
 

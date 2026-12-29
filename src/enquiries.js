@@ -27,6 +27,31 @@ export function saveEnquiry(db, data) {
     .run(data.name, data.phone, data.email, data.service, data.message, new Date().toISOString());
 }
 
+export function listEnquiries(db, timeZone, limit = 500) {
+  const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone });
+  return db
+    .prepare('SELECT * FROM enquiries ORDER BY created_at DESC, id DESC LIMIT ?')
+    .all(limit)
+    .map((row) => ({ ...row, received: format.format(new Date(row.created_at)) }));
+}
+
+/** Enquiries per calendar day in the business's time zone, oldest first, ending today. */
+export function dailyCounts(db, timeZone, length) {
+  const key = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone });
+  const label = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone });
+  const days = Array.from({ length }, (_, i) => {
+    const date = new Date(Date.now() - (length - 1 - i) * 86_400_000);
+    return { key: key.format(date), label: label.format(date), count: 0 };
+  });
+  const byKey = new Map(days.map((day) => [day.key, day]));
+  const since = new Date(Date.now() - (length + 1) * 86_400_000).toISOString();
+  for (const row of db.prepare('SELECT created_at FROM enquiries WHERE created_at >= ?').all(since)) {
+    const day = byKey.get(key.format(new Date(row.created_at)));
+    if (day) day.count += 1;
+  }
+  return days;
+}
+
 /** Returns a `send(mail)` function. Without SMTP settings, mail is printed to the console. */
 export function createMailer(config) {
   if (!config.smtp) return async (mail) => console.log('[email not configured]', mail.to, mail.subject, `\n${mail.text}`);

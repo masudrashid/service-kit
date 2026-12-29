@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js{% if preview %} is-preview{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/theme.css">
-  <script nonce="{{ nonce }}">document.documentElement.classList.replace("no-js","js")</script>
+  {% if not preview %}<script nonce="{{ nonce }}">document.documentElement.classList.replace("no-js","js")</script>{% endif %}
 </head>
 <body>
 {% set waDefault = whatsappUrl(settings.whatsapp_number, settings.whatsapp_message) %}

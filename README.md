@@ -18,14 +18,16 @@ npm run dev                       # restarts when server code changes
 - Admin: http://127.0.0.1:8000/admin
 
 `npm run seed` never overwrites content you have edited. Options: `--whatsapp`, `--phone`, `--email`, `--no-images`.
+For a client demonstration, `--sample-enquiries` fills an empty inbox with made-up enquiries marked "(sample)".
 
 ## What the admin can change
-- **Pages:** create, edit, preview, publish and delete. Each page is a list of sections (hero, text, services,
+- **Dashboard:** enquiry totals, enquiries per day and the latest messages.
+- **Pages:** with a live preview beside the form (on screens 1200px and wider). Create, edit, preview, publish and delete. Each page is a list of sections (hero, text, services,
   pricing, gallery, testimonials, call to action, enquiry form) that can be added, reordered and removed.
 - **Settings:** business name, tagline, logo, theme colours, WhatsApp, contact details, social links, header and
   footer menus.
-- **Images:** upload and delete. Uploads are converted to resized WebP files.
-- **Enquiries:** read and delete.
+- **Photos:** drag-and-drop upload, and delete. Uploads are converted to resized WebP files.
+- **Enquiries:** search, reply by WhatsApp, phone or email, and delete.
 
 There is one admin role. There are no revisions or saved drafts of an already published page.
 

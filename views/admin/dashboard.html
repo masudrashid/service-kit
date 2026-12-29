@@ -1,0 +1,43 @@
+{% extends "admin/layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+<section class="welcome">
+  <div><p class="muted">{{ greeting }}, {{ user }}</p><h1>Here's how {{ brand.business_name }} is doing.</h1></div>
+  {% if home %}<a class="button" href="/admin/pages/{{ home.id }}">Edit homepage</a>{% endif %}
+</section>
+<div class="stats">
+  <a class="card stat" href="/admin/enquiries">{{ icon('contact') }}<span>Enquiries, last 7 days</span><strong>{{ week }}</strong></a>
+  <a class="card stat" href="/admin/enquiries">{{ icon('testimonials') }}<span>All enquiries</span><strong>{{ total }}</strong></a>
+  <a class="card stat" href="/admin/pages">{{ icon('pages') }}<span>Published pages</span><strong>{{ published }}<small> of {{ pageCount }}</small></strong></a>
+  <a class="card stat" href="/admin/images">{{ icon('gallery') }}<span>Photos</span><strong>{{ photos }}</strong></a>
+</div>
+<div class="columns">
+  <section class="card">
+    <h2>Enquiries per day</h2>
+    <p class="muted">Last 14 days</p>
+    {% if chartMax %}
+    <div class="chart" aria-hidden="true">
+      <span class="chart-max">{{ chartMax }}</span>
+      {% for day in days %}
+      <div class="chart-day" data-tip="{{ day.label }}: {{ day.count }}"><i style="--h:{{ day.count / chartMax }}"></i></div>
+      {% endfor %}
+    </div>
+    <div class="chart-axis" aria-hidden="true"><span>{{ days[0].label }}</span><span>{{ days[7].label }}</span><span>Today</span></div>
+    <details class="chart-table"><summary>Show as table</summary>
+      <table><tr><th>Day</th><th>Enquiries</th></tr>{% for day in days %}<tr><td>{{ day.label }}</td><td>{{ day.count }}</td></tr>{% endfor %}</table>
+    </details>
+    {% else %}
+    <p class="empty">No enquiries in the last 14 days. New ones will show up here.</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Latest enquiries</h2><a href="/admin/enquiries">See all</a></div>
+    {% for e in recent %}
+    <a class="recent" href="/admin/enquiries"><span class="avatar">{{ e.name.slice(0, 1) | upper }}</span><span><b>{{ e.name }}</b><small>{{ e.service or "General enquiry" }}</small></span><small>{{ e.received }}</small></a>
+    {% else %}
+    <p class="empty">Your inbox is empty.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

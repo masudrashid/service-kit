@@ -1,28 +1,33 @@
 {% extends "admin/layout.html" %}
 {% block title %}{{ page.title or "New page" }}{% endblock %}
 {% block content %}
-<h1>{{ page.title or "New page" }}</h1>
+<div class="workspace">
+<div class="workspace-form">
 <form method="post" data-editor>
+  <header class="page-head sticky">
+    <h1>{{ page.title or "New page" }}</h1>
+    <span class="save-state" data-save-state role="status"></span>
+    {% if page.id %}<a href="/{{ page.slug }}?preview" target="_blank" rel="noopener">Open ↗</a>{% endif %}
+    <button>Save page</button>
+  </header>
   <input type="hidden" name="_csrf" value="{{ csrf }}">
   <input type="hidden" name="body">
-  <fieldset class="card">
-    <legend>Page</legend>
-    <label>Title<input name="title" value="{{ page.title }}" required maxlength="200"></label>
-    {% if not isHome %}
-    <label>URL name (the page appears at /url-name)<input name="slug" value="{{ page.slug }}" required maxlength="100"></label>
-    <label class="check"><input type="checkbox" name="published" value="1"{% if page.published %} checked{% endif %}> Published</label>
-    {% endif %}
-    <label>Introduction (shown at the top when there is no hero banner)<input name="intro" value="{{ page.intro }}" maxlength="300"></label>
-    <label>Search engine title<input name="seo_title" value="{{ page.seo_title }}" maxlength="300"></label>
-    <label>Search engine description<input name="meta_description" value="{{ page.meta_description }}" maxlength="300"></label>
-  </fieldset>
+  <details class="card"{% if not page.id or errors.length %} open{% endif %}>
+    <summary><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><b>Page details and SEO</b></summary>
+    <div class="fields">
+      <label class="field wide"><span>Title</span><input name="title" value="{{ page.title }}" required maxlength="200"></label>
+      {% if not isHome %}
+      <label class="field"><span>URL name (appears at /url-name)</span><input name="slug" value="{{ page.slug }}" required maxlength="100"></label>
+      <label class="field check"><span>Published</span><input type="checkbox" name="published" value="1"{% if page.published %} checked{% endif %}></label>
+      {% endif %}
+      <label class="field wide"><span>Introduction (shown at the top when there is no hero banner)</span><input name="intro" value="{{ page.intro }}" maxlength="300"></label>
+      <label class="field"><span>Search engine title</span><input name="seo_title" value="{{ page.seo_title }}" maxlength="300"></label>
+      <label class="field"><span>Search engine description</span><input name="meta_description" value="{{ page.meta_description }}" maxlength="300"></label>
+    </div>
+  </details>
   <h2>Sections</h2>
   <div data-editor-root></div>
   <noscript><p class="errors">The section editor needs JavaScript.</p></noscript>
-  <p class="actions">
-    <button>Save page</button>
-    {% if page.id %}<a href="/{{ page.slug }}?preview" target="_blank" rel="noopener">Preview saved version ↗</a>{% endif %}
-  </p>
 </form>
 {% if page.id and not isHome %}
 <form method="post" action="/admin/pages/{{ page.id }}/delete" data-confirm="Delete this page? This cannot be undone.">
@@ -30,5 +35,8 @@
   <button class="danger">Delete page</button>
 </form>
 {% endif %}
+</div>
+{% include "admin/preview.html" %}
+</div>
 <script type="application/json" id="editor-data">{{ editorData | jsonScript }}</script>
 {% endblock %}

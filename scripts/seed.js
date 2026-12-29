@@ -1,4 +1,5 @@
 // npm run seed [-- --whatsapp 8801XXXXXXXXX --phone ... --email ... --no-images]
+// Add --sample-enquiries to fill an empty inbox with made-up enquiries for a demonstration.
 // Creates the demo homepage, settings and photos. Never overwrites existing content.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -92,6 +93,26 @@ function homepageBody(hero, services, gallery) {
   ];
 }
 
+function addSampleEnquiries(db) {
+  if (db.prepare('SELECT 1 FROM enquiries').get()) {
+    console.log('The inbox is not empty; no sample enquiries added.');
+    return;
+  }
+  const people = ['Rahim', 'Nadia', 'Tanvir', 'Farah', 'Imran', 'Sadia', 'Arif', 'Mitu'];
+  const wants = ['Exterior wash', 'Interior detailing', 'Full detailing'];
+  const insert = db.prepare('INSERT INTO enquiries (name, phone, email, service, message, created_at) VALUES (?,?,?,?,?,?)');
+  const perDay = [1, 2, 0, 3, 1, 2, 4, 1, 3, 2, 5, 3, 4, 2]; // oldest day first
+  let n = 0;
+  perDay.forEach((count, day) => {
+    for (let i = 0; i < count; i += 1, n += 1) {
+      const when = new Date(Date.now() - (perDay.length - 1 - day) * 86_400_000 - i * 60_000);
+      insert.run(`${people[n % people.length]} (sample)`, `+880 1700 0000${String(n).padStart(2, '0')}`, '', wants[n % 3],
+        'Sample enquiry for demonstration.', when.toISOString());
+    }
+  });
+  console.log(`Added ${n} sample enquiries, each marked "(sample)".`);
+}
+
 export async function seed(db, config, options = {}) {
   if (!getPageBySlug(db, '')) {
     let hero = null;
@@ -116,6 +137,8 @@ export async function seed(db, config, options = {}) {
     console.log('Homepage already exists; leaving its content unchanged.');
   }
 
+  if (options.sampleEnquiries) addSampleEnquiries(db);
+
   const settings = getSettings(db);
   const link = (label, url) => ({ label, url });
   const menu = [link('Services', '/#services'), link('Packages', '/#packages'), link('Gallery', '/#gallery')];
@@ -138,9 +161,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({
     options: {
       whatsapp: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' },
-      'no-images': { type: 'boolean' },
+      'no-images': { type: 'boolean' }, 'sample-enquiries': { type: 'boolean' },
     },
   });
   const config = loadConfig();
-  await seed(openDatabase(config.dataDir), config, { ...values, noImages: values['no-images'] });
+  await seed(openDatabase(config.dataDir), config, { ...values, noImages: values['no-images'], sampleEnquiries: values['sample-enquiries'] });
 }

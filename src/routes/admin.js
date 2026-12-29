@@ -1,11 +1,13 @@
 import express from 'express';
 import multer from 'multer';
 import { rateLimit } from 'express-rate-limit';
-import { BLOCKS } from '../blocks.js';
-import { addImage, deleteImage, listImages } from '../images.js';
-import { deletePage, getPage, listPages, savePage } from '../pages.js';
-import { getSettings, saveSettings, SETTINGS_GROUPS } from '../settings.js';
+import { BLOCKS, cleanBody, cleanFields } from '../blocks.js';
+import { dailyCounts, listEnquiries } from '../enquiries.js';
+import { addImage, deleteImage, getImage, listImages } from '../images.js';
+import { deletePage, getPage, getPageBySlug, listPages, savePage } from '../pages.js';
+import { getSettings, saveSettings, SETTINGS_FIELDS, SETTINGS_GROUPS } from '../settings.js';
 import { checkCsrf, csrfToken, hashPassword, verifyPassword } from '../security.js';
+import { pageContext } from './public.js';
 
 const parseJson = (text) => {
   try {
@@ -28,7 +30,15 @@ export function adminRoutes({ db, config }) {
   const render = (req, res, view, data = {}) => {
     const { notice } = req.session;
     delete req.session.notice;
-    res.render(`admin/${view}`, { csrf: csrfToken(req), user: req.session.username, notice, errors: [], ...data });
+    res.render(`admin/${view}`, {
+      csrf: csrfToken(req),
+      user: req.session.username,
+      section: req.path.split('/')[1] || 'dashboard',
+      brand: getSettings(db),
+      notice,
+      errors: [],
+      ...data,
+    });
   };
   const done = (req, res, url, notice) => {
     req.session.notice = notice;
@@ -38,11 +48,16 @@ export function adminRoutes({ db, config }) {
   // --- Login ---------------------------------------------------------------
   const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, skipSuccessfulRequests: true });
 
-  router.get('/login', (req, res) => render(req, res, 'login'));
+  const loginPage = (req, res, errors = []) => {
+    const hero = getPageBySlug(db, '')?.body.find((block) => block.type === 'hero');
+    render(req, res, 'login', { errors, user: null, photo: hero && getImage(db, hero.value.image) });
+  };
+
+  router.get('/login', (req, res) => loginPage(req, res));
   router.post('/login', loginLimiter, checkCsrf, async (req, res, next) => {
     const user = db.prepare('SELECT * FROM users WHERE username = ?').get(String(req.body.username ?? ''));
     if (!user || !(await verifyPassword(String(req.body.password ?? ''), user.password_hash))) {
-      return res.status(401) && render(req, res, 'login', { errors: ['Wrong username or password.'] });
+      return res.status(401) && loginPage(req, res, ['Wrong username or password.']);
     }
     return req.session.regenerate((error) => {
       if (error) return next(error);
@@ -64,7 +79,38 @@ export function adminRoutes({ db, config }) {
   router.post('/logout', (req, res) => req.session.destroy(() => res.redirect(303, '/admin/login')));
 
   // --- Dashboard and pages --------------------------------------------------
-  router.get('/', (req, res) => render(req, res, 'pages', { pages: listPages(db) }));
+  router.get('/', (req, res) => {
+    const pages = listPages(db);
+    const days = dailyCounts(db, config.timeZone, 14);
+    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: config.timeZone }).format());
+    render(req, res, 'dashboard', {
+      greeting: hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening',
+      days,
+      chartMax: Math.max(...days.map((day) => day.count)),
+      week: days.slice(-7).reduce((sum, day) => sum + day.count, 0),
+      total: db.prepare('SELECT count(*) AS n FROM enquiries').get().n,
+      published: pages.filter((page) => page.published).length,
+      pageCount: pages.length,
+      photos: db.prepare('SELECT count(*) AS n FROM images').get().n,
+      home: pages.find((page) => page.slug === ''),
+      recent: listEnquiries(db, config.timeZone, 5),
+    });
+  });
+  router.get('/pages', (req, res) => render(req, res, 'pages', { pages: listPages(db) }));
+
+  // Renders unsaved edits for the preview frame. Never writes to the database.
+  router.post('/preview', (req, res) => {
+    const input = parseJson(req.body.body);
+    if (!input) return res.status(400).send('Nothing to preview.');
+    let page = getPageBySlug(db, '');
+    let settings = getSettings(db);
+    if (Array.isArray(input)) {
+      page = { slug: '', title: String(req.body.title ?? ''), intro: String(req.body.intro ?? ''), body: cleanBody(input).body };
+    } else {
+      settings = { ...settings, ...cleanFields(SETTINGS_FIELDS, input, [], 'Settings') };
+    }
+    return res.render('page', { ...pageContext(db, page ?? { title: '', body: [] }, settings), preview: true });
+  });
 
   const editor = (req, res, page, errors = []) =>
     render(req, res, 'page-edit', {
@@ -90,7 +136,7 @@ export function adminRoutes({ db, config }) {
   });
   router.post('/pages/:id/delete', (req, res) => {
     deletePage(db, Number(req.params.id));
-    done(req, res, '/admin', 'Page deleted.');
+    done(req, res, '/admin/pages', 'Page deleted.');
   });
 
   // --- Settings --------------------------------------------------------------
@@ -114,12 +160,16 @@ export function adminRoutes({ db, config }) {
 
   router.get('/images', (req, res) => imageList(req, res));
   router.post('/images', async (req, res) => {
-    if (!req.file) return res.status(422) && imageList(req, res, ['Choose a file first.']);
+    const json = req.get('accept') === 'application/json'; // sent by admin.js
+    const fail = (message) => (json ? res.status(422).json({ error: message }) : res.status(422) && imageList(req, res, [message]));
+    if (!req.file) return fail('Choose a file first.');
+    let id;
     try {
-      await addImage(db, config.dataDir, req.file.buffer, req.body.title || req.file.originalname.replace(/\.\w+$/, ''));
+      id = await addImage(db, config.dataDir, req.file.buffer, req.body.title || req.file.originalname.replace(/\.\w+$/, ''));
     } catch (error) {
-      return res.status(422) && imageList(req, res, [error.message]);
+      return fail(error.message);
     }
+    if (json) return res.json(getImage(db, id));
     return done(req, res, '/admin/images', 'Image uploaded.');
   });
   router.post('/images/:id/delete', async (req, res) => {
@@ -129,12 +179,7 @@ export function adminRoutes({ db, config }) {
 
   // --- Enquiries ---------------------------------------------------------------
   router.get('/enquiries', (req, res) => {
-    const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: config.timeZone });
-    const enquiries = db
-      .prepare('SELECT * FROM enquiries ORDER BY id DESC LIMIT 500')
-      .all()
-      .map((row) => ({ ...row, received: format.format(new Date(row.created_at)) }));
-    render(req, res, 'enquiries', { enquiries });
+    render(req, res, 'enquiries', { enquiries: listEnquiries(db, config.timeZone) });
   });
   router.post('/enquiries/:id/delete', (req, res) => {
     db.prepare('DELETE FROM enquiries WHERE id = ?').run(Number(req.params.id));

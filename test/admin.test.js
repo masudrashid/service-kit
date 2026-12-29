@@ -1,10 +1,14 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
+import { dailyCounts } from '../src/enquiries.js';
 import { listImages } from '../src/images.js';
 import { getPageBySlug } from '../src/pages.js';
 import { getSettings } from '../src/settings.js';
 import { csrfFrom, signedIn, startApp } from './helpers.js';
+
+const saveEnquiryAt = (db, when) =>
+  db.prepare('INSERT INTO enquiries (name, phone, created_at) VALUES (?,?,?)').run('Dated Person', '+8801700000000', when.toISOString());
 
 describe('admin', () => {
   let app;
@@ -44,7 +48,7 @@ describe('admin', () => {
 
   test('every admin screen renders', async () => {
     const home = getPageBySlug(app.db, '');
-    for (const url of ['', '/pages/new', `/pages/${home.id}`, '/settings', '/images', '/enquiries', '/password']) {
+    for (const url of ['', '/pages', '/pages/new', `/pages/${home.id}`, '/settings', '/images', '/enquiries', '/password']) {
       assert.equal((await admin.get(`/admin${url}`)).status, 200, url);
     }
   });
@@ -64,6 +68,32 @@ describe('admin', () => {
 
     await admin.post(`${url}/delete`, { _csrf: admin.token });
     assert.equal((await app.client().get('/about')).status, 404);
+  });
+
+  test('live preview renders unsaved edits without saving them', async () => {
+    const body = JSON.stringify([{ type: 'text', value: { title: 'Only a preview' } }]);
+    const html = await (await admin.post('/admin/preview', { _csrf: admin.token, title: 'Draft', body })).text();
+    assert.ok(html.includes('Only a preview') && html.includes('is-preview'));
+    assert.ok(!(await app.client().html('/')).includes('Only a preview'));
+
+    const settings = JSON.stringify({ ...getSettings(app.db), business_name: 'Not Saved' });
+    assert.ok((await (await admin.post('/admin/preview', { _csrf: admin.token, body: settings })).text()).includes('NOT SAVED'));
+    assert.notEqual(getSettings(app.db).business_name, 'Not Saved');
+    assert.equal((await admin.post('/admin/preview', { body })).status, 403);
+    assert.equal((await app.client().post('/admin/preview', { body })).headers.get('location'), '/admin/login');
+  });
+
+  test('dashboard counts enquiries per day in the business time zone', async () => {
+    const add = (when) => saveEnquiryAt(app.db, when);
+    add(new Date());
+    add(new Date());
+    add(new Date(Date.now() - 40 * 86_400_000));
+    const days = dailyCounts(app.db, 'Asia/Dhaka', 14);
+    assert.equal(days.length, 14);
+    assert.equal(days.at(-1).count, 2);
+    assert.equal(days.reduce((sum, day) => sum + day.count, 0), 2);
+    assert.ok((await admin.html('/admin')).includes('class="chart"'));
+    assert.ok((await admin.html('/admin/enquiries')).includes('Dated Person'));
   });
 
   test('validates pages', async () => {

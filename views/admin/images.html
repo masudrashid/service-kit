@@ -1,26 +1,27 @@
 {% extends "admin/layout.html" %}
-{% block title %}Images{% endblock %}
+{% block title %}Photos{% endblock %}
 {% block content %}
-<h1>Images</h1>
+<header class="page-head"><h1>Photos</h1><span class="muted">{{ images.length }} in your library</span></header>
 {# The token field must come before the file field #}
-<form method="post" enctype="multipart/form-data" class="card narrow">
+<form method="post" enctype="multipart/form-data" class="card dropzone" data-dropzone>
   <input type="hidden" name="_csrf" value="{{ csrf }}">
-  <label>Description (used as alternative text)<input name="title" maxlength="200"></label>
-  <label>File (JPEG, PNG or WebP, up to 12 MB)<input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" required></label>
-  <button>Upload</button>
+  <svg class="icon" aria-hidden="true"><use href="#i-gallery"/></svg>
+  <label><b>Drop photos here, or choose files</b><input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple required></label>
+  <small data-status role="status">JPEG, PNG or WebP, up to 12 MB each. The file name becomes the photo's description.</small>
+  <noscript><button>Upload</button></noscript>
 </form>
 <div class="thumbs">
   {% for image in images %}
   <figure>
-    <img src="{{ imageUrl(image, 'card') }}" alt="" loading="lazy">
+    <img src="{{ imageUrl(image, 'card') }}" width="720" height="500" alt="" loading="lazy">
     <figcaption>{{ image.title }}</figcaption>
-    <form method="post" action="/admin/images/{{ image.id }}/delete" data-confirm="Delete this image? Any section using it will show no picture.">
+    <form method="post" action="/admin/images/{{ image.id }}/delete" data-confirm="Delete this photo? Any section using it will show no picture.">
       <input type="hidden" name="_csrf" value="{{ csrf }}">
-      <button class="danger">Delete</button>
+      <button class="danger small" aria-label="Delete {{ image.title }}">Delete</button>
     </form>
   </figure>
   {% else %}
-  <p>No images yet.</p>
+  <p class="empty">No photos yet.</p>
   {% endfor %}
 </div>
 {% endblock %}
