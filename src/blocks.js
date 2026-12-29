@@ -65,6 +65,7 @@ export const BLOCKS = {
           text('button_label', 'Button label', 'Choose package'),
         ],
       }),
+      text('pdf_label', 'PDF download button label (empty hides the button)', 'Download price list (PDF)'),
     ],
   },
   gallery: {

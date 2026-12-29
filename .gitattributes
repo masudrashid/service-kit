@@ -6,4 +6,6 @@
 *.avif binary
 *.woff2 binary
 *.ico binary
+*.ttf binary
+*.pdf binary
 *.sqlite3 binary

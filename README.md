@@ -31,12 +31,18 @@ For a client demonstration, `--sample-enquiries` fills an empty inbox with made-
 
 There is one admin role. There are no revisions or saved drafts of an already published page.
 
+## Packages PDF
+The pricing section has a download button that serves `/packages.pdf` (or `/<page>/packages.pdf`), built from the
+packages in the admin by `src/packages-pdf.js`. Clear the button label in the admin to hide it.
+A sample is in [docs/sample-packages.pdf](docs/sample-packages.pdf); `npm run sample-pdf` rebuilds it from the demo content.
+
 ## Project layout
 ```
 src/            server: app.js, routes/, blocks.js (section types), settings.js, pages.js, images.js
 views/          Nunjucks templates: base.html, page.html, blocks/<type>.html, admin/
 public/         css/ and js/, served as they are
 scripts/        seed.js, create-admin.js
+assets/fonts/   font embedded in the PDF (Hind Siliguri, Open Font License)
 demo-assets/    demo photos (Pexels licence, see CREDITS.md)
 test/           node:test suite
 data/           created at run time: site.sqlite3 and media/ (not in git; back this up)

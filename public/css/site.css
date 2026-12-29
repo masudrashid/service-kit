@@ -1124,3 +1124,12 @@ html.is-preview {
 .is-preview .hero {
   min-height: 760px;
 }
+
+.pdf-button {
+  flex: none;
+}
+@media (max-width: 800px) {
+  .pdf-button {
+    margin-top: 22px;
+  }
+}

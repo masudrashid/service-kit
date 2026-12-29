@@ -58,6 +58,7 @@ function homepageBody(hero, services, gallery) {
     block('pricing', {
       eyebrow: 'SIMPLE, HONEST PRICING',
       title: 'Choose your shine.',
+      pdf_label: 'Download price list (PDF)',
       packages: [
         pack('Essential', '৳499', 'A quick, quality refresh.', ['Exterior hand wash', 'Wheel and tyre clean', 'Hand dry']),
         pack('Signature', '৳1,499', 'Our most-loved complete clean.',

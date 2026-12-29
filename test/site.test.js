@@ -65,6 +65,38 @@ describe('public site', () => {
     assert.equal((await web.get('/nope')).status, 404);
   });
 
+  test('packages PDF downloads, and follows edits', async () => {
+    const web = app.client();
+    assert.ok((await web.html('/')).includes('href="/packages.pdf"'));
+    const response = await web.get('/packages.pdf');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'application/pdf');
+    assert.match(response.headers.get('content-disposition'), /attachment; filename="?shineworks-packages\.pdf/);
+    const first = Buffer.from(await response.arrayBuffer());
+    assert.equal(first.subarray(0, 5).toString(), '%PDF-');
+
+    const page = getPageBySlug(app.db, '');
+    const pricing = page.body.find((b) => b.type === 'pricing').value;
+    pricing.pdf_label = '';
+    pricing.packages[0].features = Array.from({ length: 100 }, (_, i) => `Feature ${i} `.repeat(12).trim());
+    writePage(app.db, page, page.id);
+    const longer = Buffer.from(await (await web.get('/packages.pdf')).arrayBuffer());
+    const pages = (pdf) => pdf.toString('latin1').match(/\/Type \/Page\b(?!s)/g).length;
+    assert.equal(pages(first), 1);
+    assert.ok(pages(longer) > 2);
+    assert.ok(!(await web.html('/')).includes('packages.pdf'), 'an empty label hides the button');
+  });
+
+  test('packages PDF is not served for drafts or pages without packages', async () => {
+    const value = { title: 'T', packages: [{ name: 'Secret', price: '1', features: [] }] };
+    writePage(app.db, { slug: 'draft', title: 'Draft', published: false, body: [{ type: 'pricing', value }] });
+    writePage(app.db, { slug: 'plain', title: 'Plain', published: true, body: [] });
+    for (const slug of ['draft', 'plain', 'missing']) {
+      assert.equal((await app.client().get(`/${slug}/packages.pdf`)).status, 404, slug);
+    }
+    app.db.prepare("DELETE FROM pages WHERE slug <> ''").run();
+  });
+
   test('custom service WhatsApp message is used', async () => {
     const page = getPageBySlug(app.db, '');
     page.body.find((b) => b.type === 'services').value.services[0].whatsapp_message = 'CUSTOM MSG';
