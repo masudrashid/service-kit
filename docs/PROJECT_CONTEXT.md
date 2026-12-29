@@ -67,10 +67,13 @@ users and permissions, preview before publish. What exists today is in `README.m
    "ServiceKit, Vehicle Services template". The demo brand "ShineWorks" is separate and stays as demo content.
 6. **Stack (2026-12-29):** **Node.js (Express) + HTML + CSS**, because the client's requirements changed and other
    developers know that stack. A small custom admin replaces Wagtail's; the user chose this over a ready-made Node CMS.
+7. **Database (2026-12-29):** **SQLite, also in production**, with daily backups copied off the server. It needs no database
+   server and suits one small site per client. This replaces the earlier PostgreSQL plan. Move to PostgreSQL if a site needs
+   two or more app servers or deploys without downtime, if many clients share one deployment, if slot booking or online
+   payments are added, if a client requires managed backups, or if the host has no permanent disk. Moving means rewriting
+   the queries in `src/` as asynchronous calls; switch completely rather than supporting both.
 
 ## Still open
 - Final product name (ServiceKit is a placeholder).
-- **Database for production.** The original plan was PostgreSQL (RDS or on the instance). The Node version uses SQLite,
-  which suits one server per client; PostgreSQL would mean changing the queries in `src/`. Not yet confirmed by the user.
 - Media on the server's disk (today) or in S3.
 - Per-client EC2 sizing / cost target.

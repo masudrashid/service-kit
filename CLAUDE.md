@@ -12,6 +12,7 @@ Node.js 24+ (ES modules), Express 5, Nunjucks, SQLite via `node:sqlite`, plain C
 ## Commands
 ```
 npm run dev      npm test      npm run seed      npm run create-admin -- <user> <password>
+npm run backup   npm run restore -- latest   (docs/BACKUPS.md)
 ```
 
 ## Rules

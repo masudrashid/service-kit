@@ -21,7 +21,6 @@ Priority: **P1** clear gap against the requirements · **P2** quality. No blocke
 | PERF-02 | P2 | Google Fonts load from a third party and block rendering. | `views/base.html` |
 | A11Y-01 | P2 | Form labels and the "most popular" badge are 11px. No skip link, no `aria-controls` on the menu button, few visible focus styles. | `public/css/site.css`, `views/base.html` |
 | A11Y-02 | P2 | Footer copyright text `#657183` has low contrast. | `public/css/site.css` |
-| OPS-01 | P1 | No backup script. Copying `data/` while the app runs can miss recent changes (SQLite write-ahead log). | `scripts/` |
 | OPS-02 | P2 | Rate limits are kept in memory: they reset on restart and are not shared between processes. | `src/routes/` |
 | TOOL-01 | P2 | No linter or Dockerfile. | repo root |
 
@@ -32,5 +31,6 @@ Priority: **P1** clear gap against the requirements · **P2** quality. No blocke
 - **Pages and blocks:** BUG-02, BUG-03, BUG-06, BUG-07, GAP-04. One template per block, usable on every page, unique ids.
 - **Menus:** GAP-01. Header and footer links are edited in the settings.
 - **Production basics:** GAP-06. Compression, cache headers, SMTP email. Hosting itself is on the roadmap.
+- **Backups:** OPS-01. `npm run backup` and `npm run restore`; scheduling them is part of setting up each server.
 - **Look and speed:** UX-02 (motion), PERF-03 (hero image priority).
 - **Code:** CODE-01, CODE-02, CODE-04 were about the Django code and no longer apply.

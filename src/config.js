@@ -27,6 +27,8 @@ export function loadConfig(env = process.env) {
     secureCookies: bool('SECURE_COOKIES', production),
     trustProxy: int('TRUST_PROXY', 0), // number of reverse proxies in front (nginx = 1)
     dataDir: path.resolve(ROOT, env.DATA_DIR || 'data'),
+    backupDir: path.resolve(ROOT, env.BACKUP_DIR || 'backups'),
+    keep: Math.max(1, int('BACKUP_KEEP', 14)), // how many backups to keep
     enquiryRateLimit: int('ENQUIRY_RATE_LIMIT', 5),
     enquiryRateWindow: int('ENQUIRY_RATE_WINDOW', 600),
     notificationEmails: (env.ENQUIRY_NOTIFICATION_EMAILS ?? '').split(',').map((s) => s.trim()).filter(Boolean),

@@ -37,6 +37,7 @@ const MIGRATIONS = [
   CREATE TABLE sessions (sid TEXT PRIMARY KEY, data TEXT NOT NULL, expires INTEGER NOT NULL);
   `,
 ];
+export const SCHEMA_VERSION = MIGRATIONS.length;
 
 export function openDatabase(dataDir) {
   fs.mkdirSync(path.join(dataDir, 'media'), { recursive: true });

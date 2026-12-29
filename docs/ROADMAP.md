@@ -32,7 +32,7 @@ Each phase ends with a runnable site and passing tests.
 
 ## Next 4: production on AWS EC2
 - nginx (HTTPS) in front of the app, systemd service, SES email, deploy guide, optional Dockerfile (TOOL-01).
-- Scheduled backups with a tested restore (OPS-01). Decide SQLite or PostgreSQL first (see `PROJECT_CONTEXT.md`).
+- Schedule the daily backup, copy it to S3 and rehearse a restore on the server (`BACKUPS.md`).
 - **Done when:** a staging site runs over HTTPS and a restore from backup has been tested.
 
 ## Next 5: prove it is reusable
