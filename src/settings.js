@@ -49,6 +49,7 @@ export const SETTINGS_GROUPS = [
     fields: [
       links('nav_links', 'Header menu'),
       links('footer_links', 'Footer menu'),
+      f('show_search', 'Show search in the header', 'boolean', { default: true }),
       f('header_cta_label', 'Header button label', 'text', { default: 'Get a quote' }),
       f('header_cta_url', 'Header button link', 'url', { default: '/#contact' }),
     ],

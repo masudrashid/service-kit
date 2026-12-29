@@ -59,4 +59,89 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.target === box || e.target === img) box.close();
     });
   }
+
+  // Instant search. Without JavaScript the header link opens the /search page instead.
+  const searchBox = document.querySelector(".search-dialog");
+  const searchLink = document.querySelector(".search-open");
+  if (searchBox && searchLink && typeof searchBox.showModal === "function") {
+    const input = searchBox.querySelector("input");
+    const list = searchBox.querySelector(".search-results");
+    const status = searchBox.querySelector(".search-status");
+    let timer;
+    let request;
+
+    const make = (tag, text, className) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+    const show = (result) => {
+      const link = make("a");
+      link.href = result.url;
+      if (result.photo) {
+        const photo = make("img");
+        photo.src = result.photo;
+        photo.alt = "";
+        photo.width = 72;
+        photo.height = 50;
+        link.append(photo);
+      }
+      const text = make("span", "", "search-text");
+      text.append(make("small", result.kind), make("b", result.title), make("span", result.text));
+      link.append(text);
+      if (result.price) link.append(make("strong", result.price));
+      link.addEventListener("click", () => searchBox.close());
+      const item = make("li");
+      item.append(link);
+      return item;
+    };
+    const run = async () => {
+      request?.abort(); // an older, slower answer must not replace a newer one
+      const query = input.value.trim();
+      if (!query) {
+        list.replaceChildren();
+        status.textContent = "";
+        return;
+      }
+      request = new AbortController();
+      try {
+        const response = await fetch(`/search?q=${encodeURIComponent(query)}`, {
+          headers: { accept: "application/json" },
+          signal: request.signal,
+        });
+        if (!response.ok) throw new Error(response.status);
+        const results = await response.json();
+        list.replaceChildren(...results.map(show));
+        status.textContent = results.length
+          ? `${results.length} result${results.length === 1 ? "" : "s"}`
+          : `Nothing found for “${query}”. Try a shorter word.`;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        list.replaceChildren();
+        status.textContent = "Search is not available right now. Please try again.";
+      }
+    };
+
+    searchLink.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      searchBox.showModal();
+      input.select();
+    });
+    // Browsers use the first Escape to clear a search field; close straight away instead.
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      searchBox.close();
+    });
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(run, 180);
+    });
+    searchBox.querySelector(".search-close").addEventListener("click", () => searchBox.close());
+    searchBox.addEventListener("click", (e) => {
+      if (e.target === searchBox) searchBox.close();
+    });
+  }
 });

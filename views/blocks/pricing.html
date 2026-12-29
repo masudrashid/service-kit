@@ -9,7 +9,7 @@
     </div>
     <div class="pricing-grid">
       {% for package in v.packages %}
-      <article class="price-card reveal{% if package.featured %} featured{% endif %}" style="--d:{{ loop.index0 }}">
+      <article id="{{ block.anchor }}-{{ loop.index }}" class="price-card reveal{% if package.featured %} featured{% endif %}" style="--d:{{ loop.index0 }}">
         {% if package.featured and package.badge %}<span class="popular">{{ package.badge }}</span>{% endif %}
         <h3>{{ package.name }}</h3>
         <div class="price">{{ package.price }}</div>

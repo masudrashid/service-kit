@@ -1,10 +1,11 @@
 import { cleanBody } from './blocks.js';
 
-const RESERVED_SLUGS = new Set(['admin', 'enquiry', 'media', 'static', 'css', 'js', 'theme.css']);
+const RESERVED_SLUGS = new Set(['admin', 'enquiry', 'search', 'media', 'static', 'css', 'js', 'theme.css']);
 const fromRow = (row) => row && { ...row, published: Boolean(row.published), body: JSON.parse(row.body) };
 
 export const getPage = (db, id) => fromRow(db.prepare('SELECT * FROM pages WHERE id = ?').get(id));
 export const getPageBySlug = (db, slug) => fromRow(db.prepare('SELECT * FROM pages WHERE slug = ?').get(slug));
+export const publishedPages = (db) => db.prepare('SELECT * FROM pages WHERE published = 1 ORDER BY slug').all().map(fromRow);
 export const listPages = (db) => db.prepare('SELECT id, slug, title, published FROM pages ORDER BY slug').all();
 
 /** Create (no id) or update. Returns { id } on success, { errors, page } otherwise. */

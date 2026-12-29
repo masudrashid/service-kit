@@ -1,20 +1,23 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { notify, saveEnquiry, validateEnquiry } from '../enquiries.js';
-import { imageMap } from '../images.js';
+import { imageMap, imageUrl } from '../images.js';
 import { packageBlocks, renderPackagesPdf } from '../packages-pdf.js';
-import { getPageBySlug } from '../pages.js';
+import { getPageBySlug, publishedPages } from '../pages.js';
+import { search } from '../search.js';
 import { getSettings } from '../settings.js';
 import { sameOrigin } from '../security.js';
 
-// In-page link targets. Only the first block of each type gets the id, so ids stay unique.
-const ANCHORS = { services: 'services', pricing: 'packages', gallery: 'gallery', contact: 'contact' };
+// In-page link targets. The first block of a type gets the plain name (menus link to it); later ones
+// are numbered, so ids stay unique. Cards inside add their own number, e.g. #services-2.
+const ANCHORS = { text: 'text', services: 'services', pricing: 'packages', gallery: 'gallery', contact: 'contact' };
 
 function withAnchors(body) {
-  const used = new Set();
+  const used = {};
   return body.map((block) => {
-    const anchor = used.has(block.type) ? '' : (ANCHORS[block.type] ?? '');
-    used.add(block.type);
+    const name = ANCHORS[block.type];
+    used[block.type] = (used[block.type] ?? 0) + 1;
+    const anchor = name && used[block.type] > 1 ? `${name}-section${used[block.type]}` : (name ?? '');
     return { ...block, anchor };
   });
 }
@@ -87,6 +90,22 @@ export function publicRoutes({ db, config, send }) {
     const s = getSettings(db); // values are validated as #RRGGBB when saved
     res.type('css').set('Cache-Control', 'no-cache');
     res.send(`:root{--primary:${s.primary_color};--accent:${s.accent_color};--dark:${s.dark_color}}\n`);
+  });
+
+  // The search page, or JSON for the instant results in site.js.
+  router.get('/search', (req, res, next) => {
+    const settings = getSettings(db);
+    if (!settings.show_search) return next();
+    const query = (typeof req.query.q === 'string' ? req.query.q : '').trim().slice(0, 100);
+    const images = imageMap(db);
+    const pages = publishedPages(db).map((page) => ({ ...page, body: withAnchors(page.body) }));
+    const results = search(pages, query).map(({ image, ...result }) => ({
+      ...result,
+      photo: images.has(image) ? imageUrl(images.get(image), 'card') : '',
+    }));
+    res.set('X-Robots-Tag', 'noindex').vary('Accept');
+    if (req.accepts(['html', 'json']) === 'json') return res.json(results);
+    return res.render('search', { settings, images, query, results });
   });
 
   // The PDF is rebuilt only when the content or the date changes. One entry per page.

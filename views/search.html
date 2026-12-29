@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="wrap">
+  <h1>Search</h1>
+  <form class="search-form" action="/search" role="search">
+    <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Services, packages, prices…" aria-label="Search this website">
+    <button class="button">Search</button>
+  </form>
+</div></section>
+<section class="wrap search-page">
+  {% if query %}<p>{% if results.length %}{{ results.length }} result{{ "" if results.length == 1 else "s" }} for “{{ query }}”{% else %}Nothing found for “{{ query }}”. Try a shorter word, or <a href="/#contact">ask us</a>.{% endif %}</p>{% endif %}
+  <ul class="search-results">
+    {% for r in results %}
+    <li><a href="{{ r.url }}">
+      {% if r.photo %}<img src="{{ r.photo }}" width="72" height="50" alt="" loading="lazy">{% endif %}
+      <span class="search-text"><small>{{ r.kind }}</small><b>{{ r.title }}</b><span>{{ r.text }}</span></span>
+      {% if r.price %}<strong>{{ r.price }}</strong>{% endif %}
+    </a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

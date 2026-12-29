@@ -1,4 +1,4 @@
-<section class="section wrap text-section reveal">
+<section class="section wrap text-section reveal"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
   <div class="eyebrow">{{ v.eyebrow }}</div>
   <h2>{{ v.title }}</h2>
   <div class="richtext">{{ v.body | richText }}</div>

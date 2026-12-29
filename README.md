@@ -31,6 +31,11 @@ For a client demonstration, `--sample-enquiries` fills an empty inbox with made-
 
 There is one admin role. There are no revisions or saved drafts of an already published page.
 
+## Search
+The magnifier in the header searches published pages: services, packages, prices and text sections (`src/search.js`).
+Results appear while typing; `/search?q=...` is the same search as a page. It can be turned off under
+**Brand & settings > Navigation**.
+
 ## Packages PDF
 The pricing section has a download button that serves `/packages.pdf` (or `/<page>/packages.pdf`), built from the
 packages in the admin by `src/packages-pdf.js`. Clear the button label in the admin to hide it.

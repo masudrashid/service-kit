@@ -5,7 +5,7 @@
   </div>
   <div class="service-grid">
     {% for service in v.services %}
-    <article class="service-card reveal" style="--d:{{ loop.index0 }}">
+    <article id="{{ block.anchor }}-{{ loop.index }}" class="service-card reveal" style="--d:{{ loop.index0 }}">
       {% set photo = images.get(service.image) %}
       {% if photo %}
       <div class="service-media"><img src="{{ imageUrl(photo, 'card') }}" width="720" height="500" alt="{{ service.title }}" loading="lazy" decoding="async"></div>
