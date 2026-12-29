@@ -69,6 +69,11 @@ users and permissions, preview before publish (Wagtail provides this natively).
 5. **Product name:** **ServiceKit** (placeholder; the user asked for "something simple for now"). Vertical:
    "ServiceKit, Vehicle Services template". The demo brand "ShineWorks" is separate and stays as demo content.
 
+## Change of stack (2026-12-29)
+The client's requirements changed: the project now uses **Node.js (Express) + HTML + CSS** so that developers used to
+that stack can work on it, with a small custom admin replacing Wagtail's. This replaces the Django references above
+(decisions 1 and 3, and the RDS PostgreSQL part of decision 4: the database is now SQLite).
+
 ## Still open
 - Final product name (ServiceKit is a placeholder).
 - Per-client EC2 sizing / cost target, and RDS vs Postgres on the instance (decide in Phase 6).

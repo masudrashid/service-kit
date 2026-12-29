@@ -1,0 +1,27 @@
+<section class="section wrap"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="section-head reveal">
+    <div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div>
+    <p>{{ v.intro }}</p>
+  </div>
+  <div class="service-grid">
+    {% for service in v.services %}
+    <article class="service-card reveal" style="--d:{{ loop.index0 }}">
+      {% set photo = images.get(service.image) %}
+      {% if photo %}
+      <div class="service-media"><img src="{{ imageUrl(photo, 'card') }}" width="720" height="500" alt="{{ service.title }}" loading="lazy" decoding="async"></div>
+      {% else %}
+      <div class="service-placeholder">✦</div>
+      {% endif %}
+      <div class="service-card-content">
+        <div class="service-meta"><span>{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>{% if service.price %}<b>{{ service.price }}</b>{% endif %}</div>
+        <h3>{{ service.title }}</h3>
+        <p>{{ service.description }}</p>
+        {% if waDefault %}
+        {% set message = service.whatsapp_message or ("Hello! I'm interested in " + service.title + ". Could you please share details and pricing?") %}
+        <a class="text-link" target="_blank" rel="noopener" href="{{ whatsappUrl(settings.whatsapp_number, message) }}">Enquire on WhatsApp ↗</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>

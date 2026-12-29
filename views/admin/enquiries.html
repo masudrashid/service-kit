@@ -1,0 +1,25 @@
+{% extends "admin/layout.html" %}
+{% block title %}Enquiries{% endblock %}
+{% block content %}
+<h1>Enquiries</h1>
+<table>
+  <tr><th>Received</th><th>Name</th><th>Contact</th><th>Service</th><th>Message</th><th></th></tr>
+  {% for e in enquiries %}
+  <tr>
+    <td>{{ e.received }}</td>
+    <td>{{ e.name }}</td>
+    <td>{{ e.phone }}<br>{{ e.email }}</td>
+    <td>{{ e.service }}</td>
+    <td class="pre">{{ e.message }}</td>
+    <td>
+      <form method="post" action="/admin/enquiries/{{ e.id }}/delete" data-confirm="Delete this enquiry?">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button class="danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No enquiries yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

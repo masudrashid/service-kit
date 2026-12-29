@@ -1,0 +1,29 @@
+<section class="contact-section wrap"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="reveal">
+    <div class="eyebrow">{{ v.eyebrow }}</div>
+    <h2>{{ v.title }}</h2>
+    <p>{{ v.body }}</p>
+    {% if waDefault and v.whatsapp_label %}<a class="button" target="_blank" rel="noopener" href="{{ waDefault }}">{{ v.whatsapp_label }} ↗</a>{% endif %}
+  </div>
+  <form class="contact-form reveal" style="--d:1" method="post" action="/enquiry" novalidate>
+    <input type="hidden" name="next" value="{{ path }}">
+    <div class="hp-field" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="form-row">
+      <label>Your name
+        <input name="name" required maxlength="120" autocomplete="name" placeholder="e.g. Alex Morgan" value="{{ form.data.name }}"{% if form.errors.name %} aria-invalid="true" aria-describedby="err-name"{% endif %}>
+        {% if form.errors.name %}<span class="field-error" id="err-name">{{ form.errors.name }}</span>{% endif %}
+      </label>
+      <label>Phone number
+        <input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+880 1XXX XXXXXX" value="{{ form.data.phone }}"{% if form.errors.phone %} aria-invalid="true" aria-describedby="err-phone"{% endif %}>
+        {% if form.errors.phone %}<span class="field-error" id="err-phone">{{ form.errors.phone }}</span>{% endif %}
+      </label>
+    </div>
+    <label>Email (optional)
+      <input type="email" name="email" maxlength="254" autocomplete="email" placeholder="you@example.com" value="{{ form.data.email }}"{% if form.errors.email %} aria-invalid="true" aria-describedby="err-email"{% endif %}>
+      {% if form.errors.email %}<span class="field-error" id="err-email">{{ form.errors.email }}</span>{% endif %}
+    </label>
+    <label>Service interested in<input name="service" maxlength="120" placeholder="e.g. Full detailing" value="{{ form.data.service }}"></label>
+    <label>How can we help?<textarea name="message" rows="3" maxlength="2000" placeholder="Tell us a little about your vehicle...">{{ form.data.message }}</textarea></label>
+    <button class="button button-dark" type="submit">{{ v.submit_label or "Send enquiry" }} ↗</button>
+  </form>
+</section>

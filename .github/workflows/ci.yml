@@ -7,20 +7,15 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [24, 26]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements/*.txt
-      - run: pip install -r requirements/dev.txt
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: pytest
-      - name: Deploy checklist (prod settings)
-        env:
-          DJANGO_SETTINGS_MODULE: config.settings.prod
-          SECRET_KEY: ci-only-${{ github.run_id }}-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ
-          ALLOWED_HOSTS: example.com
-        run: python manage.py check --deploy --fail-level WARNING
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high

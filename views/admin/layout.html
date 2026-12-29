@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Admin{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+{% if user %}
+<nav class="topbar">
+  <a href="/admin">Pages</a>
+  <a href="/admin/settings">Settings</a>
+  <a href="/admin/images">Images</a>
+  <a href="/admin/enquiries">Enquiries</a>
+  <span class="spacer"></span>
+  <a href="/" target="_blank" rel="noopener">View site ↗</a>
+  <a href="/admin/password">Password ({{ user }})</a>
+  <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="link">Sign out</button></form>
+</nav>
+{% endif %}
+<main>
+  {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+  {% if errors.length %}<ul class="errors" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<section class="cta-band">
+  <div class="wrap cta-inner reveal">
+    <div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2><p>{{ v.body }}</p></div>
+    {% if v.button_label %}<a class="button button-lime" href="{{ v.button_url or '/#contact' }}">{{ v.button_label }} ↗</a>{% endif %}
+  </div>
+</section>

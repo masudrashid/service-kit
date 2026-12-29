@@ -1,0 +1,158 @@
+import express from 'express';
+import multer from 'multer';
+import { rateLimit } from 'express-rate-limit';
+import { BLOCKS } from '../blocks.js';
+import { addImage, deleteImage, listImages } from '../images.js';
+import { deletePage, getPage, listPages, savePage } from '../pages.js';
+import { getSettings, saveSettings, SETTINGS_GROUPS } from '../settings.js';
+import { checkCsrf, csrfToken, hashPassword, verifyPassword } from '../security.js';
+
+const parseJson = (text) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+export function adminRoutes({ db, config }) {
+  const router = express.Router();
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: 1 } });
+
+  router.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  router.use(express.urlencoded({ extended: false, limit: '2mb' }));
+
+  const render = (req, res, view, data = {}) => {
+    const { notice } = req.session;
+    delete req.session.notice;
+    res.render(`admin/${view}`, { csrf: csrfToken(req), user: req.session.username, notice, errors: [], ...data });
+  };
+  const done = (req, res, url, notice) => {
+    req.session.notice = notice;
+    res.redirect(303, url);
+  };
+
+  // --- Login ---------------------------------------------------------------
+  const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, skipSuccessfulRequests: true });
+
+  router.get('/login', (req, res) => render(req, res, 'login'));
+  router.post('/login', loginLimiter, checkCsrf, async (req, res, next) => {
+    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(String(req.body.username ?? ''));
+    if (!user || !(await verifyPassword(String(req.body.password ?? ''), user.password_hash))) {
+      return res.status(401) && render(req, res, 'login', { errors: ['Wrong username or password.'] });
+    }
+    return req.session.regenerate((error) => {
+      if (error) return next(error);
+      Object.assign(req.session, { userId: user.id, username: user.username });
+      return res.redirect(303, '/admin');
+    });
+  });
+
+  // Everything below needs a signed-in user. Uploads are parsed only after that check.
+  router.use((req, res, next) => {
+    const known = req.session.userId && db.prepare('SELECT 1 FROM users WHERE id = ?').get(req.session.userId);
+    return known ? next() : res.redirect(303, '/admin/login');
+  });
+  router.use(upload.single('file'), (req, res, next) => {
+    req.body ??= {};
+    next();
+  }, checkCsrf);
+
+  router.post('/logout', (req, res) => req.session.destroy(() => res.redirect(303, '/admin/login')));
+
+  // --- Dashboard and pages --------------------------------------------------
+  router.get('/', (req, res) => render(req, res, 'pages', { pages: listPages(db) }));
+
+  const editor = (req, res, page, errors = []) =>
+    render(req, res, 'page-edit', {
+      page,
+      errors,
+      isHome: page.id && getPage(db, page.id)?.slug === '',
+      editorData: { blocks: BLOCKS, value: page.body, images: listImages(db) },
+    });
+
+  router.get('/pages/new', (req, res) => editor(req, res, { title: '', slug: '', body: [] }));
+  router.get('/pages/:id', (req, res, next) => {
+    const page = getPage(db, Number(req.params.id));
+    return page ? editor(req, res, page) : next();
+  });
+  router.post(['/pages/new', '/pages/:id'], (req, res, next) => {
+    const id = req.params.id ? Number(req.params.id) : null;
+    if (id && !getPage(db, id)) return next();
+    const body = parseJson(req.body.body);
+    if (!Array.isArray(body)) return res.status(400).send('The page sections were not received. Is JavaScript enabled?');
+    const result = savePage(db, { ...req.body, body }, id);
+    if (result.errors) return res.status(422) && editor(req, res, result.page, result.errors);
+    return done(req, res, `/admin/pages/${result.id}`, 'Page saved.');
+  });
+  router.post('/pages/:id/delete', (req, res) => {
+    deletePage(db, Number(req.params.id));
+    done(req, res, '/admin', 'Page deleted.');
+  });
+
+  // --- Settings --------------------------------------------------------------
+  const settingsForm = (req, res, value, errors = []) =>
+    render(req, res, 'settings', {
+      errors,
+      editorData: { groups: SETTINGS_GROUPS, value, images: listImages(db) },
+    });
+
+  router.get('/settings', (req, res) => settingsForm(req, res, getSettings(db)));
+  router.post('/settings', (req, res) => {
+    const value = parseJson(req.body.body);
+    if (!value) return res.status(400).send('The settings were not received. Is JavaScript enabled?');
+    const errors = saveSettings(db, value);
+    if (errors.length) return res.status(422) && settingsForm(req, res, value, errors);
+    return done(req, res, '/admin/settings', 'Settings saved.');
+  });
+
+  // --- Images ----------------------------------------------------------------
+  const imageList = (req, res, errors = []) => render(req, res, 'images', { images: listImages(db), errors });
+
+  router.get('/images', (req, res) => imageList(req, res));
+  router.post('/images', async (req, res) => {
+    if (!req.file) return res.status(422) && imageList(req, res, ['Choose a file first.']);
+    try {
+      await addImage(db, config.dataDir, req.file.buffer, req.body.title || req.file.originalname.replace(/\.\w+$/, ''));
+    } catch (error) {
+      return res.status(422) && imageList(req, res, [error.message]);
+    }
+    return done(req, res, '/admin/images', 'Image uploaded.');
+  });
+  router.post('/images/:id/delete', async (req, res) => {
+    await deleteImage(db, config.dataDir, Number(req.params.id));
+    done(req, res, '/admin/images', 'Image deleted.');
+  });
+
+  // --- Enquiries ---------------------------------------------------------------
+  router.get('/enquiries', (req, res) => {
+    const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: config.timeZone });
+    const enquiries = db
+      .prepare('SELECT * FROM enquiries ORDER BY id DESC LIMIT 500')
+      .all()
+      .map((row) => ({ ...row, received: format.format(new Date(row.created_at)) }));
+    render(req, res, 'enquiries', { enquiries });
+  });
+  router.post('/enquiries/:id/delete', (req, res) => {
+    db.prepare('DELETE FROM enquiries WHERE id = ?').run(Number(req.params.id));
+    done(req, res, '/admin/enquiries', 'Enquiry deleted.');
+  });
+
+  // --- Own password ------------------------------------------------------------
+  router.get('/password', (req, res) => render(req, res, 'password'));
+  router.post('/password', async (req, res) => {
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.session.userId);
+    const next = String(req.body.new_password ?? '');
+    const errors = [];
+    if (!(await verifyPassword(String(req.body.password ?? ''), user.password_hash))) errors.push('Current password is wrong.');
+    if (next.length < 10) errors.push('The new password needs at least 10 characters.');
+    if (errors.length) return res.status(422) && render(req, res, 'password', { errors });
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(await hashPassword(next), user.id);
+    return done(req, res, '/admin/password', 'Password changed.');
+  });
+
+  return router;
+}

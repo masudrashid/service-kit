@@ -1,5 +1,8 @@
 # Known issues (review of the ChatGPT-generated starter, 2026-12-22)
 
+> **Note:** written for the earlier Django/Wagtail version. Goals still apply; file, framework and command references do not.
+> See `ARCHITECTURE.md` for the current Node.js app.
+
 How these were found: a read of every source file, `manage.py check`, `check --deploy` with prod settings,
 `makemigrations --check` (no drift), and runtime probes with the Django test client against a **copy** of
 `db.sqlite3`. "Verified" means reproduced at runtime.

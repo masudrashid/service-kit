@@ -1,2 +1,0 @@
-# Kept for tools that expect a top-level requirements file.
--r requirements/base.txt

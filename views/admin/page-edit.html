@@ -1,0 +1,34 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ page.title or "New page" }}{% endblock %}
+{% block content %}
+<h1>{{ page.title or "New page" }}</h1>
+<form method="post" data-editor>
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <input type="hidden" name="body">
+  <fieldset class="card">
+    <legend>Page</legend>
+    <label>Title<input name="title" value="{{ page.title }}" required maxlength="200"></label>
+    {% if not isHome %}
+    <label>URL name (the page appears at /url-name)<input name="slug" value="{{ page.slug }}" required maxlength="100"></label>
+    <label class="check"><input type="checkbox" name="published" value="1"{% if page.published %} checked{% endif %}> Published</label>
+    {% endif %}
+    <label>Introduction (shown at the top when there is no hero banner)<input name="intro" value="{{ page.intro }}" maxlength="300"></label>
+    <label>Search engine title<input name="seo_title" value="{{ page.seo_title }}" maxlength="300"></label>
+    <label>Search engine description<input name="meta_description" value="{{ page.meta_description }}" maxlength="300"></label>
+  </fieldset>
+  <h2>Sections</h2>
+  <div data-editor-root></div>
+  <noscript><p class="errors">The section editor needs JavaScript.</p></noscript>
+  <p class="actions">
+    <button>Save page</button>
+    {% if page.id %}<a href="/{{ page.slug }}?preview" target="_blank" rel="noopener">Preview saved version ↗</a>{% endif %}
+  </p>
+</form>
+{% if page.id and not isHome %}
+<form method="post" action="/admin/pages/{{ page.id }}/delete" data-confirm="Delete this page? This cannot be undone.">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <button class="danger">Delete page</button>
+</form>
+{% endif %}
+<script type="application/json" id="editor-data">{{ editorData | jsonScript }}</script>
+{% endblock %}

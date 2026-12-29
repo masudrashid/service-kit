@@ -1,0 +1,19 @@
+<section class="section section-soft"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="wrap">
+    <div class="section-head reveal"><div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div></div>
+    <div class="pricing-grid">
+      {% for package in v.packages %}
+      <article class="price-card reveal{% if package.featured %} featured{% endif %}" style="--d:{{ loop.index0 }}">
+        {% if package.featured and package.badge %}<span class="popular">{{ package.badge }}</span>{% endif %}
+        <h3>{{ package.name }}</h3>
+        <div class="price">{{ package.price }}</div>
+        <p>{{ package.description }}</p>
+        <ul>{% for feature in package.features %}<li>✓ {{ feature }}</li>{% endfor %}</ul>
+        {% if waDefault %}
+        <a class="button{% if not package.featured %} button-dark{% endif %}" target="_blank" rel="noopener" href="{{ whatsappUrl(settings.whatsapp_number, 'Hello! I would like to enquire about the ' + package.name + ' package.') }}">{{ package.button_label or "Choose package" }} ↗</a>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

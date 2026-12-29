@@ -1,5 +1,8 @@
 # Design system and front-end guidelines
 
+> **Note:** written for the earlier Django/Wagtail version. Goals still apply; file, framework and command references do not.
+> See `ARCHITECTURE.md` for the current Node.js app.
+
 ## Direction
 **Dark, premium, high-energy**: a wet-gloss night-detailing studio, not a cheap discount car wash. The dark theme is the
 default; a light preset must also look good, because other clients will pick it. Everything visual is driven by

@@ -1,0 +1,63 @@
+import path from 'node:path';
+import crypto from 'node:crypto';
+import express from 'express';
+import compression from 'compression';
+import helmet from 'helmet';
+import { ROOT } from './config.js';
+import { createMailer } from './enquiries.js';
+import { setupViews } from './render.js';
+import { adminRoutes } from './routes/admin.js';
+import { publicRoutes } from './routes/public.js';
+import { sameOrigin, sessions } from './security.js';
+
+export function createApp({ db, config, send = createMailer(config) }) {
+  const app = express();
+  app.set('trust proxy', config.trustProxy);
+  setupViews(app);
+
+  app.use((req, res, next) => {
+    res.locals.nonce = crypto.randomBytes(16).toString('base64');
+    res.locals.year = new Date().getFullYear();
+    next();
+  });
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          scriptSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`],
+          styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+          styleSrcAttr: ["'unsafe-inline'"], // templates set the animation delay: style="--d:1"
+          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          imgSrc: ["'self'", 'data:'],
+          upgradeInsecureRequests: config.secureCookies ? [] : null,
+        },
+      },
+      // Not helmet's default "no-referrer": that makes browsers send "Origin: null" on form posts,
+      // which sameOrigin() rejects.
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      strictTransportSecurity: config.secureCookies ? { maxAge: 3600, includeSubDomains: false } : false,
+    }),
+  );
+  app.use(compression());
+
+  const cache = { maxAge: config.production ? '1h' : 0 };
+  app.use(express.static(path.join(ROOT, 'public'), cache));
+  // Uploaded files get random names and never change.
+  app.use('/media', express.static(path.join(config.dataDir, 'media'), { maxAge: '365d', immutable: true }));
+
+  app.use(sessions(db, config));
+  app.use('/admin', (req, res, next) => {
+    if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).send('Cross-site requests are not allowed.');
+    return next();
+  }, adminRoutes({ db, config }));
+  app.use(publicRoutes({ db, config, send }));
+
+  app.use((req, res) => res.status(404).render('404'));
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : (error.status ?? 500);
+    if (status >= 500) console.error(error);
+    return res.status(status).send(status === 413 ? 'That upload is too large (12 MB maximum).' : 'Something went wrong.');
+  });
+  return app;
+}

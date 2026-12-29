@@ -1,0 +1,13 @@
+{% extends "admin/layout.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form method="post" data-editor>
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <input type="hidden" name="body">
+  <div data-editor-root></div>
+  <noscript><p class="errors">The settings editor needs JavaScript.</p></noscript>
+  <p class="actions"><button>Save settings</button></p>
+</form>
+<script type="application/json" id="editor-data">{{ editorData | jsonScript }}</script>
+{% endblock %}

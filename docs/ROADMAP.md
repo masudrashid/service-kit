@@ -1,5 +1,8 @@
 # Roadmap / way forward
 
+> **Note:** written for the earlier Django/Wagtail version. Goals still apply; file, framework and command references do not.
+> See `ARCHITECTURE.md` for the current Node.js app.
+
 The ChatGPT starter is a reasonable **seed**, but it is about 15% of the requirement: 2 page types, 7 blocks,
 3 colours, hardcoded menus, no motion, and a broken first-run. Recommendation: **keep the stack (Django 5.2 +
 Wagtail, server-rendered, no build step), fix the blockers, then restructure into core / vehicle_services /

@@ -1,0 +1,14 @@
+<section class="section wrap"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="section-head reveal"><div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div></div>
+  <div class="gallery-grid">
+    {% for id in v.images %}
+    {% set photo = images.get(id) %}
+    {% if photo %}
+    <a class="gallery-item reveal" style="--d:{{ loop.index0 }}" href="{{ imageUrl(photo, 'full') }}" data-lightbox>
+      <img src="{{ imageUrl(photo, 'gallery') }}" width="900" height="700" alt="{{ photo.title }}" loading="lazy" decoding="async">
+      <span>View ↗</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>

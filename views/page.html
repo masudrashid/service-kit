@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ page.seo_title or page.title }}{% endblock %}
+{% block meta_description %}{{ page.meta_description or (settings.business_name + ": " + settings.tagline) }}{% endblock %}
+{% block content %}
+{% set waDefault = whatsappUrl(settings.whatsapp_number, settings.whatsapp_message) %}
+{% if not hasHero %}
+<section class="page-hero"><div class="wrap">
+  <div class="eyebrow">{{ settings.business_name | upper }} / {{ page.title | upper }}</div>
+  <h1>{{ page.title }}</h1>
+  {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+</div></section>
+{% endif %}
+{# One block = one template: views/blocks/<type>.html #}
+{% for block in page.body %}
+  {% set v = block.value %}
+  {% include "blocks/" + block.type + ".html" %}
+{% endfor %}
+{% endblock %}
+{% block body_end %}
+<dialog class="lightbox" aria-label="Photo viewer"><form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form><img alt=""></dialog>
+{% endblock %}

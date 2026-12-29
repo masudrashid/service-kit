@@ -1,0 +1,56 @@
+// Nunjucks setup and the template filters (the old Django template tags).
+import path from 'node:path';
+import nunjucks from 'nunjucks';
+import { ROOT } from './config.js';
+import { imageUrl } from './images.js';
+
+export function whatsappUrl(number, message = '') {
+  const digits = String(number ?? '').replace(/\D/g, '');
+  if (!digits) return '';
+  // encodeURIComponent leaves !'()* alone; encode them too so the URL never needs HTML escaping.
+  const encode = (text) =>
+    encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `https://wa.me/${digits}${message ? `?text=${encode(message)}` : ''}`;
+}
+
+const escapeHtml = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** 'A cleaner car. A better drive.' -> two lines, the second highlighted. */
+export function accentHeadline(value) {
+  const match = /^([\s\S]+?[.!?])\s+(\S[\s\S]*)$/.exec(String(value ?? ''));
+  return match ? `${escapeHtml(match[1])}<br><span>${escapeHtml(match[2])}</span>` : escapeHtml(value);
+}
+
+/** Small safe markup: everything is escaped first, so no raw HTML can get through. */
+export function richText(value) {
+  return String(value ?? '')
+    .split(/\n\s*\n/)
+    .filter((chunk) => chunk.trim())
+    .map((chunk) => {
+      const html = escapeHtml(chunk.trim()).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const lines = html.split('\n');
+      if (lines.every((line) => line.startsWith('- '))) {
+        return `<ul>${lines.map((line) => `<li>${line.slice(2)}</li>`).join('')}</ul>`;
+      }
+      if (html.startsWith('## ')) return `<h3>${html.slice(3)}</h3>`;
+      return `<p>${lines.join('<br>')}</p>`;
+    })
+    .join('');
+}
+
+export function setupViews(app) {
+  const env = nunjucks.configure(path.join(ROOT, 'views'), {
+    autoescape: true,
+    express: app,
+    noCache: process.env.NODE_ENV !== 'production',
+  });
+  env.addGlobal('whatsappUrl', whatsappUrl);
+  env.addGlobal('imageUrl', imageUrl);
+  env.addFilter('accentHeadline', (v) => new nunjucks.runtime.SafeString(accentHeadline(v)));
+  env.addFilter('richText', (v) => new nunjucks.runtime.SafeString(richText(v)));
+  // JSON for <script type="application/json">: "<" is escaped so content cannot close the tag.
+  env.addFilter('jsonScript', (v) => new nunjucks.runtime.SafeString(JSON.stringify(v).replace(/</g, '\\u003c')));
+  app.set('view engine', 'html');
+  return env;
+}

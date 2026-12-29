@@ -1,0 +1,28 @@
+{
+  "name": "servicekit-carwash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ServiceKit vehicle services website template (car wash demo): Express, Nunjucks, plain CSS/JS",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.4.1",
+    "nunjucks": "^3.2.5",
+    "sharp": "^0.35.6"
+  }
+}
