@@ -1,7 +1,7 @@
 # Known issues
 
 Reviewed against the Node.js app on 2026-12-29. IDs from the first review (Django version, 2026-12-22) are kept so older
-commits still make sense; that review's full text is in git history.
+commits still make sense; that review's full text is on the `django-stack` branch.
 Priority: **P1** clear gap against the requirements · **P2** quality. No blockers are known.
 
 ## Open

@@ -1,6 +1,6 @@
 # Roadmap
 
-Rewritten 2026-12-29 for the Node.js app. The earlier Django plan is in git history. IDs refer to `ISSUES.md`.
+Rewritten 2026-12-29 for the Node.js app. The Django version and its plan are on the `django-stack` branch. IDs refer to `ISSUES.md`.
 Each phase ends with a runnable site and passing tests.
 
 ## Done
@@ -12,8 +12,8 @@ Each phase ends with a runnable site and passing tests.
 - **Motion:** hero entrance, reveal on scroll, service marquee, gallery lightbox, reduced-motion support.
 
 ## Next 1: release the Node version
-- Merge `node-stack` into `main`. Render deploys `main`, so this replaces the Django demo if it is live there.
-- Check the first Render deploy (it has not been tried yet), including sign-in and the enquiry form over HTTPS.
+- `node-stack` was merged into `main` on 2026-12-29. Render deploys `main`.
+- Check the first Render deploy (not confirmed yet), including sign-in and the enquiry form over HTTPS.
 - **Done when:** the public demo URL runs the Node version and CI is green.
 
 ## Next 2: admin control

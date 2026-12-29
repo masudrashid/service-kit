@@ -6,8 +6,8 @@ ID; update it when you fix one), `docs/ROADMAP.md` (what comes next).
 
 ## Stack
 Node.js 24+ (ES modules), Express 5, Nunjucks, SQLite via `node:sqlite`, plain CSS and vanilla JS.
-**No build step and no TypeScript** unless the user decides otherwise. The Django version is in git history
-(`main` before the Node conversion).
+**No build step and no TypeScript** unless the user decides otherwise. The earlier Django version is kept on the
+`django-stack` branch.
 
 ## Commands
 ```
