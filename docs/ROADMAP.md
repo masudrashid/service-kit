@@ -1,45 +1,97 @@
-# Roadmap
+# Roadmap / way forward
 
-Rewritten 2026-12-29 for the Node.js app. The Django version and its plan are on the `django-stack` branch. IDs refer to `ISSUES.md`.
-Each phase ends with a runnable site and passing tests.
+The ChatGPT starter is a reasonable **seed**, but it is about 15% of the requirement: 2 page types, 7 blocks,
+3 colours, hardcoded menus, no motion, and a broken first-run. Recommendation: **keep it server-rendered with
+no build step, fix the blockers, then restructure into core / vehicle_services / site-config before adding
+features.** Restructuring now is cheap because there is no production data.
 
-## Done
-- **Foundations:** git, tests (`npm test`), CI on Node 24 and 26, Render demo config.
-- **Conversion to Node.js:** same public design and demo content; one template per block; every block works on every page.
-- **Admin:** dashboard, pages with live preview, photos, enquiries (search, reply), brand, colours, menus, SEO title and
-  description, password.
-- **Visitor features:** enquiry form, WhatsApp links, packages PDF, site search, 404 page.
-- **Motion:** hero entrance, reveal on scroll, service marquee, gallery lightbox, reduced-motion support.
+**Stack change (2026-12-29):** the project moved from Django + Wagtail to **Node.js (Express, Nunjucks, SQLite)** with its
+own small admin. The phases are unchanged; only stack-specific steps were reworded. "✅ Node" marks steps the Node version
+already covers. Phases 0, 1 and Demo 1 were done on Django (kept on the `django-stack` branch) and carried over.
 
-## Next 1: release the Node version
-- `node-stack` was merged into `main` on 2026-12-29. Render deploys `main`.
-- Check the first Render deploy (not confirmed yet), including sign-in and the enquiry form over HTTPS.
-- **Done when:** the public demo URL runs the Node version and CI is green.
+Work in phases; each ends with a runnable site and passing tests. Issue IDs refer to `ISSUES.md`.
 
-## Next 2: admin control
-- Enquiries: status (new / contacted / booked) and CSV export (BUG-08).
-- Remaining fixed wording into settings (BUG-04). Theme: fonts, favicon, panel colours derived from the theme (GAP-02).
-- Editor role without access to settings (ADM-02). Page history or undo (ADM-01).
-- **Done when:** an admin can rebrand the site completely without touching code.
+## Phase 0 — Foundations ✅ done 2026-12-22
+- `git init`, first commit of the starter as-is (baseline), `.gitattributes`, `.editorconfig`.
+- `package.json` with a lock file (pinned versions), Node.js 24+.
+- Test suite with Node's built-in runner; GitHub Actions CI. A linter is still to do (TOOL-01).
+- **Done when:** `npm test` passes in CI.
 
-## Next 3: complete car wash site
-- Blocks: stats, features / why us, before-and-after slider, FAQ, locations with hours and map (GAP-03).
-- Demo pages: About, Services, Pricing, Gallery, Contact, FAQ, Privacy and terms.
-- SEO: sitemap, robots.txt, Open Graph, `AutoWash` structured data (GAP-05).
-- Performance and accessibility: PERF-01, PERF-02, A11Y-01, A11Y-02.
-- **Done when:** the pages listed in `PROJECT_CONTEXT.md` exist and are editable, and Lighthouse mobile is at least
-  90 for performance and 95 for accessibility.
+## Demo hosting on Render ✅ ready 2026-12-22
+This uses the free Render plan via `render.yaml`. It is a self-resetting SQLite demo (README > Demo hosting on Render).
+Not confirmed yet: the first Render deploy of the Node version. The visitor's IP address is read through `TRUST_PROXY` (the number
+of proxies in front), so a client can no longer spoof it.
 
-## Next 4: production on AWS EC2
-- nginx (HTTPS) in front of the app, systemd service, SES email, deploy guide, optional Dockerfile (TOOL-01).
-- Schedule the daily backup, copy it to S3 and rehearse a restore on the server (`BACKUPS.md`).
-- **Done when:** a staging site runs over HTTPS and a restore from backup has been tested.
+## Demo 1 — first client demo ✅ done 2026-12-22
+The demo uses real car wash photos (free Pexels stock, in `demo-assets/carwash/`, imported by `npm run seed`). It also adds:
+- A two-line accent headline and hero entrance animation.
+- A service marquee.
+- Reveal-on-scroll and a bento gallery with a lightbox.
+- A sticky header, an SVG WhatsApp icon and a favicon.
+- Fixes for invisible dark buttons.
 
-## Next 5: prove it is reusable
-- Build a second site (for example Mobile Mechanic, emergency style) from data only: theme preset, seed content, and new
-  emergency bar and coverage area blocks. Anything that needs other code changes is a gap to fix.
-- Turn the seed script into "new site from a preset".
+These changes are in the per-block templates in `views/blocks/`.
+
+## Phase 1 — Fix blockers ✅ done 2026-12-22
+BUG-01 (idempotent seed that also seeds settings and demo images), SEC-01..04, BUG-02, BUG-03, BUG-06,
+CODE-02/03, README update.
+- **Done when:** a fresh clone → `npm install` → `npm run seed` → `npm run dev` shows the full demo homepage;
+  production refuses to start with a weak `SESSION_SECRET`; tests cover the enquiry form and the redirect guard.
+
+## Phase 2 — Restructure to the target architecture (1–2 days)
+- Split `src/` into `core/` (any service business) and `vehicle_services/` (this vertical), each with its own blocks and templates.
+- One template per block (`views/blocks/<type>.html`); shared block registry (`src/blocks.js`); SEO fields on every page. ✅ Node
+- Template helpers: `whatsappUrl`, `/theme.css`, menus from settings. ✅ Node
+- **Done when:** the homepage renders identically through block templates; no if/else block chains remain. ✅ Node
+
+## Phase 3 — Admin control (2–3 days) ← the core user requirement
+- Brand / Theme / Contact / Navigation / SEO / Features settings (validated colours, colour widget, font list,
+  presets, favicon, logo variants).
+- Menu management (header + footer columns, CTA; ✅ Node, with one footer column), social links repeatable.
+- Reusable content, edited once and shown on many pages: Service, Package, Testimonial, FAQ, Location.
+- Enquiry inbox: status, filters, CSV export; search and email notification ✅ Node.
+- Remove every hardcoded string listed in BUG-04/05.
+- **Done when:** an admin can rebrand the site completely (name, logo, colours, fonts, menus, every headline)
+  without touching code, and preview before publishing (live preview ✅ Node).
+
+## Phase 4 — Design system and "flashy" front end (3–4 days)
+- Token-based CSS split into files; light + dark presets; self-hosted fonts.
+- Block catalogue (full list in ARCHITECTURE.md on the `django-stack` branch): Stats, Features, ProcessSteps, BeforeAfter, Gallery+lightbox (✅ Node), FAQ,
+  TextMedia, Hero variants, EnquiryForm block (✅ Node), Locations/map.
+- Motion toolkit (DESIGN.md): reveals, count-ups, before/after, header transitions, reduced-motion support.
+- Responsive images (`srcset`, AVIF; WebP and lazy loading ✅ Node), a11y fixes (A11Y-01/02).
+- **Done when:** Lighthouse mobile ≥ 90 perf / ≥ 95 a11y on the seeded homepage; the design review against
+  arabwood-style rhythm passes (user sign-off).
+
+## Phase 5 — Car Wash site complete (2 days)
+- Page types: Services index/detail, Pricing (package compare, vehicle-type tabs, add-ons), Gallery, Locations,
+  Contact, FAQ, About, Legal; custom 404/500.
+- SEO: OG tags, sitemap, robots.txt, `AutoWash` LocalBusiness JSON-LD, FAQPage JSON-LD.
+- Real demo photography (licensed or client-supplied) and polished copy.
+- **Done when:** all pages from PROJECT_CONTEXT.md exist and are editable; the user accepts the demo.
+
+## Phase 6 — Production readiness (1–2 days)
+- **AWS** (decided): SQLite on the server (decided; when to move to PostgreSQL is in PROJECT_CONTEXT.md), media on the
+  server's disk or in S3, CloudFront CDN, SES email, CloudWatch logging, Sentry (optional), CDN caching, daily
+  `npm run backup` copied to a versioned S3 bucket (BACKUPS.md). Secrets in SSM Parameter Store / Secrets Manager.
+- Compute: **EC2** (decided). nginx (TLS via Let's Encrypt or an ALB + ACM) → the Node app (systemd);
+  set `NODE_ENV=production` and `TRUST_PROXY=1`. Decide instance size per client cost.
+- Dockerfile, deploy docs; infra as code (CDK/Terraform) so a new client stack
+  is one command.
+- Editor roles (the Node admin has a single role today): "Editor" group with no settings/users access; "Site admin" group.
+- **Done when:** deployed to a staging URL over HTTPS; the backup/restore procedure has been tested.
+
+## Phase 7 — Prove reusability (1–2 days)
+- Create a second site config (e.g. **Mobile Mechanic**, emergency archetype) using only data:
+  a theme preset, seed content and the EmergencyBar/CoverageArea blocks. Note any code changes it needed; each one is a
+  template-abstraction gap to fix.
+- Package "new site" as one command: `npm run create-site -- --preset mobile_mechanic`.
 
 ## Later / optional
-Slot booking (deferred by decision) · Bengali interface text · blog · online payments · several sites in one
-deployment (deferred by decision).
+Slot-based booking with availability and SMS/WhatsApp confirmations (deferred by decision) · Bengali localisation ·
+Blog · Online payments (bKash/SSLCommerz/Stripe) · Multi-site single deployment (deferred by decision) · Client-facing
+template gallery/marketing site for selling the templates.
+
+## Immediate next step suggestion
+Phases 0 and 1 are done. Confirm the first Render deploy of the Node version, then continue with the remaining steps of
+**Phase 2** and **Phase 3** (admin control, the core user requirement).
