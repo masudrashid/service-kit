@@ -1,7 +1,8 @@
-import { createApp } from './app.js';
-import { loadConfig } from './config.js';
-import { openDatabase } from './db.js';
-import { upsertUser } from './security.js';
+import { createApp } from './core/app.js';
+import { loadConfig } from './core/config.js';
+import { openDatabase } from './core/db.js';
+import { upsertUser } from './core/security.js';
+import vertical from './vertical.js';
 
 const config = loadConfig();
 const db = openDatabase(config.dataDir);
@@ -10,7 +11,7 @@ const db = openDatabase(config.dataDir);
 const { ADMIN_USERNAME, ADMIN_PASSWORD } = process.env;
 if (ADMIN_USERNAME && ADMIN_PASSWORD) await upsertUser(db, ADMIN_USERNAME.trim(), ADMIN_PASSWORD);
 
-createApp({ db, config }).listen(config.port, () => {
+createApp({ db, config, vertical }).listen(config.port, () => {
   console.log(`Site:  http://127.0.0.1:${config.port}/`);
   console.log(`Admin: http://127.0.0.1:${config.port}/admin`);
 });

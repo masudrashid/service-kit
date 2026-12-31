@@ -1,33 +1,21 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { withAnchors } from '../blocks.js';
 import { notify, saveEnquiry, validateEnquiry } from '../enquiries.js';
 import { imageMap, imageUrl } from '../images.js';
-import { packageBlocks, renderPackagesPdf } from '../packages-pdf.js';
 import { getPageBySlug, publishedPages } from '../pages.js';
 import { search } from '../search.js';
 import { getSettings } from '../settings.js';
 import { sameOrigin } from '../security.js';
 
-// In-page link targets. The first block of a type gets the plain name (menus link to it); later ones
-// are numbered, so ids stay unique. Cards inside add their own number, e.g. #services-2.
-const ANCHORS = { text: 'text', services: 'services', pricing: 'packages', gallery: 'gallery', contact: 'contact' };
-
-function withAnchors(body) {
-  const used = {};
-  return body.map((block) => {
-    const name = ANCHORS[block.type];
-    used[block.type] = (used[block.type] ?? 0) + 1;
-    const anchor = name && used[block.type] > 1 ? `${name}-section${used[block.type]}` : (name ?? '');
-    return { ...block, anchor };
-  });
-}
-
 /** Everything views/page.html needs. Also used by the admin's live preview. */
-export function pageContext(db, page, settings = getSettings(db)) {
+export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
+  const body = withAnchors(blocks, page.body);
+  const source = body.find((block) => blocks[block.type]?.ticker);
   return {
-    page: { ...page, body: withAnchors(page.body) },
+    page: { ...page, body },
     hasHero: page.body.some((block) => block.type === 'hero'),
-    marquee: page.body.find((block) => block.type === 'services')?.value.services ?? [],
+    ticker: source && { anchor: source.anchor, words: blocks[source.type].ticker(source.value) },
     settings,
     images: imageMap(db),
     form: { data: {}, errors: {} },
@@ -52,7 +40,7 @@ function returnPath(req) {
   return '/';
 }
 
-export function publicRoutes({ db, config, send }) {
+export function publicRoutes({ db, blocks, config, send }) {
   const router = express.Router();
 
   const back = (req, res, type, text) => {
@@ -98,34 +86,13 @@ export function publicRoutes({ db, config, send }) {
     if (!settings.show_search) return next();
     const query = (typeof req.query.q === 'string' ? req.query.q : '').trim().slice(0, 100);
     const images = imageMap(db);
-    const pages = publishedPages(db).map((page) => ({ ...page, body: withAnchors(page.body) }));
-    const results = search(pages, query).map(({ image, ...result }) => ({
+    const results = search(blocks, publishedPages(db), query).map(({ image, ...result }) => ({
       ...result,
       photo: images.has(image) ? imageUrl(images.get(image), 'card') : '',
     }));
     res.set('X-Robots-Tag', 'noindex').vary('Accept');
     if (req.accepts(['html', 'json']) === 'json') return res.json(results);
     return res.render('search', { settings, images, query, results });
-  });
-
-  // The PDF is rebuilt only when the content or the date changes. One entry per page.
-  const pdfCache = new Map();
-  router.get(['/packages.pdf', '/:slug/packages.pdf'], async (req, res, next) => {
-    const page = getPageBySlug(db, req.params.slug ?? '');
-    if (!page || (!page.published && !req.session.userId) || !packageBlocks(page).length) return next();
-    const settings = getSettings(db);
-    const day = new Date().toLocaleDateString('en-CA', { timeZone: config.timeZone });
-    const key = JSON.stringify([page.body, settings, day]);
-    let entry = pdfCache.get(page.id);
-    if (entry?.key !== key) {
-      entry = { key, pdf: renderPackagesPdf({ page, settings, images: imageMap(db), config }) };
-      pdfCache.set(page.id, entry);
-      entry.pdf.catch(() => pdfCache.delete(page.id));
-    }
-    const pdf = await entry.pdf;
-    const name = settings.business_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    res.attachment(`${name ? `${name}-` : ''}packages.pdf`).set('Cache-Control', 'no-cache');
-    return res.send(pdf);
   });
 
   router.get('/{:slug}', (req, res, next) => {
@@ -140,7 +107,7 @@ export function publicRoutes({ db, config, send }) {
     delete req.session.form;
 
     return res.render('page', {
-      ...pageContext(db, page),
+      ...pageContext({ db, blocks }, page),
       flash,
       form: form ?? { data: {}, errors: {} },
     });

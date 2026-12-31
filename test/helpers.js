@@ -1,11 +1,17 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createApp } from '../src/app.js';
-import { loadConfig } from '../src/config.js';
-import { openDatabase } from '../src/db.js';
-import { upsertUser } from '../src/security.js';
-import { seed } from '../scripts/seed.js';
+import { createApp } from '../src/core/app.js';
+import { loadConfig } from '../src/core/config.js';
+import { openDatabase } from '../src/core/db.js';
+import { upsertUser } from '../src/core/security.js';
+import { combineBlocks } from '../src/core/blocks.js';
+import { seedSite } from '../src/core/seed.js';
+import vertical from '../src/vertical.js';
+
+export const CARWASH = path.join(import.meta.dirname, '../sites/carwash');
+export const seed = (db, config, options) =>
+  seedSite({ db, blocks: combineBlocks(vertical.blocks), config, folder: CARWASH, options });
 
 export const PASSWORD = 'test-password-123';
 
@@ -17,7 +23,7 @@ export async function startApp({ env = {}, images = false, whatsapp = '880170000
   const mail = [];
   await seed(db, config, { noImages: !images, whatsapp, email: 'owner@example.com' });
   await upsertUser(db, 'admin', PASSWORD);
-  const app = createApp({ db, config, send: send ?? (async (message) => mail.push(message)) });
+  const app = createApp({ db, config, vertical, send: send ?? (async (message) => mail.push(message)) });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });

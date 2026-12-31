@@ -1,7 +1,6 @@
 // Nunjucks setup and the template helpers.
 import path from 'node:path';
 import nunjucks from 'nunjucks';
-import { ROOT } from './config.js';
 import { imageUrl } from './images.js';
 
 export function whatsappUrl(number, message = '') {
@@ -16,7 +15,7 @@ export function whatsappUrl(number, message = '') {
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** 'A cleaner car. A better drive.' -> two lines, the second highlighted. */
+/** 'First sentence. Second sentence.' -> two lines, the second highlighted. */
 export function accentHeadline(value) {
   const match = /^([\s\S]+?[.!?])\s+(\S[\s\S]*)$/.exec(String(value ?? ''));
   return match ? `${escapeHtml(match[1])}<br><span>${escapeHtml(match[2])}</span>` : escapeHtml(value);
@@ -39,8 +38,9 @@ export function richText(value) {
     .join('');
 }
 
-export function setupViews(app) {
-  const env = nunjucks.configure(path.join(ROOT, 'views'), {
+/** Templates come from core first, then from the business type. */
+export function setupViews(app, extraViews) {
+  const env = nunjucks.configure([path.join(import.meta.dirname, 'views'), extraViews], {
     autoescape: true,
     express: app,
     noCache: process.env.NODE_ENV !== 'production',

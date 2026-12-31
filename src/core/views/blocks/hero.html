@@ -14,11 +14,11 @@
       {% if waDefault %}<a class="button button-ghost" target="_blank" rel="noopener" href="{{ waDefault }}">{{ v.secondary_label or "WhatsApp us" }}</a>{% endif %}
     </div>
   </div>
-  {% if marquee.length %}<a class="scroll-cue" href="#services" aria-label="Scroll to services"><span></span></a>{% endif %}
+  {% if ticker.words.length %}<a class="scroll-cue" href="#{{ ticker.anchor }}" aria-label="Scroll to {{ ticker.anchor }}"><span></span></a>{% endif %}
 </section>
-{% if marquee.length %}
+{% if ticker.words.length %}
 <div class="marquee" aria-hidden="true"><div class="marquee-track">
   {# Repeated so the scrolling strip loops without a gap #}
-  {% for copy in [1, 2, 3, 4] %}{% for service in marquee %}<span>{{ service.title }}</span><i>✦</i>{% endfor %}{% endfor %}
+  {% for copy in [1, 2, 3, 4] %}{% for word in ticker.words %}<span>{{ word }}</span><i>✦</i>{% endfor %}{% endfor %}
 </div></div>
 {% endif %}

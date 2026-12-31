@@ -1,6 +1,6 @@
 // npm run backup    Copies the database and photos to BACKUP_DIR. Safe while the site is running.
-import { createBackup } from '../src/backup.js';
-import { loadConfig } from '../src/config.js';
+import { createBackup } from '../src/core/backup.js';
+import { loadConfig } from '../src/core/config.js';
 
 try {
   const result = await createBackup(loadConfig());

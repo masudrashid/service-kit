@@ -21,9 +21,10 @@ npm run backup   npm run restore -- latest   (docs/BACKUPS.md)
 - **Escaping:** Nunjucks autoescapes. Do not use `| safe`; `richText` and `accentHeadline` escape before adding tags.
   In `public/js/admin.js` use `textContent`/`value`, never `innerHTML`.
 - **No hardcoded business content in templates.** Use settings or block fields.
-- **One block = one entry in `src/blocks.js` + one template.** Every block works on every page.
-- **Every admin POST** goes through the CSRF and sign-in checks in `src/routes/admin.js`.
-- **Schema changes** are new entries in `MIGRATIONS` (`src/db.js`); never edit a shipped one.
+- **One block = one entry in `blocks.js` + one template**, in `src/core/` or `src/vehicle_services/`. Every block works on every page.
+- **Layers:** `src/core/` never imports from or mentions vehicle services; demo content lives only in `sites/`.
+- **Every admin POST** goes through the CSRF and sign-in checks in `src/core/routes/admin.js`.
+- **Schema changes** are new entries in `MIGRATIONS` (`src/core/db.js`); never edit a shipped one.
 - CSP blocks inline scripts and styles (except `style="--d:n"` attributes). Put code in `public/`.
 - Below-the-fold images get `loading="lazy"` and width/height. Respect `prefers-reduced-motion`; motion only hides
   content under `html.js`. Text is never below 12px in new work.

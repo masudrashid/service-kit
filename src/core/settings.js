@@ -1,5 +1,5 @@
 // Business settings (brand, theme, contact, navigation). Stored as one JSON document.
-import { cleanFields } from './blocks.js';
+import { cleanFields } from './fields.js';
 import { EMAIL, HEX_COLOR, WHATSAPP_NUMBER } from './validate.js';
 
 const f = (name, label, type = 'text', extra = {}) => ({ name, label, type, default: '', ...extra });
@@ -14,8 +14,8 @@ export const SETTINGS_GROUPS = [
   {
     label: 'Brand',
     fields: [
-      f('business_name', 'Business name', 'text', { default: 'ShineWorks', required: true }),
-      f('tagline', 'Tagline', 'text', { default: 'Premium car care, made effortless.' }),
+      f('business_name', 'Business name', 'text', { default: 'Your business', required: true }),
+      f('tagline', 'Tagline', 'text', { default: '' }),
       f('logo', 'Logo (optional)', 'image', { default: null }),
     ],
   },
@@ -31,7 +31,7 @@ export const SETTINGS_GROUPS = [
     label: 'WhatsApp enquiries',
     fields: [
       f('whatsapp_number', 'WhatsApp number (digits only, e.g. 8801712345678)'),
-      f('whatsapp_message', 'Default message', 'text', { default: "Hello! I'd like to know more about your car wash services." }),
+      f('whatsapp_message', 'Default message', 'text', { default: "Hello! I'd like to know more about your services." }),
     ],
   },
   {

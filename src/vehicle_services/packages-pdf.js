@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import sharp from 'sharp';
-import { ROOT } from './config.js';
+import { ROOT } from '../core/config.js';
 
 const PAGE = { width: 595.28, height: 841.89 }; // A4 in points
 const MARGIN = 40;

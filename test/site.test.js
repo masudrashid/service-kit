@@ -1,12 +1,11 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadConfig } from '../src/config.js';
-import { listImages } from '../src/images.js';
-import { getPageBySlug, writePage } from '../src/pages.js';
-import { accentHeadline, richText, whatsappUrl } from '../src/render.js';
-import { getSettings, saveSettings } from '../src/settings.js';
-import { seed } from '../scripts/seed.js';
-import { startApp } from './helpers.js';
+import { loadConfig } from '../src/core/config.js';
+import { listImages } from '../src/core/images.js';
+import { getPageBySlug, writePage } from '../src/core/pages.js';
+import { accentHeadline, richText, whatsappUrl } from '../src/core/render.js';
+import { getSettings, saveSettings } from '../src/core/settings.js';
+import { seed, startApp } from './helpers.js';
 
 test('whatsappUrl', () => {
   assert.equal(whatsappUrl('', 'hi'), '');

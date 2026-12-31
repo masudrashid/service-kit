@@ -1,7 +1,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writePage } from '../src/pages.js';
-import { getSettings, saveSettings } from '../src/settings.js';
+import { writePage } from '../src/core/pages.js';
+import { getSettings, saveSettings } from '../src/core/settings.js';
 import { startApp } from './helpers.js';
 
 describe('search', () => {

@@ -23,14 +23,14 @@ Not confirmed yet: the first Render deploy of the Node version. The visitor's IP
 of proxies in front), so a client can no longer spoof it.
 
 ## Demo 1 — first client demo ✅ done 2026-12-22
-The demo uses real car wash photos (free Pexels stock, in `demo-assets/carwash/`, imported by `npm run seed`). It also adds:
+The demo uses real car wash photos (free Pexels stock, in `sites/carwash/images/`, imported by `npm run seed`). It also adds:
 - A two-line accent headline and hero entrance animation.
 - A service marquee.
 - Reveal-on-scroll and a bento gallery with a lightbox.
 - A sticky header, an SVG WhatsApp icon and a favicon.
 - Fixes for invisible dark buttons.
 
-These changes are in the per-block templates in `views/blocks/`.
+These changes are in the per-block templates in `src/core/views/blocks/` and `src/vehicle_services/views/blocks/`.
 
 ## Phase 1 — Fix blockers ✅ done 2026-12-22
 BUG-01 (idempotent seed that also seeds settings and demo images), SEC-01..04, BUG-02, BUG-03, BUG-06,
@@ -39,8 +39,8 @@ CODE-02/03, README update.
   production refuses to start with a weak `SESSION_SECRET`; tests cover the enquiry form and the redirect guard.
 
 ## Phase 2 — Restructure to the target architecture (1–2 days)
-- Split `src/` into `core/` (any service business) and `vehicle_services/` (this vertical), each with its own blocks and templates.
-- One template per block (`views/blocks/<type>.html`); shared block registry (`src/blocks.js`); SEO fields on every page. ✅ Node
+- Split `src/` into `core/` (any service business) and `vehicle_services/` (this vertical), each with its own blocks and templates. ✅ Node
+- One template per block (`views/blocks/<type>.html`); shared block registry (`src/core/blocks.js`); SEO fields on every page. ✅ Node
 - Template helpers: `whatsappUrl`, `/theme.css`, menus from settings. ✅ Node
 - **Done when:** the homepage renders identically through block templates; no if/else block chains remain. ✅ Node
 

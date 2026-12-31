@@ -22,8 +22,8 @@
       <input type="email" name="email" maxlength="254" autocomplete="email" placeholder="you@example.com" value="{{ form.data.email }}"{% if form.errors.email %} aria-invalid="true" aria-describedby="err-email"{% endif %}>
       {% if form.errors.email %}<span class="field-error" id="err-email">{{ form.errors.email }}</span>{% endif %}
     </label>
-    <label>Service interested in<input name="service" maxlength="120" placeholder="e.g. Full detailing" value="{{ form.data.service }}"></label>
-    <label>How can we help?<textarea name="message" rows="3" maxlength="2000" placeholder="Tell us a little about your vehicle...">{{ form.data.message }}</textarea></label>
+    <label>Service interested in<input name="service" maxlength="120" placeholder="{{ wording.service_hint }}" value="{{ form.data.service }}"></label>
+    <label>How can we help?<textarea name="message" rows="3" maxlength="2000" placeholder="{{ wording.message_hint }}">{{ form.data.message }}</textarea></label>
     <button class="button button-dark" type="submit">{{ v.submit_label or "Send enquiry" }} ↗</button>
   </form>
 </section>

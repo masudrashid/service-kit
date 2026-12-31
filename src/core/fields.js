@@ -1,0 +1,43 @@
+// Form fields for blocks and settings. The admin builds its forms from these descriptions, so a new
+// field needs no admin code.
+//
+// Types: text, textarea, richtext, url, color, image, boolean, strings (list of text),
+//        images (list of image ids), list (repeatable group with its own `fields`)
+import { isSafeUrl } from './validate.js';
+
+export const text = (name, label, fallback = '', extra = {}) => ({ name, label, type: 'text', default: fallback, ...extra });
+export const field = (type, name, label, extra = {}) => ({ name, label, type, ...extra });
+export const eyebrow = (fallback = '') => text('eyebrow', 'Small heading', fallback);
+
+const MAX_ITEMS = 100;
+export const asArray = (value) => (Array.isArray(value) ? value.slice(0, MAX_ITEMS) : []);
+const clean = (value, max) => (typeof value === 'string' ? value.replace(/\r\n/g, '\n').trim().slice(0, max) : '');
+const imageId = (value) => (Number.isInteger(Number(value)) && Number(value) > 0 ? Number(value) : null);
+
+/** Keep only the keys in the schema, with the right types. Problems are pushed to `errors`. */
+export function cleanFields(fields, input, errors, where) {
+  const out = {};
+  for (const f of fields) {
+    const value = input?.[f.name];
+    const label = `${where}: ${f.label}`;
+    if (f.type === 'list') {
+      out[f.name] = asArray(value).map((item, i) => cleanFields(f.fields, item, errors, `${where} ${f.itemLabel} ${i + 1}`));
+    } else if (f.type === 'strings') {
+      out[f.name] = asArray(value).map((v) => clean(v, 200)).filter(Boolean);
+    } else if (f.type === 'images') {
+      out[f.name] = asArray(value).map(imageId).filter(Boolean);
+    } else if (f.type === 'image') {
+      out[f.name] = imageId(value);
+    } else if (f.type === 'boolean') {
+      out[f.name] = value === true;
+    } else {
+      const long = f.type === 'textarea' || f.type === 'richtext';
+      out[f.name] = clean(value, long ? 20000 : 300);
+      if (f.required && !out[f.name]) errors.push(`${label} is required.`);
+      if (f.type === 'url' && out[f.name] && !isSafeUrl(out[f.name])) {
+        errors.push(`${label} must start with #, /, https://, mailto: or tel:.`);
+      }
+    }
+  }
+  return out;
+}

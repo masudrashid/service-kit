@@ -74,7 +74,7 @@
 {% if settings.show_search %}
 <dialog class="search-dialog" aria-label="Search">
   <form class="search-form" action="/search" role="search">
-    <input type="search" name="q" maxlength="100" placeholder="Services, packages, prices…" aria-label="Search this website" autocomplete="off" autofocus>
+    <input type="search" name="q" maxlength="100" placeholder="{{ wording.search_hint }}" aria-label="Search this website" autocomplete="off" autofocus>
     <button type="button" class="search-close" aria-label="Close search">×</button>
   </form>
   <p class="search-status" role="status"></p>

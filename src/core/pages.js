@@ -9,10 +9,10 @@ export const publishedPages = (db) => db.prepare('SELECT * FROM pages WHERE publ
 export const listPages = (db) => db.prepare('SELECT id, slug, title, published FROM pages ORDER BY slug').all();
 
 /** Create (no id) or update. Returns { id } on success, { errors, page } otherwise. */
-export function savePage(db, input, id = null) {
+export function savePage(db, blocks, input, id = null) {
   const existing = id ? getPage(db, id) : null;
   const string = (value, max = 300) => String(value ?? '').trim().slice(0, max);
-  const { body, errors } = cleanBody(input.body);
+  const { body, errors } = cleanBody(blocks, input.body);
   const page = {
     title: string(input.title, 200),
     // The homepage always keeps the empty slug.

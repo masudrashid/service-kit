@@ -69,11 +69,11 @@ via a `data-motion` attribute on `<html>`.
 | Lighthouse | ≥ 90 performance, ≥ 95 accessibility/SEO/best practices |
 
 ## Images
-- `src/images.js` converts every upload to WebP in fixed sizes (`VARIANTS`); templates use `imageUrl(image, 'card')`.
+- `src/core/images.js` converts every upload to WebP in fixed sizes (`VARIANTS`); templates use `imageUrl(image, 'card')`.
   Several widths per image with `srcset` are still to do (PERF-01).
 - The photo's description in the admin is its alt text; decorative images get `alt=""`.
 - Crops centre on the most detailed area automatically; the lightbox loads the larger `full` size.
-- Give admins guidance through a field's `help` text in `src/blocks.js`.
+- Give admins guidance through a field's `help` text in `src/core/blocks.js`.
 
 ## Accessibility baseline
 WCAG 2.2 AA: contrast ≥ 4.5:1 for body text, visible `:focus-visible` ring in `--c-accent`, skip link, landmark

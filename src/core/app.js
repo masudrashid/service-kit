@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import express from 'express';
 import compression from 'compression';
 import helmet from 'helmet';
+import { combineBlocks } from './blocks.js';
 import { ROOT } from './config.js';
 import { createMailer } from './enquiries.js';
 import { setupViews } from './render.js';
@@ -10,10 +11,13 @@ import { adminRoutes } from './routes/admin.js';
 import { publicRoutes } from './routes/public.js';
 import { sameOrigin, sessions } from './security.js';
 
-export function createApp({ db, config, send = createMailer(config) }) {
+/** `vertical` is the business type: { blocks, views, routes, wording }. See src/vehicle_services/index.js. */
+export function createApp({ db, config, vertical, send = createMailer(config) }) {
+  const blocks = combineBlocks(vertical.blocks);
   const app = express();
   app.set('trust proxy', config.trustProxy);
-  setupViews(app);
+  setupViews(app, vertical.views);
+  app.locals.wording = vertical.wording;
 
   app.use((req, res, next) => {
     res.locals.nonce = crypto.randomBytes(16).toString('base64');
@@ -49,8 +53,9 @@ export function createApp({ db, config, send = createMailer(config) }) {
   app.use('/admin', (req, res, next) => {
     if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).send('Cross-site requests are not allowed.');
     return next();
-  }, adminRoutes({ db, config }));
-  app.use(publicRoutes({ db, config, send }));
+  }, adminRoutes({ db, blocks, config }));
+  app.use(vertical.routes({ db, config }));
+  app.use(publicRoutes({ db, blocks, config, send }));
 
   app.use((req, res) => res.status(404).render('404'));
   app.use((error, req, res, next) => {

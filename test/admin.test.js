@@ -1,10 +1,10 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { dailyCounts } from '../src/enquiries.js';
-import { listImages } from '../src/images.js';
-import { getPageBySlug } from '../src/pages.js';
-import { getSettings } from '../src/settings.js';
+import { dailyCounts } from '../src/core/enquiries.js';
+import { listImages } from '../src/core/images.js';
+import { getPageBySlug } from '../src/core/pages.js';
+import { getSettings } from '../src/core/settings.js';
 import { csrfFrom, signedIn, startApp } from './helpers.js';
 
 const saveEnquiryAt = (db, when) =>

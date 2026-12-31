@@ -1,0 +1,56 @@
+// Blocks for vehicle businesses. See src/core/blocks.js for what an entry can contain.
+import { eyebrow, field, text } from '../core/fields.js';
+
+export const BLOCKS = {
+  services: {
+    label: 'Services grid',
+    icon: 'grid',
+    anchor: 'services',
+    ticker: (value) => value.services.map((service) => service.title),
+    search: (value) =>
+      value.services.map((service, i) => ({
+        kind: 'Service', title: service.title, text: service.description, price: service.price, image: service.image, item: i + 1,
+      })),
+    fields: [
+      eyebrow('WHAT WE DO'),
+      text('title', 'Title', 'Care for every detail.', { required: true }),
+      field('textarea', 'intro', 'Introduction'),
+      field('list', 'services', 'Services', {
+        itemLabel: 'Service',
+        fields: [
+          text('title', 'Name', '', { required: true }),
+          field('textarea', 'description', 'Description'),
+          text('price', 'Price (e.g. From ৳499)'),
+          field('image', 'image', 'Photo'),
+          text('whatsapp_message', 'Custom WhatsApp message (optional)'),
+        ],
+      }),
+    ],
+  },
+  pricing: {
+    label: 'Pricing packages',
+    icon: 'tag',
+    anchor: 'packages',
+    search: (value) =>
+      value.packages.map((item, i) => ({
+        kind: 'Package', title: item.name, text: [item.description, item.features.join(', ')].filter(Boolean).join(' '), price: item.price, item: i + 1,
+      })),
+    fields: [
+      eyebrow('SIMPLE, HONEST PRICING'),
+      text('title', 'Title', 'Choose your shine.', { required: true }),
+      field('list', 'packages', 'Packages', {
+        itemLabel: 'Package',
+        fields: [
+          text('name', 'Name', '', { required: true }),
+          text('price', 'Price', '', { required: true }),
+          field('textarea', 'description', 'Description'),
+          field('strings', 'features', 'Features (one per line)'),
+          field('boolean', 'featured', 'Highlight as most popular'),
+          text('badge', 'Highlight badge', 'MOST POPULAR'),
+          text('button_label', 'Button label', 'Choose package'),
+        ],
+      }),
+      text('pdf_label', 'PDF download button label (empty hides the button)', 'Download price list (PDF)'),
+    ],
+  },
+};

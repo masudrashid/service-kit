@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { checkBackup, createBackup, listBackups, restoreBackup } from '../src/backup.js';
-import { openDatabase } from '../src/db.js';
-import { addImage, listImages } from '../src/images.js';
+import { checkBackup, createBackup, listBackups, restoreBackup } from '../src/core/backup.js';
+import { openDatabase } from '../src/core/db.js';
+import { addImage, listImages } from '../src/core/images.js';
 import { signedIn, startApp } from './helpers.js';
 
 describe('backup and restore', () => {

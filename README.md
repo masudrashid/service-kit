@@ -17,7 +17,7 @@ npm run dev                       # restarts when server code changes
 - Website: http://127.0.0.1:8000/
 - Admin: http://127.0.0.1:8000/admin
 
-`npm run seed` never overwrites content you have edited. Options: `--whatsapp`, `--phone`, `--email`, `--no-images`.
+`npm run seed` never overwrites content you have edited. Options: `--site`, `--whatsapp`, `--phone`, `--email`, `--no-images`.
 For a client demonstration, `--sample-enquiries` fills an empty inbox with made-up enquiries marked "(sample)".
 
 ## What the admin can change
@@ -32,33 +32,38 @@ For a client demonstration, `--sample-enquiries` fills an empty inbox with made-
 There is one admin role. There are no revisions or saved drafts of an already published page.
 
 ## Search
-The magnifier in the header searches published pages: services, packages, prices and text sections (`src/search.js`).
+The magnifier in the header searches published pages: services, packages, prices and text sections (`src/core/search.js`).
 Results appear while typing; `/search?q=...` is the same search as a page. It can be turned off under
 **Brand & settings > Navigation**.
 
 ## Packages PDF
 The pricing section has a download button that serves `/packages.pdf` (or `/<page>/packages.pdf`), built from the
-packages in the admin by `src/packages-pdf.js`. Clear the button label in the admin to hide it.
+packages in the admin by `src/vehicle_services/packages-pdf.js`. Clear the button label in the admin to hide it.
 A sample is in [docs/sample-packages.pdf](docs/sample-packages.pdf); `npm run sample-pdf` rebuilds it from the demo content.
 
 ## Project layout
 ```
-src/            server: app.js, routes/, blocks.js (section types), settings.js, pages.js, images.js
-views/          Nunjucks templates: base.html, page.html, blocks/<type>.html, admin/
+src/core/              any service business: app, admin, pages, settings, search, enquiries,
+                       common sections (blocks.js) and templates (views/)
+src/vehicle_services/  this business type: services and packages sections, their templates, packages PDF
+src/vertical.js        chooses the business type
+sites/carwash/         the demo site as data only: site.json, images/ (Pexels licence, see CREDITS.md)
 public/         css/ and js/, served as they are
 scripts/        seed.js, create-admin.js, backup.js, restore.js, sample-pdf.js
 assets/fonts/   font embedded in the PDF (Hind Siliguri, Open Font License)
-demo-assets/    demo photos (Pexels licence, see CREDITS.md)
 test/           node:test suite
 data/           created at run time: site.sqlite3 and media/ (not in git; back up with `npm run backup`)
 ```
 
 ## Working on it
-- **Change the look:** edit `views/` and `public/css/site.css`. Colours come from the admin via `/theme.css`.
-- **Add a section type:** add an entry to `src/blocks.js` and a template `views/blocks/<type>.html`.
+- **Change the look:** edit `src/core/views/` and `public/css/site.css`. Colours come from the admin via `/theme.css`.
+- **Add a section type:** add an entry to `src/core/blocks.js` and a template `src/core/views/blocks/<type>.html`,
+  or the same two files under `src/vehicle_services/` if only vehicle businesses need it.
   The admin form is generated from the entry.
-- **Add a setting:** add a field in `src/settings.js`, then use `settings.<name>` in a template.
-- **Change the database:** append a migration to `MIGRATIONS` in `src/db.js`.
+- **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template.
+- **Change the database:** append a migration to `MIGRATIONS` in `src/core/db.js`.
+- **Start a new client site:** copy `sites/carwash/` to `sites/<name>/`, edit `site.json` and `images/`, then run
+  `npm run seed -- --site <name>` on an empty database.
 - **Test:** `npm test`.
 
 ## Configuration

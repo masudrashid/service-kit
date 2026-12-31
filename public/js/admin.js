@@ -1,4 +1,4 @@
-// Builds the settings and section forms from the schema the server sends (src/blocks.js, src/settings.js),
+// Builds the settings and section forms from the schema the server sends (src/core/fields.js),
 // posts the result as JSON in the hidden "body" field, and keeps the live preview up to date.
 // All text goes in through textContent/value, never innerHTML.
 
@@ -264,7 +264,7 @@ function sectionsEditor(root, { blocks, value }) {
     const fields = buildFields(schema.fields, block.value ?? {});
     const card = sortable({
       title: schema.label,
-      iconName: block.type,
+      iconName: schema.icon,
       content: fields.node,
       read: () => ({ type: block.type, value: fields.read() }),
       summary: (section) => firstText(section.value),
@@ -281,7 +281,7 @@ function sectionsEditor(root, { blocks, value }) {
       const grid = el('div', { className: 'type-grid' });
       Object.entries(blocks).forEach(([type, block]) =>
         grid.append(el('button', { type: 'button', className: 'plain', onclick: () => close(type) },
-          icon(type), el('b', { textContent: block.label }))));
+          icon(block.icon), el('b', { textContent: block.label }))));
       return grid;
     });
   root.append(list, button('+ Add section', async () => {

@@ -3,8 +3,8 @@
 // npm run restore -- <name or folder>  Restores that one.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { listBackups, restoreBackup } from '../src/backup.js';
-import { loadConfig } from '../src/config.js';
+import { listBackups, restoreBackup } from '../src/core/backup.js';
+import { loadConfig } from '../src/core/config.js';
 
 const config = loadConfig();
 const backups = await listBackups(config.backupDir);

@@ -1,8 +1,9 @@
 import express from 'express';
 import multer from 'multer';
 import { rateLimit } from 'express-rate-limit';
-import { BLOCKS, cleanBody, cleanFields } from '../blocks.js';
+import { cleanBody } from '../blocks.js';
 import { dailyCounts, listEnquiries } from '../enquiries.js';
+import { cleanFields } from '../fields.js';
 import { addImage, deleteImage, getImage, listImages } from '../images.js';
 import { deletePage, getPage, getPageBySlug, listPages, savePage } from '../pages.js';
 import { getSettings, saveSettings, SETTINGS_FIELDS, SETTINGS_GROUPS } from '../settings.js';
@@ -17,7 +18,7 @@ const parseJson = (text) => {
   }
 };
 
-export function adminRoutes({ db, config }) {
+export function adminRoutes({ db, blocks, config }) {
   const router = express.Router();
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: 1 } });
 
@@ -105,11 +106,11 @@ export function adminRoutes({ db, config }) {
     let page = getPageBySlug(db, '');
     let settings = getSettings(db);
     if (Array.isArray(input)) {
-      page = { slug: '', title: String(req.body.title ?? ''), intro: String(req.body.intro ?? ''), body: cleanBody(input).body };
+      page = { slug: '', title: String(req.body.title ?? ''), intro: String(req.body.intro ?? ''), body: cleanBody(blocks, input).body };
     } else {
       settings = { ...settings, ...cleanFields(SETTINGS_FIELDS, input, [], 'Settings') };
     }
-    return res.render('page', { ...pageContext(db, page ?? { title: '', body: [] }, settings), preview: true });
+    return res.render('page', { ...pageContext({ db, blocks }, page ?? { title: '', body: [] }, settings), preview: true });
   });
 
   const editor = (req, res, page, errors = []) =>
@@ -117,7 +118,7 @@ export function adminRoutes({ db, config }) {
       page,
       errors,
       isHome: page.id && getPage(db, page.id)?.slug === '',
-      editorData: { blocks: BLOCKS, value: page.body, images: listImages(db) },
+      editorData: { blocks, value: page.body, images: listImages(db) },
     });
 
   router.get('/pages/new', (req, res) => editor(req, res, { title: '', slug: '', body: [] }));
@@ -130,7 +131,7 @@ export function adminRoutes({ db, config }) {
     if (id && !getPage(db, id)) return next();
     const body = parseJson(req.body.body);
     if (!Array.isArray(body)) return res.status(400).send('The page sections were not received. Is JavaScript enabled?');
-    const result = savePage(db, { ...req.body, body }, id);
+    const result = savePage(db, blocks, { ...req.body, body }, id);
     if (result.errors) return res.status(422) && editor(req, res, result.page, result.errors);
     return done(req, res, `/admin/pages/${result.id}`, 'Page saved.');
   });
