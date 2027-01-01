@@ -27,5 +27,5 @@
 {% endif %}{% endfor %}
 {% endblock %}
 {% block body_end %}
-<dialog class="lightbox" aria-label="Photo viewer"><form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form><img alt=""></dialog>
+<dialog class="lightbox" aria-label="{{ settings.text_photo_viewer }}"><form method="dialog"><button class="lightbox-close" aria-label="{{ settings.text_close }}">×</button></form><img alt=""></dialog>
 {% endblock %}

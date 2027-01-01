@@ -18,7 +18,7 @@ CSS for all blocks is still in one file, `public/css/site.css`.
 ## Request flow
 - `GET /<slug>` (`src/core/routes/public.js`): load the page row, render `src/core/views/page.html`, which includes
   `blocks/<type>.html` (from either layer's `views/`) for each block in the page body.
-- `GET /theme.css`: the theme settings as CSS variables (`src/core/theme.js`). `GET /favicon.png`: the tab icon.
+- `GET /theme.css`: the theme settings as CSS variables and the chosen fonts (`src/core/theme.js`). `GET /favicon.png`: the tab icon.
 - `GET /search`: searches published pages (`src/core/search.js`); HTML, or JSON for the instant results.
 - `GET /packages.pdf` and `/<slug>/packages.pdf`: price list built from the page's packages (`src/vehicle_services/packages-pdf.js`).
 - `POST /enquiry`: same-origin check, honeypot, rate limit, validation, save, email, redirect back.

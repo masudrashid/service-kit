@@ -464,7 +464,7 @@ p {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--soft-ink);
   margin-bottom: 17px;
 }
@@ -474,8 +474,7 @@ p {
   border: 1px solid var(--line-strong);
   padding: 13px;
   color: var(--ink);
-  font: 13px var(--font);
-  outline: none;
+  font: 15px var(--font);
   border-radius: var(--radius-small);
 }
 .contact-form input:focus,
@@ -511,8 +510,9 @@ p {
   font-size: 12px;
   margin: 8px 0;
 }
-.footer-top h4 {
-  font-size: 12px;
+.footer-top h2 {
+  margin: 1.3em 0;
+  font-size: 13px;
   color: var(--ink);
 }
 .footer-brand {
@@ -795,8 +795,8 @@ p {
 }
 .js .hero-in {
   opacity: 0;
-  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-  animation-delay: calc(var(--d, 0) * 0.12s + 0.15s);
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 0.08s);
 }
 .marquee {
   overflow: hidden;
@@ -862,7 +862,7 @@ p {
   box-shadow: 0 20px 60px -20px color-mix(in srgb, var(--primary) 55%, transparent);
 }
 .popular {
-  font-size: 11px;
+  font-size: 12px;
 }
 .price-card p,
 .price-card li {
@@ -1724,4 +1724,52 @@ a.media-frame:hover img {
   .stats {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+picture {
+  display: contents;
+}
+
+/* Keyboard use */
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 90;
+  padding: 14px 20px;
+  border-radius: var(--radius-small);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Links that are easy to tap */
+.main-nav a {
+  padding: 8px 0;
+}
+.text-link {
+  display: inline-block;
+  padding: 4px 0;
+  margin: -4px 0;
+}
+.footer-top div > a:not(.brand) {
+  margin: 2px 0;
+  padding: 6px 0;
+}
+.footer-top .socials a {
+  display: inline-block;
+}
+.menu-toggle {
+  min-width: 44px;
+  min-height: 44px;
 }

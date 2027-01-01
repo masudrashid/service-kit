@@ -96,6 +96,7 @@ test/           node:test suite
   `items(...)`. It then appears under Content by itself.
 - **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template. Visible words in
   core templates are settings too (`wording(...)`), so every site can change or translate them.
+- **Add a font:** put its WOFF2 files in `public/fonts/` and its name in `WEIGHTS` (`src/core/theme.js`). Open licences only.
 - **Use theme colours:** take the CSS variables listed at the top of `site.css`, never fixed colours.
 - **Change the database:** append a migration to `MIGRATIONS` in `src/core/db.js`.
 - **Test:** `npm test`.

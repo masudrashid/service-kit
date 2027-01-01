@@ -38,7 +38,7 @@ describe('sections', () => {
     writePage(app.db, { slug: 'x', title: 'X', published: true, body: [{ type, value }] });
     const response = await app.client().get('/x');
     assert.equal(response.status, 200, type);
-    return (await response.text()).split('<main>')[1].split('</main>')[0];
+    return (await response.text()).split('<main')[1].split('</main>')[0];
   };
 
   test('all of them are in the demo, and none breaks when it is empty', async () => {

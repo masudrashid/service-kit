@@ -8,7 +8,7 @@ import { getPageBySlug, publishedPages } from '../pages.js';
 import { search } from '../search.js';
 import { getSettings } from '../settings.js';
 import { sameOrigin } from '../security.js';
-import { themeStyle } from '../theme.js';
+import { fontFaces, themeStyle } from '../theme.js';
 
 /** Everything views/page.html needs. Also used by the admin's live preview. */
 export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
@@ -78,7 +78,8 @@ export function publicRoutes({ db, blocks, config, send }) {
 
   router.get('/theme.css', (req, res) => {
     res.type('css').set('Cache-Control', 'no-cache');
-    res.send(`:root{${themeStyle(getSettings(db))}}\n`); // colours and fonts are checked when saved
+    const settings = getSettings(db); // colours and fonts are checked when saved
+    res.send(`${fontFaces(req.query.fonts === 'all' ? null : settings)}:root{${themeStyle(settings)}}\n`);
   });
 
   // Browsers want a small PNG; the address changes with the picture, so it can be cached for long.

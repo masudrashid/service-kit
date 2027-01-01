@@ -2,7 +2,10 @@
 <section class="hero hero-{{ v.layout }}">
   {% if v.layout != "split" %}
   <div class="hero-bg">
-    {% if photo %}<img src="{{ imageUrl(photo, 'hero') }}" width="1920" height="1200" alt="" class="hero-photo" fetchpriority="high">{% endif %}
+    {% if photo %}<picture>
+      <source media="(max-width: 800px)" srcset="{{ imageUrl(photo, 'hero-phone') }}" width="800" height="1200">
+      <img src="{{ imageUrl(photo, 'hero') }}" width="1920" height="1200" alt="" class="hero-photo" fetchpriority="high">
+    </picture>{% endif %}
   </div>
   <div class="hero-shade"></div>
   {% endif %}
@@ -18,13 +21,16 @@
       </div>
       {% if v.proof.length %}
       <ul class="hero-proof hero-in" style="--d:4">
-        {% for item in v.proof %}<li><strong data-count>{{ item.value }}</strong><span>{{ item.label }}</span></li>{% endfor %}
+        {% for item in v.proof %}<li><strong>{{ item.value }}</strong><span>{{ item.label }}</span></li>{% endfor %}
       </ul>
       {% endif %}
     </div>
-    {% if v.layout == "split" and photo %}<img src="{{ imageUrl(photo, 'hero') }}" width="1920" height="1200" alt="" class="hero-side hero-in" style="--d:2" fetchpriority="high">{% endif %}
+    {% if v.layout == "split" and photo %}<picture>
+      <source media="(max-width: 800px)" srcset="{{ imageUrl(photo, 'gallery') }}" width="900" height="700">
+      <img src="{{ imageUrl(photo, 'hero') }}" width="1920" height="1200" alt="" class="hero-side hero-in" style="--d:2" fetchpriority="high">
+    </picture>{% endif %}
   </div>
-  {% if ticker.words.length and v.layout != "split" %}<a class="scroll-cue" href="#{{ ticker.anchor }}" aria-label="Scroll to {{ ticker.anchor }}"><span></span></a>{% endif %}
+  {% if ticker.words.length and v.layout != "split" %}<a class="scroll-cue" href="#{{ ticker.anchor }}" aria-hidden="true" tabindex="-1"><span></span></a>{% endif %}
 </section>
 {% if ticker.words.length %}
 <div class="marquee" aria-hidden="true"><div class="marquee-track">

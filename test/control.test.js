@@ -117,7 +117,7 @@ describe('rebranding', () => {
     assert.ok(html.includes(`content="${app.base}/media/${file(icon)}-hero.webp"`));
     assert.ok(html.includes('| Suffix</title>') && html.includes('content="Default words"'));
     assert.ok(!html.includes('abc"><script>'));
-    for (const part of ['YouTube ↗', '<h4>One</h4>', '<h4>Two</h4>', 'href="/l2"', 'Fri closed', 'href="https://maps.example/x"']) assert.ok(html.includes(part), part);
+    for (const part of ['YouTube ↗', '<h2>One</h2>', '<h2>Two</h2>', 'href="/l2"', 'Fri closed', 'href="https://maps.example/x"']) assert.ok(html.includes(part), part);
 
     const response = await web.get('/favicon.png');
     const { format, width, height } = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
@@ -134,7 +134,7 @@ describe('rebranding', () => {
     const css = await app.client().html('/theme.css');
     assert.ok(css.includes('"Sora"') && css.includes('"DM Sans"') && css.includes('--radius:18px') && !css.includes('display:none'));
     const html = await app.client().html('/');
-    assert.ok(html.includes('family=DM+Sans:wght@400;500;600;700;800&amp;family=Sora:'));
+    assert.ok(html.includes('href="/fonts/dm-sans-latin.woff2"') && html.includes('href="/fonts/sora-latin.woff2"') && !html.includes('googleapis'));
     assert.ok(html.includes('data-motion="full"') && html.includes('data-header="static"') && !html.includes('whatsapp-float'));
   });
 

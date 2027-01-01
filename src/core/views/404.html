@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ settings.language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ settings.text_not_found }} | {{ settings.business_name }}</title>
-  <link href="{{ fontsUrl(settings) }}" rel="stylesheet">
+  {% for file in fontPreloads(settings) %}<link rel="preload" href="{{ file }}" as="font" type="font/woff2" crossorigin>{% endfor %}
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/theme.css">
 </head>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="no-js{% if preview %} is-preview{% endif %}" data-motion="{{ settings.motion }}"{% if not isDark(settings) %} data-tone="light"{% endif %}{% if not settings.sticky_header %} data-header="static"{% endif %}{% if preview %} style="{{ themeStyle(settings) }}"{% endif %}>
+<html lang="{{ settings.language }}" class="no-js{% if preview %} is-preview{% endif %}" data-motion="{{ settings.motion }}"{% if not isDark(settings) %} data-tone="light"{% endif %}{% if not settings.sticky_header %} data-header="static"{% endif %}{% if preview %} style="{{ themeStyle(settings) }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,21 +11,20 @@
   {% set favicon = images.get(settings.favicon) %}
   {% if favicon %}<link rel="icon" type="image/png" href="/favicon.png?v={{ favicon.file }}"><link rel="apple-touch-icon" href="/favicon.png?v={{ favicon.file }}">
   {% else %}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23{{ settings.accent_color.slice(1) }}'/%3E%3C/svg%3E">{% endif %}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="{{ fontsUrl(settings) }}" rel="stylesheet">
+  {% for file in fontPreloads(settings) %}<link rel="preload" href="{{ file }}" as="font" type="font/woff2" crossorigin>{% endfor %}
   <link rel="stylesheet" href="/css/site.css">
-  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/theme.css{% if preview %}?fonts=all{% endif %}">
   {% if not preview %}<script nonce="{{ nonce }}">document.documentElement.classList.replace("no-js","js")</script>{% endif %}
 </head>
 <body>
 {% set waDefault = whatsappUrl(settings.whatsapp_number, settings.whatsapp_message) %}
 {% set logo = siteLogo(settings, images) %}
 {% macro brand() %}{% if logo %}<img src="{{ imageUrl(logo, 'logo') }}" alt="{{ settings.business_name }}">{% else %}<span class="brand-mark">{{ settings.business_name.slice(0, 1) | upper }}</span><span>{{ settings.business_name | upper }}</span>{% endif %}{% endmacro %}
+<a class="skip-link" href="#main">{{ settings.text_skip }}</a>
 <header class="site-header">
   <a class="brand" href="/">{{ brand() }}</a>
-  <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
-  <nav class="main-nav">
+  <button class="menu-toggle" aria-label="{{ settings.text_menu }}" aria-expanded="false" aria-controls="main-nav">☰</button>
+  <nav class="main-nav" id="main-nav">
     {% for link in settings.nav_links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
   </nav>
   <div class="header-actions">
@@ -37,7 +36,7 @@
 {% if flash %}
 <div class="messages" role="status"><div class="message message-{{ flash.type }}">{{ flash.text }}</div></div>
 {% endif %}
-<main>{% block content %}{% endblock %}</main>
+<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
 
 <footer class="site-footer" id="site-footer">
   <div class="footer-top">
@@ -50,19 +49,19 @@
     </div>
     {% for column in settings.footer_columns %}
     <div>
-      <h4>{{ column.title }}</h4>
+      <h2>{{ column.title }}</h2>
       {% for link in column.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
     </div>
     {% endfor %}
     <div>
-      <h4>{{ settings.text_contact_heading }}</h4>
+      <h2>{{ settings.text_contact_heading }}</h2>
       {% if settings.phone %}<a href="tel:{{ settings.phone }}">{{ settings.phone }}</a>{% endif %}
       {% if settings.email %}<a href="mailto:{{ settings.email }}">{{ settings.email }}</a>{% endif %}
       {% if settings.address and settings.map_url %}<a href="{{ settings.map_url }}" target="_blank" rel="noopener">{{ settings.address }} ↗</a>{% elif settings.address %}<span>{{ settings.address }}</span>{% endif %}
     </div>
     {% if settings.opening_hours %}
     <div>
-      <h4>{{ settings.text_hours_heading }}</h4>
+      <h2>{{ settings.text_hours_heading }}</h2>
       <span class="hours">{{ settings.opening_hours }}</span>
     </div>
     {% endif %}
@@ -79,7 +78,7 @@
 <dialog class="search-dialog" aria-label="{{ settings.text_search }}" data-count="{{ settings.text_search_count }}" data-none="{{ settings.text_search_none }}" data-error="{{ settings.text_search_error }}">
   <form class="search-form" action="/search" role="search">
     <input type="search" name="q" maxlength="100" placeholder="{{ settings.text_search_hint or wording.search_hint }}" aria-label="{{ settings.text_search }}" autocomplete="off" autofocus>
-    <button type="button" class="search-close" aria-label="Close search">×</button>
+    <button type="button" class="search-close" aria-label="{{ settings.text_close }}">×</button>
   </form>
   <p class="search-status" role="status"></p>
   <ul class="search-results"></ul>

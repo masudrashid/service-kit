@@ -55,12 +55,12 @@ CODE-02/03, README update.
   without touching code, and preview before publishing (live preview ✅ Node).
 
 ## Phase 4 — Design system and "flashy" front end (3–4 days)
-- Token-based CSS split into files; light + dark presets; self-hosted fonts.
+- Token-based CSS split into files; light + dark presets (✅ Node); self-hosted fonts (✅ Node).
 - Block catalogue (full list in ARCHITECTURE.md on the `django-stack` branch): Stats, Features, ProcessSteps, BeforeAfter, Gallery+lightbox, FAQ,
   TextMedia, Hero variants, EnquiryForm block, Locations/map. ✅ Node (no video loop in the hero, no embedded map)
 - Motion toolkit (DESIGN.md): reveals (✅ Node), count-ups (✅ Node), before/after (✅ Node), header transitions, reduced-motion support.
-- Responsive images (`srcset`, AVIF; WebP and lazy loading ✅ Node), a11y fixes (A11Y-01/02).
-- **Done when:** Lighthouse mobile ≥ 90 perf / ≥ 95 a11y on the seeded homepage; the design review against
+- Responsive images (`srcset` ✅ Node, AVIF; WebP and lazy loading ✅ Node), a11y fixes (A11Y-01/02). ✅ Node
+- **Done when:** Lighthouse mobile ≥ 90 perf / ≥ 95 a11y on the seeded homepage (✅ Node: 99 and 100 measured locally, 2027-01-01); the design review against
   arabwood-style rhythm passes (user sign-off).
 
 ## Phase 5 — Car Wash site complete (2 days)

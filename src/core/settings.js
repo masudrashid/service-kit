@@ -70,6 +70,9 @@ export const SETTINGS_GROUPS = [
   {
     label: 'Search engines and sharing',
     fields: [
+      select('language', 'Language of the website', options({ en: 'English', bn: 'Bengali' }), 'en', {
+        help: 'Tells search engines and screen readers how to read your texts. It does not translate them.',
+      }),
       f('seo_description', 'Standard description', 'textarea', { help: 'Used on pages without their own. Around 150 characters.' }),
       f('title_suffix', 'Text after the page title', 'text', { help: 'Empty: the tagline is used.' }),
       f('share_image', 'Picture shown when a page is shared', 'image', { default: null }),
@@ -98,6 +101,10 @@ export const SETTINGS_GROUPS = [
       wording('search_error', 'Search not available', 'Search is not available right now. Please try again.'),
       wording('result_page', 'Result label: page', 'Page'),
       wording('result_section', 'Result label: section', 'Section'),
+      wording('skip', 'Link that skips the menu (keyboard users)', 'Skip to content'),
+      wording('menu', 'Menu button (read aloud)', 'Menu'),
+      wording('close', 'Close buttons (read aloud)', 'Close'),
+      wording('photo_viewer', 'Photo viewer (read aloud)', 'Photo viewer'),
       wording('not_found', 'Page not found', 'Page not found'),
       wording('back_home', 'Link back to the homepage', 'Back to the homepage'),
     ],

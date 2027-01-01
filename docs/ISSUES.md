@@ -12,11 +12,8 @@ Priority: **P1** clear gap against the requirements · **P2** quality. No blocke
 | GAP-05 | P1 | No sitemap, robots.txt, canonical link or structured data. The 500 error page is plain text. | `src/core/views/base.html`, `src/core/app.js` |
 | ADM-01 | P1 | No page history. Saving a published page goes live at once and the previous version is lost. | `src/core/pages.js` |
 | ADM-02 | P2 | One admin role: everyone who signs in can change everything. | `src/core/routes/admin.js` |
-| BUG-09 | P2 | A few words are still fixed in English: screen-reader labels ("Toggle menu", "Close", "5 stars"), "(continued)" in a PDF that splits a long package, and the page language (`lang="en"`). | `src/core/views/`, `src/vehicle_services/packages-pdf.js` |
+| BUG-09 | P2 | "(continued)" is still fixed in English in a PDF that splits a long package. | `src/vehicle_services/packages-pdf.js` |
 | UX-01 | P2 | The website's "Thanks" message stays on screen until the next page load. | `public/js/site.js` |
-| PERF-01 | P2 | Images have one size per use (no `srcset`), so phones download desktop sizes. | `src/core/images.js`, `src/core/views/blocks/` |
-| PERF-02 | P2 | Google Fonts load from a third party and block rendering. | `src/core/views/base.html` |
-| A11Y-01 | P2 | Form labels and the "most popular" badge are 11px. No skip link, no `aria-controls` on the menu button, few visible focus styles. | `public/css/site.css`, `src/core/views/base.html` |
 | OPS-02 | P2 | Rate limits are kept in memory: they reset on restart and are not shared between processes. | `src/core/routes/` |
 | TOOL-01 | P2 | No linter or Dockerfile. | repo root |
 
@@ -32,5 +29,6 @@ Priority: **P1** clear gap against the requirements · **P2** quality. No blocke
 - **Menus:** GAP-01. Header and footer links are edited in the settings.
 - **Production basics:** GAP-06. Compression, cache headers, SMTP email. Hosting itself is on the roadmap.
 - **Backups:** OPS-01. `npm run backup` and `npm run restore`; scheduling them is part of setting up each server.
-- **Look and speed:** UX-02 (motion), PERF-03 (hero image priority).
+- **Look and speed:** UX-02 (motion), PERF-01 (photo sizes for phones), PERF-02 (own fonts), PERF-03 (hero image priority).
+- **Accessibility:** A11Y-01. Skip link, focus styles, menu button, text of at least 12px, website language.
 - **Code:** CODE-01, CODE-02, CODE-04 were about the Django code and no longer apply.

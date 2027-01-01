@@ -10,8 +10,8 @@
     {# "full" is the only size that is never cropped, so both photos keep lining up #}
     <figure class="reveal">
       <div class="compare" data-compare>
-        <div class="compare-after"><img src="{{ imageUrl(after, 'full') }}" width="{{ after.width }}" height="{{ after.height }}" alt="{{ v.after_label }}: {{ after.title }}" loading="lazy" decoding="async"><span>{{ v.after_label }}</span></div>
-        <div class="compare-before"><img src="{{ imageUrl(before, 'full') }}" width="{{ before.width }}" height="{{ before.height }}" alt="{{ v.before_label }}: {{ before.title }}" loading="lazy" decoding="async"><span>{{ v.before_label }}</span></div>
+        <div class="compare-after"><img src="{{ imageUrl(after, 'full') }}"{% if after.width > 900 %} srcset="{{ imageUrl(after, 'medium') }} 900w, {{ imageUrl(after, 'full') }} {{ after.width }}w" sizes="(max-width: 800px) 100vw, 1160px"{% endif %} width="{{ after.width }}" height="{{ after.height }}" alt="{{ v.after_label }}: {{ after.title }}" loading="lazy" decoding="async"><span>{{ v.after_label }}</span></div>
+        <div class="compare-before"><img src="{{ imageUrl(before, 'full') }}"{% if before.width > 900 %} srcset="{{ imageUrl(before, 'medium') }} 900w, {{ imageUrl(before, 'full') }} {{ before.width }}w" sizes="(max-width: 800px) 100vw, 1160px"{% endif %} width="{{ before.width }}" height="{{ before.height }}" alt="{{ v.before_label }}: {{ before.title }}" loading="lazy" decoding="async"><span>{{ v.before_label }}</span></div>
         <input type="range" min="0" max="100" value="50" aria-label="{{ v.before_label }} / {{ v.after_label }}{% if pair.caption %}: {{ pair.caption }}{% endif %}" hidden>
         <i class="compare-handle" aria-hidden="true"></i>
       </div>

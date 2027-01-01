@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { SCHEMA_VERSION } from './db.js';
-import { VARIANTS } from './images.js';
+import { REBUILDABLE, VARIANTS } from './images.js';
 
 const DB = 'site.sqlite3';
 const NAME = /^backup-\d{8}T\d{9}Z$/; // backup-20261229T101500123Z: sorts by date
@@ -30,6 +30,7 @@ export function checkBackup(folder) {
     const photos = db.prepare('SELECT title, file FROM images').all();
     for (const { title, file: name } of photos) {
       for (const variant of Object.keys(VARIANTS)) {
+        if (REBUILDABLE.has(variant)) continue; // made again when the site starts
         if (!existsSync(path.join(folder, 'media', `${name}-${variant}.webp`))) throw new Error(`Photo file missing: "${title}" (${variant}).`);
       }
     }

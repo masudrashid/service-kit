@@ -29,6 +29,7 @@ Add `-- --site <name>` to work on another site than carwash.
 - **Layers:** `src/core/` never imports from or mentions vehicle services; demo content lives only in `sites/`.
 - **Every admin POST** goes through the CSRF and sign-in checks in `src/core/routes/admin.js`.
 - **Schema changes** are new entries in `MIGRATIONS` (`src/core/db.js`); never edit a shipped one.
+- Load nothing from other companies (fonts, scripts, styles); a video only after the visitor presses play.
 - CSP blocks inline scripts and styles (except `style="--d:n"` attributes). Put code in `public/`.
 - Below-the-fold images get `loading="lazy"` and width/height. Respect `prefers-reduced-motion`; motion only hides
   content under `html.js`. Text is never below 12px in new work.

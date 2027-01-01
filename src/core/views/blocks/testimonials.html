@@ -4,7 +4,7 @@
     <div class="testimonial-grid">
       {% for item in v.items %}
       <blockquote class="testimonial reveal" style="--d:{{ loop.index0 }}">
-        <div class="stars" aria-label="5 stars">★★★★★</div>
+        <div class="stars" aria-hidden="true">★★★★★</div>
         <p>“{{ item.quote }}”</p>
         <footer><strong>{{ item.customer }}</strong><span>{{ item.detail }}</span></footer>
       </blockquote>

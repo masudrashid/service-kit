@@ -30,9 +30,9 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
       contentSecurityPolicy: {
         directives: {
           scriptSrc: ["'self'", (req, res) => `'nonce-${res.locals.nonce}'`],
-          styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+          styleSrc: ["'self'"],
           styleSrcAttr: ["'unsafe-inline'"], // templates set the animation delay: style="--d:1"
-          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          fontSrc: ["'self'"],
           imgSrc: ["'self'", 'data:'],
           frameSrc: ["'self'", 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'], // see videoEmbed()
           upgradeInsecureRequests: config.secureCookies ? [] : null,
@@ -47,6 +47,7 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
   app.use(compression());
 
   const cache = { maxAge: config.production ? '1h' : 0 };
+  app.use('/fonts', express.static(path.join(ROOT, 'public/fonts'), { maxAge: '30d' }));
   app.use(express.static(path.join(ROOT, 'public'), cache));
   // Uploaded files get random names and never change.
   app.use('/media', express.static(path.join(config.dataDir, 'media'), { maxAge: '365d', immutable: true }));

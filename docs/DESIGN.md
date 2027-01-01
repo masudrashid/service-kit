@@ -39,7 +39,9 @@ Motion   --ease-out: cubic-bezier(.2,.8,.2,1); --dur-1 150ms, --dur-2 300ms, --d
 No component may use a raw hex colour. Exceptions: WhatsApp green, shadows, and the photo viewer, which is always dark.
 
 ## Fonts
-Self-host WOFF2 (Latin subset, plus Bengali if needed), `font-display: swap`, preload only the display font.
+Fonts are WOFF2 files in `public/fonts/` (Latin, Latin extended, Bengali), never loaded from another company. `theme.js` writes
+their `@font-face` rules into `/theme.css` and preloads the two chosen ones. Text in the hero must not be rewritten by
+scripts: it delays the largest contentful paint.
 Curated admin list (pairs): Space Grotesk/DM Sans (current), Sora/Inter, Clash-style grotesk alternatives under
 an open licence (e.g. Unbounded/Manrope), Archivo/Archivo Narrow. Licence must be OFL or equivalent.
 
@@ -71,7 +73,8 @@ via a `data-motion` attribute on `<html>`.
 
 ## Images
 - `src/core/images.js` converts every upload to WebP in fixed sizes (`VARIANTS`); templates use `imageUrl(image, 'card')`.
-  Several widths per image with `srcset` are still to do (PERF-01).
+  Phones get `hero-phone` and `medium`. To add a size, also list it in `REBUILDABLE`: older photos and backups lack it,
+  and the app makes it from `full` when it starts.
 - The photo's description in the admin is its alt text; decorative images get `alt=""`.
 - Crops centre on the most detailed area automatically; the lightbox loads the larger `full` size.
 - Give admins guidance through a field's `help` text in `src/core/blocks.js`.

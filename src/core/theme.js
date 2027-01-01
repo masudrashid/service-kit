@@ -2,17 +2,23 @@
 // every text colour is worked out from them, so any choice stays readable (WCAG AA, 4.5:1).
 // Surfaces and lines are mixed from these variables in public/css/site.css.
 
-// Google Fonts names and the weights each font really has.
+// The fonts an admin can choose, with the weights each really has. Files: public/fonts/<name>-<letters>.woff2.
 const WEIGHTS = {
-  'DM Sans': '400;500;600;700;800',
-  'Space Grotesk': '400;500;600;700',
-  Inter: '400;500;600;700;800',
-  Manrope: '400;500;600;700;800',
-  Sora: '400;500;600;700;800',
-  Archivo: '400;500;600;700;800',
-  Unbounded: '400;500;600;700;800',
-  'Playfair Display': '400;500;600;700;800',
-  'Hind Siliguri': '400;500;600;700', // also covers Bengali
+  'DM Sans': '100 1000',
+  'Space Grotesk': '300 700',
+  Inter: '100 900',
+  Manrope: '200 800',
+  Sora: '100 800',
+  Archivo: '100 900',
+  Unbounded: '200 900',
+  'Playfair Display': '400 900',
+  'Hind Siliguri': ['400', '500', '600', '700'], // one file per weight; also covers Bengali
+};
+// Browsers only load a file when the page has letters in its range. Where ranges overlap the last one wins: plain Latin.
+const LETTERS = {
+  'latin-ext': 'U+D,U+20,U+A0,U+100-107,U+10A-11B,U+11E-123,U+126-130,U+132-133,U+136-137,U+139-148,U+14A-151,U+154-15B,U+15E-165,U+168-17E,U+18F,U+192,U+1FC-1FD,U+218-21B,U+237,U+259,U+2C7,U+2DD,U+300-304,U+306-308,U+30A-30C,U+326-328,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+1EF8-1EF9,U+2020,U+20A8,U+20B9-20BA,U+20BD,U+2113',
+  bengali: 'U+951-952,U+964-965,U+980-9FE,U+200C-200D,U+20B9,U+25CC',
+  latin: 'U+D,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215',
 };
 export const FONTS = Object.keys(WEIGHTS).map((name) => ({ value: name, label: name === 'Hind Siliguri' ? `${name} (English and Bengali)` : name }));
 
@@ -91,10 +97,32 @@ export function themeVars(settings) {
 /** `--a:b;--c:d`, for /theme.css and for the style attribute of the live preview. */
 export const themeStyle = (settings) => Object.entries(themeVars(settings)).map(([name, value]) => `${name}:${value}`).join(';');
 
-export function fontsUrl(settings) {
-  const names = [...new Set([settings.body_font, settings.heading_font])].filter((name) => Object.hasOwn(WEIGHTS, name));
-  const families = names.map((name) => `family=${name.replaceAll(' ', '+')}:wght@${WEIGHTS[name]}`);
-  return `https://fonts.googleapis.com/css2?${families.join('&')}&display=swap`;
+const fontFile = (name, letters, weight) => `/fonts/${name.toLowerCase().replaceAll(' ', '-')}-${letters}${weight ? `-${weight}` : ''}.woff2`;
+const fontFace = (name, weight, file, letters) =>
+  `@font-face{font-family:"${name}";font-weight:${weight};font-display:swap;src:url(${file}) format("woff2");unicode-range:${letters}}\n`;
+
+/** The @font-face rules for the chosen fonts, or for all of them (admin and live preview). */
+export function fontFaces(settings) {
+  const names = settings ? new Set([settings.body_font, settings.heading_font, 'Hind Siliguri']) : Object.keys(WEIGHTS);
+  let css = '';
+  for (const name of names) {
+    const own = WEIGHTS[name];
+    if (!own) continue;
+    for (const [letters, range] of Object.entries(LETTERS)) {
+      if (Array.isArray(own)) for (const weight of own) css += fontFace(name, weight, fontFile(name, letters, weight), range);
+      else if (letters !== 'bengali') css += fontFace(name, own, fontFile(name, letters), range);
+    }
+  }
+  // Last, so that a price loads one small file for its sign and not the whole Bengali font.
+  for (const weight of ['400', '700']) css += fontFace('Hind Siliguri', weight, `/fonts/taka-${weight}.woff2`, 'U+09F3');
+  return css;
+}
+
+/** The files nearly every page needs, to load before the stylesheet asks for them. */
+export function fontPreloads(settings) {
+  const files = [settings.body_font, settings.heading_font].filter((name) => Object.hasOwn(WEIGHTS, name)).map((name) =>
+    (Array.isArray(WEIGHTS[name]) ? fontFile(name, 'latin', '400') : fontFile(name, 'latin')));
+  return [...new Set(files)];
 }
 
 /** The logo that suits the background; either one is used when only one is set. */
