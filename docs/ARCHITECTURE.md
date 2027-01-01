@@ -33,8 +33,8 @@ in a fixed order, into the one file browsers load: `/css/site.css`. There is no 
 and shared items. Hidden addresses redirect (302) to their section: the card that links to the page, else the section with the page's
 name, else the first section type both pages have. Anything that renders public links must use the settings it returns.
 
-## What the third site taught us
-The mobile mechanic (urgent call-outs) needed these code changes; everything else was content:
+## For urgent call-out businesses
+Everything else is content:
 - a call bar on every page and a call button in the hero (settings and hero field, off by default)
 - the "Areas we cover" section
 - the one-page layout, with service pages kept for search engines

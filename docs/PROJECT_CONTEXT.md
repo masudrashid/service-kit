@@ -13,7 +13,7 @@ Source: `everyday_services_and_website_template_opportunities.pdf` (user-provide
 4. **Reusable template first, Car Wash second.**
 
 ## Target niches
-Car wash and detailing (first build), mobile mechanic (built), tyre and battery replacement, motorcycle repair, towing and roadside
+Car wash and detailing (first build), mobile mechanic, tyre and battery replacement, motorcycle repair, towing and roadside
 assistance. The PDF ranks Car wash #6 and Mobile mechanic #11 of 15 niches overall.
 
 One core should support three kinds of site. They differ in the order of sections and the theme, not in code:
@@ -42,7 +42,7 @@ permissions, preview before publishing. What is still missing is in `ISSUES.md` 
 3. **Plain CSS with variables, no build step** (no Tailwind, no bundler).
 4. **Hosting: AWS EC2, for now** (the user may revisit; options in `HOSTING.md`), with nginx in front of the app and SES for email. All
    configuration stays in environment variables so that the host can change.
-5. **Product name: ServiceKit**, a placeholder. "ShineWorks" and the other demo brands are demo content.
+5. **Product name: ServiceKit**, a placeholder. The brand "ShineWorks" is demo content.
 6. **Node.js (Express) + HTML + CSS** instead of Django + Wagtail, because the client's requirements changed and other developers know that
    stack. The user chose a small custom admin over a ready-made Node CMS.
 7. **SQLite, also in production**, with daily backups copied off the server: no database server, and it suits one small site per client. Move to

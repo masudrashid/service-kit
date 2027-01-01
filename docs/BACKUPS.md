@@ -6,7 +6,7 @@ A backup is a folder with the database (pages, settings, enquiries, admin users)
 ## Make a backup
 ```
 npm run backup                            the default site, carwash
-npm run backup -- --site home-cleaning    another site
+npm run backup -- --site city-carwash     another site
 ```
 `npm run restore` takes `--site <name>` too. A backup is safe to make while the site is running. Each one is checked before it counts, and saved as `sites/<name>/backups/backup-<UTC time>/`.
 The newest 14 are kept. Change this with `BACKUP_DIR` and `BACKUP_KEEP` in the site's `.env`.

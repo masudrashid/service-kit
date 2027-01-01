@@ -7,7 +7,7 @@ import { getSettings, saveSettings } from '../src/core/settings.js';
 import { editItems, startApp } from './helpers.js';
 
 const PAGES = ['', 'services', 'pricing', 'gallery', 'about-us', 'locations', 'faq', 'contact', 'privacy', 'terms'];
-const SITES = { carwash: PAGES, 'home-cleaning': PAGES, 'mobile-mechanic': ['', 'privacy', 'terms'] };
+const SITES = { carwash: PAGES };
 const structured = (html) => {
   const found = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html);
   return found ? JSON.parse(found[1])['@graph'] : [];

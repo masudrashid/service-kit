@@ -17,7 +17,7 @@ import vertical from '../src/vertical.js';
 import { createSite } from '../src/site.js';
 import { getPageBySlug } from '../src/core/pages.js';
 import { getSettings } from '../src/core/settings.js';
-import { SITES, startApp } from './helpers.js';
+import { SITES } from './helpers.js';
 
 const CORE = path.join(import.meta.dirname, '../src/core');
 const filesIn = (dir) =>
@@ -80,18 +80,18 @@ test('every site folder has the same files, and commands keep sites apart', () =
 test('a new site is made from a preset, without anything private', async () => {
   const sites = fs.mkdtempSync(path.join(os.tmpdir(), 'servicekit-new-'));
   try {
-    fs.cpSync(path.join(SITES, 'mobile-mechanic'), path.join(sites, 'mechanic'), { recursive: true, filter: (file) => !/[\\/](data|backups|\.env)$/.test(file) });
-    fs.writeFileSync(path.join(sites, 'mechanic/.env'), 'PORT=8005\nSESSION_SECRET=private-value\n');
-    fs.mkdirSync(path.join(sites, 'mechanic/data'));
+    fs.cpSync(path.join(SITES, 'carwash'), path.join(sites, 'preset'), { recursive: true, filter: (file) => !/[\\/](data|backups|\.env)$/.test(file) });
+    fs.writeFileSync(path.join(sites, 'preset/.env'), 'PORT=8005\nSESSION_SECRET=private-value\n');
+    fs.mkdirSync(path.join(sites, 'preset/data'));
     const business = 'City & "Sons" $&';
-    const { folder, port } = createSite({ name: 'city-mechanic', preset: 'mechanic', business, sites });
+    const { folder, port } = createSite({ name: 'city-carwash', preset: 'preset', business, sites });
     assert.equal(port, 8006);
     assert.deepEqual(fs.readdirSync(folder).sort(), ['.env', 'CREDITS.md', 'images', 'site.json']);
     const env = fs.readFileSync(path.join(folder, '.env'), 'utf8');
     assert.match(env, /^PORT=8006$/m);
     assert.match(env, /^SESSION_SECRET=[0-9a-f]{96}$/m);
     const text = fs.readFileSync(path.join(folder, 'site.json'), 'utf8');
-    assert.doesNotMatch(text, /RoadReady/i);
+    assert.doesNotMatch(text, /ShineWorks/i);
 
     const config = loadConfig({ DATA_DIR: path.join(folder, 'data') });
     const db = openDatabase(config.dataDir);
@@ -100,23 +100,11 @@ test('a new site is made from a preset, without anything private', async () => {
     assert.equal(getPageBySlug(db, '').body.find((block) => block.type === 'features').value.eyebrow, `WHY ${business.toUpperCase()}`);
     db.close();
 
-    for (const [input, message] of [[{ name: 'city-mechanic', preset: 'mechanic' }, /already exists/], [{ name: '../x', preset: 'mechanic' }, /lower-case/], [{ name: 'x', preset: 'nope' }, /Presets: city-mechanic, mechanic/], [{}, /lower-case/]]) {
+    for (const [input, message] of [[{ name: 'city-carwash', preset: 'preset' }, /already exists/], [{ name: '../x', preset: 'preset' }, /lower-case/], [{ name: 'x', preset: 'nope' }, /Presets: city-carwash, preset/], [{}, /lower-case/]]) {
       assert.throws(() => createSite({ ...input, sites }), message);
     }
   } finally {
     fs.rmSync(sites, { recursive: true, force: true });
-  }
-});
-
-test('the home cleaning site loads and says nothing about vehicles', async () => {
-  const app = await startApp({ site: 'home-cleaning' });
-  try {
-    const html = await (await fetch(app.base)).text();
-    assert.match(html, /Deep cleaning/);
-    assert.match(html, /number of rooms/);
-    assert.doesNotMatch(html, /\b(cars?|vehicles?|detailing|shine\w*)\b/i);
-  } finally {
-    await app.close();
   }
 });
 

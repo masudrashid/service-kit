@@ -1,4 +1,4 @@
-// npm run create-site -- <name> --preset mobile-mechanic [--business "City Mechanic" --whatsapp 8801XXXXXXXXX --phone ... --email ...]
+// npm run create-site -- <name> --preset carwash [--business "City Car Wash" --whatsapp 8801XXXXXXXXX --phone ... --email ...]
 // Makes sites/<name>/ ready to run: content and photos from the preset, its own .env, database and sample price list.
 // Every folder in sites/ can be the preset.
 import { spawnSync } from 'node:child_process';

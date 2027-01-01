@@ -1,8 +1,7 @@
 # ServiceKit: Vehicle Services Website Template
 
 A reusable website with its own admin panel for service businesses. **Node.js (Express), Nunjucks templates, SQLite, plain
-CSS and JavaScript**, with no build step. Three demo sites are included: **ShineWorks** (`carwash`), **FreshNest** (`home-cleaning`)
-and **RoadReady** (`mobile-mechanic`, for urgent call-outs).
+CSS and JavaScript**, with no build step. One demo site is included: **ShineWorks** (`carwash`).
 
 | I want to... | Read |
 |---|---|
@@ -45,20 +44,20 @@ sites/<name>/
 
 | Command | Does |
 |---|---|
-| `npm run dev -- --site home-cleaning` | runs the site (`npm start`: without restarts, for servers) |
-| `npm run seed -- --site home-cleaning` | fills an empty database |
-| `npm run create-admin -- admin "a-long-password" --site home-cleaning` | adds an admin or resets a password |
-| `npm run backup -- --site home-cleaning` | saves database and photos |
-| `npm run restore -- latest --site home-cleaning` | puts a backup back (stop the app first) |
-| `npm run sample-pdf -- --site home-cleaning` | rebuilds the sample price list from `site.json` |
+| `npm run dev -- --site city-carwash` | runs the site (`npm start`: without restarts, for servers) |
+| `npm run seed -- --site city-carwash` | fills an empty database |
+| `npm run create-admin -- admin "a-long-password" --site city-carwash` | adds an admin or resets a password |
+| `npm run backup -- --site city-carwash` | saves database and photos |
+| `npm run restore -- latest --site city-carwash` | puts a backup back (stop the app first) |
+| `npm run sample-pdf -- --site city-carwash` | rebuilds the sample price list from `site.json` |
 
 To run two sites at once, give each its own `PORT` in its `.env`.
 
 **Make a new site** from any existing one:
 ```
-npm run create-site -- city-mechanic --preset mobile-mechanic --business "City Mechanic" --whatsapp 8801XXXXXXXXX --phone "+880..."
-npm run create-admin -- admin "a-long-password" --site city-mechanic
-npm run dev -- --site city-mechanic
+npm run create-site -- city-carwash --preset carwash --business "City Car Wash" --whatsapp 8801XXXXXXXXX --phone "+880..."
+npm run create-admin -- admin "a-long-password" --site city-carwash
+npm run dev -- --site city-carwash
 ```
 The first command makes the folder, `.env` (next free port, new secret), database and sample price list, and prints the address.
 Everything else is then done in the admin.

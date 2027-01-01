@@ -14,7 +14,7 @@ Node.js 24+ (ES modules), Express 5, Nunjucks, SQLite via `node:sqlite`, plain C
 ```
 npm run dev      npm test      npm run seed      npm run create-admin -- <user> <password>
 npm run backup   npm run restore -- latest   (docs/BACKUPS.md)
-npm run create-site -- <name> --preset mobile-mechanic
+npm run create-site -- <name> --preset carwash
 Add `-- --site <name>` to work on another site than carwash.
 ```
 

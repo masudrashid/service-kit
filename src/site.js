@@ -32,7 +32,7 @@ export function openSite({ options = {}, allowPositionals = false } = {}) {
 export function createSite({ name, preset, business = '', sites = SITES }) {
   const from = path.join(sites, preset ?? '');
   const to = path.join(sites, name ?? '');
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '')) throw new Error('Site name: use lower-case letters, numbers and hyphens, e.g. city-mechanic.');
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '')) throw new Error('Site name: use lower-case letters, numbers and hyphens, e.g. city-carwash.');
   const presets = fs.readdirSync(sites).filter((entry) => fs.existsSync(path.join(sites, entry, 'site.json')));
   if (!presets.includes(preset)) throw new Error(`There is no preset "${preset ?? ''}". Presets: ${presets.join(', ')}.`);
   if (fs.existsSync(to)) throw new Error(`sites/${name} already exists.`);

@@ -25,7 +25,7 @@ Several small sites can share one server (own folder in `sites/`, `PORT`, servic
 > The app side (production settings, restore, sign-in through a proxy, `SITE_URL`) was tested locally. The server commands below have not been run on a
 > real server yet: rehearse them on a test address first.
 
-Example: Ubuntu 24.04, site `city-mechanic`, domain `example.com`.
+Example: Ubuntu 24.04, site `city-carwash`, domain `example.com`.
 
 1. **Server.** Give it a fixed IP address. In the firewall allow 80 and 443 for everyone and 22 only for you; port 8000 stays closed.
    Point the domain's A records (`example.com` and `www`) to the IP address.
@@ -36,11 +36,11 @@ Example: Ubuntu 24.04, site `city-mechanic`, domain `example.com`.
    sudo useradd --system --create-home --shell /bin/bash servicekit
    sudo install -d -o servicekit -g servicekit /srv/servicekit
    ```
-3. **Code**, as that user (`sudo -iu servicekit`). `sites/city-mechanic/` must be in the repository or copied to the server.
+3. **Code**, as that user (`sudo -iu servicekit`). `sites/city-carwash/` must be in the repository or copied to the server.
    ```
    git clone <repository> /srv/servicekit && cd /srv/servicekit && npm ci --omit=dev
    ```
-4. **Settings** in `/srv/servicekit/sites/city-mechanic/.env`, then `chmod 600` that file. Use a new secret, not the one from your computer:
+4. **Settings** in `/srv/servicekit/sites/city-carwash/.env`, then `chmod 600` that file. Use a new secret, not the one from your computer:
    ```
    PORT=8000
    NODE_ENV=production
@@ -53,30 +53,30 @@ Example: Ubuntu 24.04, site `city-mechanic`, domain `example.com`.
    until AWS approves it, so ask early.
 5. **Content.** Bring what you prepared on your computer:
    ```
-   npm run backup -- --site city-mechanic                                        on your computer
-   scp -r sites/city-mechanic/backups/backup-<time> <server>:/tmp/city-mechanic  on your computer
-   npm run restore -- /tmp/city-mechanic --site city-mechanic                 on the server, as servicekit
+   npm run backup -- --site city-carwash                                        on your computer
+   scp -r sites/city-carwash/backups/backup-<time> <server>:/tmp/city-carwash  on your computer
+   npm run restore -- /tmp/city-carwash --site city-carwash                 on the server, as servicekit
    ```
-   Then delete `/tmp/city-mechanic`. Admin accounts come along, so set a new password with `create-admin`.
-   To start from the sample content instead: `npm run seed -- --site city-mechanic`.
-6. **Keep it running:** `/etc/systemd/system/city-mechanic.service`
+   Then delete `/tmp/city-carwash`. Admin accounts come along, so set a new password with `create-admin`.
+   To start from the sample content instead: `npm run seed -- --site city-carwash`.
+6. **Keep it running:** `/etc/systemd/system/city-carwash.service`
    ```
    [Unit]
-   Description=Website city-mechanic
+   Description=Website city-carwash
    After=network.target
 
    [Service]
    User=servicekit
    WorkingDirectory=/srv/servicekit
-   Environment=SITE=city-mechanic
+   Environment=SITE=city-carwash
    ExecStart=/usr/bin/node src/server.js
    Restart=always
 
    [Install]
    WantedBy=multi-user.target
    ```
-   `sudo systemctl enable --now city-mechanic`; messages: `journalctl -u city-mechanic -f`.
-7. **nginx and HTTPS:** `/etc/nginx/sites-enabled/city-mechanic`
+   `sudo systemctl enable --now city-carwash`; messages: `journalctl -u city-carwash -f`.
+7. **nginx and HTTPS:** `/etc/nginx/sites-enabled/city-carwash`
    ```
    server {
      listen 80;
@@ -96,7 +96,7 @@ Example: Ubuntu 24.04, site `city-mechanic`, domain `example.com`.
 9. **Check:** sign in, upload a photo, send an enquiry and receive its email, open `/sitemap.xml` (it must show the real domain), restart the
    server and see that the site comes back. Add a free uptime monitor.
 
-**Update the code:** `npm run backup -- --site city-mechanic`, `git pull`, `npm ci --omit=dev`, `sudo systemctl restart city-mechanic`. Database changes are
+**Update the code:** `npm run backup -- --site city-carwash`, `git pull`, `npm ci --omit=dev`, `sudo systemctl restart city-carwash`. Database changes are
 applied at the start. Install system updates every month.
 
 ## Render

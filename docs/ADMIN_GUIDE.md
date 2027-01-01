@@ -9,11 +9,8 @@ Ask your developer for:
 - your username and password
 - a link to the sample site, to compare with while you work
 
-| Sample | Good for | Style |
-|---|---|---|
-| ShineWorks, car wash | customers who choose a package and book | several pages |
-| FreshNest, home cleaning | regular visits to homes | several pages |
-| RoadReady, mobile mechanic | urgent calls | one page, call bar at the bottom |
+The sample is **ShineWorks**, a car wash with several pages, for customers who choose a package and book. For urgent services, use the second
+homepage order under "Build a page" and turn on the call bar.
 
 ## How it works
 | Menu | What you do there |
@@ -53,7 +50,7 @@ Have ready: logo, 10 to 20 own photos, prices, opening hours, phone and WhatsApp
 reorder. Save, look at it with **Open ↗**, tick **Published** under "Page details and SEO", and add it to a menu under
 Brand & settings > Navigation.
 
-These orders work well in the sample sites:
+These orders work well:
 
 | Page | Sections, top to bottom |
 |---|---|
