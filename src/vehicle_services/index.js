@@ -7,6 +7,7 @@ export default {
   blocks: BLOCKS,
   routes,
   views: path.join(import.meta.dirname, 'views'),
+  styles: path.join(import.meta.dirname, 'styles.css'),
   // Hints inside core forms that only make sense for this type of business
   wording: {
     service_hint: 'e.g. Full detailing',

@@ -22,7 +22,7 @@ Add `-- --site <name>` to work on another site than carwash.
 - **Escaping:** Nunjucks autoescapes. Do not use `| safe`; `richText` and `accentHeadline` escape before adding tags.
   In `public/js/admin.js` use `textContent`/`value`, never `innerHTML`.
 - **No hardcoded business content or visible wording in templates.** Use settings (`wording()` in `settings.js`) or block fields.
-- **No fixed colours in `site.css`.** Use its variables; `src/core/theme.js` keeps text readable on any theme.
+- **No fixed colours in the website's CSS** (`public/css/site/`, `src/vehicle_services/styles.css`). Use the variables in `base.css`; `src/core/theme.js` keeps text readable on any theme.
 - **One block = one entry in `blocks.js` + one template**, in `src/core/` or `src/vehicle_services/`. Every block works on every page.
 - **Shared lists** (services, FAQs, ...) are collections used through `items(...)` fields (`src/core/content.js`), never lists
   inside a block. A `list` field is only for points that belong to one section, such as steps. Render page bodies only after `resolveBody()`.

@@ -3,9 +3,11 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import express from 'express';
 import { checkBackup, createBackup, listBackups } from '../src/core/backup.js';
 import { completeImages, listImages, REBUILDABLE } from '../src/core/images.js';
 import { getSettings, saveSettings } from '../src/core/settings.js';
+import { siteStyles } from '../src/core/styles.js';
 import { FONTS, fontFaces, fontPreloads } from '../src/core/theme.js';
 import { startApp } from './helpers.js';
 
@@ -21,6 +23,23 @@ test('every font an admin can pick has its files, and nothing unused is shipped'
   const chosen = fontFaces({ body_font: 'Inter', heading_font: 'Sora' });
   assert.ok(chosen.includes('"Inter"') && chosen.includes('"Sora"') && !chosen.includes('Unbounded'));
   assert.ok(chosen.lastIndexOf('U+09F3}') > chosen.lastIndexOf('hind-siliguri-bengali'), 'the small taka file wins over the whole Bengali font');
+});
+
+test('the style files are sent as one, with the business type and the motion rules last', async () => {
+  const files = fs.readdirSync(path.join(PUBLIC, 'css/site')).map((name) => fs.readFileSync(path.join(PUBLIC, 'css/site', name), 'utf8'));
+  for (const production of [false, true]) {
+    const app = express().get('/site.css', siteStyles(path.join(PUBLIC, '../src/vehicle_services/styles.css'), production));
+    const server = app.listen(0);
+    try {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/site.css`);
+      const css = await response.text();
+      assert.match(response.headers.get('content-type'), /^text\/css/);
+      for (const file of files) assert.ok(css.includes(file), 'a file in public/css/site is missing from src/core/styles.js');
+      assert.ok(css.startsWith('/* Theme variables') && css.indexOf('.price-card') < css.indexOf('@keyframes'));
+    } finally {
+      server.close();
+    }
+  }
 });
 
 describe('a fast and accessible page', () => {

@@ -1,0 +1,113 @@
+/* Search window and results page. */
+.search-dialog {
+  width: min(640px, calc(100vw - 28px));
+  max-height: 80vh;
+  margin: 10vh auto auto;
+  padding: 18px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7);
+}
+.search-dialog::backdrop {
+  background: rgba(3, 6, 11, 0.8);
+  backdrop-filter: blur(6px);
+}
+.search-form {
+  display: flex;
+  gap: 10px;
+  max-width: 640px;
+}
+.search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  font: 17px var(--font);
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.search-form input:focus {
+  outline: 2px solid var(--primary);
+}
+.search-close {
+  width: 48px;
+  font-size: 24px;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.search-status {
+  margin: 12px 4px 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.search-results a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 8px;
+}
+.search-results a:hover,
+.search-results a:focus-visible {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.search-results img {
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.search-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.search-text small {
+  font-size: 12px;
+  color: var(--primary-text);
+}
+.search-text b {
+  font-size: 16px;
+  color: var(--ink);
+}
+.search-results strong {
+  flex: none;
+  color: var(--accent-text);
+}
+.search-page {
+  min-height: 40vh;
+  padding: 36px 0 90px;
+}
+.search-page p a {
+  color: var(--primary-text);
+}
+
+/* The dialog has its own close button; a second cross beside it is confusing */
+.search-dialog input::-webkit-search-cancel-button {
+  display: none;
+}
+@media (max-width: 520px) {
+  .search-results a {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .search-results strong {
+    flex-basis: 100%;
+  }
+  .search-results img + .search-text + strong {
+    padding-left: 86px; /* line up with the text beside the photo */
+  }
+}

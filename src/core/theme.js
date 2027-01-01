@@ -1,6 +1,6 @@
 // Turns the theme settings into CSS variables. The admin picks a background and two brand colours;
 // every text colour is worked out from them, so any choice stays readable (WCAG AA, 4.5:1).
-// Surfaces and lines are mixed from these variables in public/css/site.css.
+// Surfaces and lines are mixed from these variables in public/css/site/.
 
 // The fonts an admin can choose, with the weights each really has. Files: public/fonts/<name>-<letters>.woff2.
 const WEIGHTS = {
@@ -71,7 +71,7 @@ export function themeVars(settings) {
   const { primary_color: primary, accent_color: accent, dark_color: background } = settings;
   const ink = inkOn(background);
   const dark = isDark(settings);
-  // The strongest tint site.css uses behind text (the highlighted package and the call-to-action band).
+  // The strongest tint the stylesheet uses behind text (the highlighted package and the call-to-action band).
   const surfaces = [background, mix(background, primary, dark ? 0.22 : 0.12)];
   const [radius, radiusSmall] = CORNERS[settings.corners] ?? CORNERS.soft;
   return {

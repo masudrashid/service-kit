@@ -23,9 +23,10 @@
 <a class="skip-link" href="#main">{{ settings.text_skip }}</a>
 <header class="site-header">
   <a class="brand" href="/">{{ brand() }}</a>
-  <button class="menu-toggle" aria-label="{{ settings.text_menu }}" aria-expanded="false" aria-controls="main-nav">☰</button>
+  <button class="menu-toggle" aria-label="{{ settings.text_menu }}" aria-expanded="false" aria-controls="main-nav"><span class="menu-bars"></span></button>
   <nav class="main-nav" id="main-nav">
-    {% for link in settings.nav_links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+    {% for link in settings.nav_links %}<a href="{{ link.url }}" style="--d:{{ loop.index }}">{{ link.label }}</a>{% endfor %}
+    {% if settings.header_cta_label %}<a class="button nav-cta" href="{{ settings.header_cta_url }}" style="--d:{{ settings.nav_links.length + 1 }}">{{ settings.header_cta_label }} <span>↗</span></a>{% endif %}
   </nav>
   <div class="header-actions">
     {% if settings.show_search %}<a class="search-open" href="/search" aria-label="{{ settings.text_search }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>{% endif %}

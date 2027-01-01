@@ -6,13 +6,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const setOpen = (open) => {
       nav.classList.toggle("open", open);
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.textContent = open ? "×" : "☰";
+      document.documentElement.classList.toggle("menu-open", open);
+      // The menu covers the page, so the keyboard must not wander into what is behind it
+      document.querySelectorAll("main, .site-footer, .whatsapp-float").forEach((part) => (part.inert = open));
     };
     toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
     nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape" || !nav.classList.contains("open")) return;
+      setOpen(false);
+      toggle.focus();
     });
+    // Turning a tablet or widening the window brings back the normal menu
+    window.matchMedia("(max-width: 800px)").addEventListener("change", () => setOpen(false));
   }
 
   // Header gets a solid background once the page scrolls

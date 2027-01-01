@@ -1,0 +1,110 @@
+/* Animations, and everything that switches them off. Sent last. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes glow {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-6vw, 4vh) scale(1.15);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes cue {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.js .hero-in {
+  opacity: 0;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 0.08s);
+}
+.js .reveal {
+  --wait: calc(var(--d, 0) * 0.09s);
+  opacity: 0;
+  translate: 0 34px; /* not transform: cards use that to lift on hover */
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait),
+    translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait),
+    transform 0.25s,
+    border-color 0.25s;
+}
+.js .reveal.is-visible {
+  opacity: 1;
+  translate: none;
+}
+
+/* Admin live preview: it reloads while the admin types, so nothing may animate, and the
+   frame is much taller than a real screen, so the hero cannot use the viewport height. */
+html.is-preview {
+  scroll-behavior: auto;
+}
+.is-preview *,
+.is-preview *::before,
+.is-preview *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.is-preview .hero {
+  min-height: 760px;
+}
+[data-motion="subtle"] :is(.hero-photo, .hero-glow, .marquee-track, .scroll-cue span),
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+}
+[data-motion="off"] * {
+  transition: none !important;
+}
+.js[data-motion="off"] :is(.reveal, .hero-in) {
+  opacity: 1;
+  transform: none;
+  translate: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .js .reveal,
+  .js .hero-in {
+    opacity: 1;
+    transform: none;
+    translate: none;
+  }
+}

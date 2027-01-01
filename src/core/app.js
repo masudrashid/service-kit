@@ -11,8 +11,9 @@ import { getSettings } from './settings.js';
 import { adminRoutes } from './routes/admin.js';
 import { publicRoutes } from './routes/public.js';
 import { sameOrigin, sessions } from './security.js';
+import { siteStyles } from './styles.js';
 
-/** `vertical` is the business type: { blocks, views, routes, wording }. See src/vehicle_services/index.js. */
+/** `vertical` is the business type: { blocks, views, styles, routes, wording }. See src/vehicle_services/index.js. */
 export function createApp({ db, config, vertical, send = createMailer(config) }) {
   const blocks = combineBlocks(vertical.blocks);
   const app = express();
@@ -48,6 +49,7 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
 
   const cache = { maxAge: config.production ? '1h' : 0 };
   app.use('/fonts', express.static(path.join(ROOT, 'public/fonts'), { maxAge: '30d' }));
+  app.get('/css/site.css', siteStyles(vertical.styles, config.production));
   app.use(express.static(path.join(ROOT, 'public'), cache));
   // Uploaded files get random names and never change.
   app.use('/media', express.static(path.join(config.dataDir, 'media'), { maxAge: '365d', immutable: true }));

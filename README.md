@@ -87,7 +87,8 @@ test/           node:test suite
 ```
 
 ## Working on it
-- **Change the look:** edit `src/core/views/` and `public/css/site.css`. Colours come from the admin via `/theme.css`.
+- **Change the look:** edit `src/core/views/` and the files in `public/css/site/`. They are sent to the browser as one
+  file, `/css/site.css`, in the order set in `src/core/styles.js`. Colours come from the admin via `/theme.css`.
 - **Add a section type:** add an entry to `src/core/blocks.js` and a template `src/core/views/blocks/<type>.html`,
   or the same two files under `src/vehicle_services/` if only vehicle businesses need it.
   The admin form is generated from the entry.
@@ -97,7 +98,7 @@ test/           node:test suite
 - **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template. Visible words in
   core templates are settings too (`wording(...)`), so every site can change or translate them.
 - **Add a font:** put its WOFF2 files in `public/fonts/` and its name in `WEIGHTS` (`src/core/theme.js`). Open licences only.
-- **Use theme colours:** take the CSS variables listed at the top of `site.css`, never fixed colours.
+- **Use theme colours:** take the CSS variables listed at the top of `public/css/site/base.css`, never fixed colours.
 - **Change the database:** append a migration to `MIGRATIONS` in `src/core/db.js`.
 - **Test:** `npm test`.
 

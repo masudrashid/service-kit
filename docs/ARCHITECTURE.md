@@ -10,10 +10,11 @@ One Express process serving server-rendered HTML, with its own small admin. One 
 | `sites/<name>/` | One business: `site.json`, `images/`, sample PDF, and the private `.env`, `data/`, `backups/` | no code |
 
 `src/site.js` picks the site (`--site`, else `SITE`, else `carwash`) and loads its `.env`.
-`src/vertical.js` picks the business type and hands its `{ blocks, views, routes, wording }` to `createApp`.
+`src/vertical.js` picks the business type and hands its `{ blocks, views, styles, routes, wording }` to `createApp`.
 A block entry also says how it appears elsewhere (icon, anchor, search entries, hero ticker), so core has no
 special cases. `test/layers.test.js` checks this and runs core with a made-up gardening business.
-CSS for all blocks is still in one file, `public/css/site.css`.
+The website's CSS is in `public/css/site/` (core) and `src/vehicle_services/styles.css`. `src/core/styles.js` joins the files,
+in a fixed order, into the one file browsers load: `/css/site.css`. There is no build step.
 
 ## Request flow
 - `GET /<slug>` (`src/core/routes/public.js`): load the page row, render `src/core/views/page.html`, which includes

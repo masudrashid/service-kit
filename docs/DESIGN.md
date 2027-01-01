@@ -25,7 +25,7 @@ Observed on the homepage (text-level analysis; exact fonts/colours could not be 
 Do **not** copy their copy, images, logo or exact layout.
 
 ## Tokens (CSS custom properties)
-Target set. Today `public/css/site.css` uses `--primary --accent --dark --ink …`, listed at the top of that file. The theme
+Target set. Today the CSS uses `--primary --accent --dark --ink …`, listed at the top of `public/css/site/base.css`. The theme
 settings fill them through `src/core/theme.js`, which also picks text colours with enough contrast.
 ```
 Colour   --c-primary --c-accent --c-bg --c-surface --c-surface-2 --c-text --c-muted --c-line --c-on-primary --c-on-accent
