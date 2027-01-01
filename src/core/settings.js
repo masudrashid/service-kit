@@ -1,7 +1,7 @@
 // Business settings: everything about a site that is not page content. Stored as one JSON document.
 import { cleanFields, withDefaults } from './fields.js';
 import { FONTS, PRESETS } from './theme.js';
-import { EMAIL, HEX_COLOR, WHATSAPP_NUMBER } from './validate.js';
+import { EMAIL, HEX_COLOR, SCHEMA_TYPE, WHATSAPP_NUMBER } from './validate.js';
 
 const f = (name, label, type = 'text', extra = {}) => ({ name, label, type, default: '', ...extra });
 const select = (name, label, options, fallback, extra = {}) => f(name, label, 'select', { options, default: fallback, ...extra });
@@ -76,6 +76,9 @@ export const SETTINGS_GROUPS = [
       f('seo_description', 'Standard description', 'textarea', { help: 'Used on pages without their own. Around 150 characters.' }),
       f('title_suffix', 'Text after the page title', 'text', { help: 'Empty: the tagline is used.' }),
       f('share_image', 'Picture shown when a page is shared', 'image', { default: null }),
+      f('schema_type', 'Kind of business, for search engines', 'text', {
+        default: 'LocalBusiness', blankIsDefault: true, help: 'A name from schema.org/LocalBusiness, such as Plumber or HairSalon. Not sure? Keep LocalBusiness.',
+      }),
       f('google_verification', 'Google Search Console code', 'text', { help: 'Only the code from the "HTML tag" method.' }),
     ],
   },
@@ -106,6 +109,9 @@ export const SETTINGS_GROUPS = [
       wording('close', 'Close buttons (read aloud)', 'Close'),
       wording('photo_viewer', 'Photo viewer (read aloud)', 'Photo viewer'),
       wording('not_found', 'Page not found', 'Page not found'),
+      wording('not_found_hint', 'Page not found: explanation', 'The page may have moved. Try the menu or the search.'),
+      wording('error', 'Something went wrong', 'Something went wrong'),
+      wording('error_hint', 'Something went wrong: explanation', 'Please try again in a moment.'),
       wording('back_home', 'Link back to the homepage', 'Back to the homepage'),
     ],
   },
@@ -145,6 +151,7 @@ export function saveSettings(db, input) {
     errors.push('WhatsApp number: digits only, in international format without + or spaces.');
   }
   if (data.email && !EMAIL.test(data.email)) errors.push('Email: enter a valid email address.');
+  if (!SCHEMA_TYPE.test(data.schema_type)) errors.push('Kind of business: one name from schema.org without spaces, such as Plumber.');
   if (!errors.length) {
     db.prepare('INSERT INTO settings (id, data) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data')
       .run(JSON.stringify(data));

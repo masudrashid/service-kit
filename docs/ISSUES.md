@@ -8,8 +8,7 @@ Priority: **P1** clear gap against the requirements · **P2** quality. No blocke
 
 | ID | Pri | Issue | Where |
 |---|---|---|---|
-| GAP-03 | P1 | The demo has only a homepage. The hero cannot play a video loop: only photos can be uploaded. | `src/core/blocks.js`, `sites/carwash/site.json` |
-| GAP-05 | P1 | No sitemap, robots.txt, canonical link or structured data. The 500 error page is plain text. | `src/core/views/base.html`, `src/core/app.js` |
+| GAP-03 | P2 | The hero cannot play a video loop: only photos can be uploaded. | `src/core/blocks.js` |
 | ADM-01 | P1 | No page history. Saving a published page goes live at once and the previous version is lost. | `src/core/pages.js` |
 | ADM-02 | P2 | One admin role: everyone who signs in can change everything. | `src/core/routes/admin.js` |
 | BUG-09 | P2 | "(continued)" is still fixed in English in a PDF that splits a long package. | `src/vehicle_services/packages-pdf.js` |
@@ -24,6 +23,8 @@ Priority: **P1** clear gap against the requirements · **P2** quality. No blocke
 - **Pages and blocks:** BUG-02, BUG-03, BUG-06, BUG-07, GAP-04. One template per block, usable on every page, unique ids.
 - **Admin control:** BUG-04, BUG-05, GAP-02, A11Y-02. Wording, fonts, presets, light themes, tab icon and logo variants are
   settings; text colours are worked out from the theme so they stay readable.
+- **Pages and search engines:** the missing pages of GAP-03, and GAP-05. Sitemap, robots.txt, canonical links, structured data, and error
+  pages in the design of the site.
 - **Blocks:** part of GAP-03. FAQ, locations, numbers, features, steps, before/after, photo or video, hero layouts.
 - **Enquiries:** BUG-08. Status, notes, filters and CSV export.
 - **Menus:** GAP-01. Header and footer links are edited in the settings.

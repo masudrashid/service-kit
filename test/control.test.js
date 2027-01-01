@@ -112,7 +112,7 @@ describe('rebranding', () => {
       footer_columns: [{ title: 'One', links: [{ label: 'L1', url: '/l1' }] }, { title: 'Two', links: [{ label: 'L2', url: '/l2' }] }],
     });
     let html = await web.html('/');
-    assert.equal(html.split(`/media/${file(light)}-logo.webp`).length - 1, 2, 'light logo in header and footer of a dark theme');
+    assert.equal(html.split(`src="/media/${file(light)}-logo.webp`).length - 1, 2, 'light logo in header and footer of a dark theme');
     assert.ok(html.includes(`/favicon.png?v=${file(icon)}`));
     assert.ok(html.includes(`content="${app.base}/media/${file(icon)}-hero.webp"`));
     assert.ok(html.includes('| Suffix</title>') && html.includes('content="Default words"'));
@@ -125,7 +125,7 @@ describe('rebranding', () => {
 
     await save({ dark_color: '#ffffff' });
     html = await web.html('/');
-    assert.equal(html.split(`/media/${file(dark)}-logo.webp`).length - 1, 2, 'normal logo on a light theme');
+    assert.equal(html.split(`src="/media/${file(dark)}-logo.webp`).length - 1, 2, 'normal logo on a light theme');
     assert.ok((await web.html('/theme.css')).includes('--ink:#061019'));
   });
 

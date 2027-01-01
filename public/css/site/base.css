@@ -160,6 +160,10 @@ p {
 picture {
   display: contents;
 }
+/* Otherwise it takes a place of its own in a grid */
+source {
+  display: none;
+}
 
 /* Keyboard use */
 :focus-visible {

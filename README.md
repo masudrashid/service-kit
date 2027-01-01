@@ -92,6 +92,8 @@ test/           node:test suite
 - **Add a section type:** add an entry to `src/core/blocks.js` and a template `src/core/views/blocks/<type>.html`,
   or the same two files under `src/vehicle_services/` if only vehicle businesses need it.
   The admin form is generated from the entry.
+- **Add a page:** Admin > Pages, then add it to a menu in Brand & settings. Service cards link to a page through the
+  "Page with more details" field of the service. `site.json` holds the pages a new site starts with.
 - **Add an icon for features:** a `<symbol>` in `public/icons.svg` and its name in `FEATURE_ICONS` (`src/core/blocks.js`).
 - **Add a shared list:** describe it like `SERVICES` in `src/vehicle_services/blocks.js` and use it in a block with
   `items(...)`. It then appears under Content by itself.
@@ -105,7 +107,7 @@ test/           node:test suite
 ## Configuration
 Environment variables or `sites/<name>/.env`; see [`.env.example`](.env.example). Variables win over the file. Production needs `NODE_ENV=production`
 and a `SESSION_SECRET` of 32+ characters. Behind nginx or a load balancer also set `TRUST_PROXY=1`, or
-sign-in cannot set its secure cookie.
+sign-in cannot set its secure cookie. Set `SITE_URL` to the public address: search engines get it in the sitemap and links.
 
 ## Demo hosting on Render (free)
 `render.yaml` builds a self-resetting demo from the `main` branch: content and demo photos are created at build

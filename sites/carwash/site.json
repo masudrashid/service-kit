@@ -15,43 +15,87 @@
     "nav_links": [
       {
         "label": "Services",
-        "url": "/#services"
+        "url": "/services"
       },
       {
-        "label": "Packages",
-        "url": "/#packages"
+        "label": "Pricing",
+        "url": "/pricing"
       },
       {
         "label": "Gallery",
-        "url": "/#gallery"
+        "url": "/gallery"
+      },
+      {
+        "label": "About",
+        "url": "/about-us"
       },
       {
         "label": "Contact",
-        "url": "/#contact"
+        "url": "/contact"
       }
     ],
     "footer_columns": [
       {
+        "title": "Services",
+        "links": [
+          {
+            "label": "Exterior wash",
+            "url": "/exterior-wash"
+          },
+          {
+            "label": "Interior detailing",
+            "url": "/interior-detailing"
+          },
+          {
+            "label": "Full detailing",
+            "url": "/full-detailing"
+          }
+        ]
+      },
+      {
         "title": "Explore",
         "links": [
           {
-            "label": "Services",
-            "url": "/#services"
-          },
-          {
-            "label": "Packages",
-            "url": "/#packages"
+            "label": "Pricing",
+            "url": "/pricing"
           },
           {
             "label": "Gallery",
-            "url": "/#gallery"
+            "url": "/gallery"
+          },
+          {
+            "label": "About us",
+            "url": "/about-us"
+          },
+          {
+            "label": "Locations",
+            "url": "/locations"
+          },
+          {
+            "label": "Questions",
+            "url": "/faq"
+          }
+        ]
+      },
+      {
+        "title": "Legal",
+        "links": [
+          {
+            "label": "Privacy policy",
+            "url": "/privacy"
+          },
+          {
+            "label": "Terms of service",
+            "url": "/terms"
           }
         ]
       }
     ],
     "show_search": true,
     "header_cta_label": "Get a quote",
-    "header_cta_url": "/#contact"
+    "header_cta_url": "/contact",
+    "schema_type": "AutoWash",
+    "seo_description": "Hand car wash and detailing in Dhaka. Paint-safe products, clear prices and easy booking on WhatsApp."
   },
   "images": [
     {
@@ -110,21 +154,24 @@
         "description": "A careful hand wash, wheel clean and streak-free finish.",
         "price": "From ৳499",
         "image": "service-exterior.jpg",
-        "whatsapp_message": ""
+        "whatsapp_message": "",
+        "page_url": "/exterior-wash"
       },
       {
         "title": "Interior detailing",
         "description": "Deep interior cleaning for a fresher, more comfortable drive.",
         "price": "From ৳1,499",
         "image": "service-interior.jpg",
-        "whatsapp_message": ""
+        "whatsapp_message": "",
+        "page_url": "/interior-detailing"
       },
       {
         "title": "Full detailing",
         "description": "A complete inside-and-out refresh for your vehicle.",
         "price": "From ৳2,999",
         "image": "service-detailing.jpg",
-        "whatsapp_message": ""
+        "whatsapp_message": "",
+        "page_url": "/full-detailing"
       }
     ],
     "packages": [
@@ -139,7 +186,21 @@
         ],
         "featured": false,
         "badge": "MOST POPULAR",
-        "button_label": "Choose package"
+        "button_label": "Choose package",
+        "sizes": [
+          {
+            "label": "Sedan",
+            "price": "৳499"
+          },
+          {
+            "label": "SUV",
+            "price": "৳699"
+          },
+          {
+            "label": "Microbus",
+            "price": "৳899"
+          }
+        ]
       },
       {
         "name": "Signature",
@@ -153,7 +214,21 @@
         ],
         "featured": true,
         "badge": "MOST POPULAR",
-        "button_label": "Choose package"
+        "button_label": "Choose package",
+        "sizes": [
+          {
+            "label": "Sedan",
+            "price": "৳1,499"
+          },
+          {
+            "label": "SUV",
+            "price": "৳1,899"
+          },
+          {
+            "label": "Microbus",
+            "price": "৳2,399"
+          }
+        ]
       },
       {
         "name": "Ultimate",
@@ -167,7 +242,21 @@
         ],
         "featured": false,
         "badge": "MOST POPULAR",
-        "button_label": "Choose package"
+        "button_label": "Choose package",
+        "sizes": [
+          {
+            "label": "Sedan",
+            "price": "৳2,999"
+          },
+          {
+            "label": "SUV",
+            "price": "৳3,799"
+          },
+          {
+            "label": "Microbus",
+            "price": "৳4,799"
+          }
+        ]
       }
     ],
     "testimonials": [
@@ -203,6 +292,22 @@
       {
         "question": "Which payments do you accept?",
         "answer": "Cash, cards and mobile banking."
+      },
+      {
+        "question": "How often should I wash my car?",
+        "answer": "Every two weeks is a good rhythm in the city. In the rainy season, or if you park outside, once a week is better."
+      },
+      {
+        "question": "Will the seats be dry when I collect the car?",
+        "answer": "Nearly always. After a full shampoo they can stay slightly damp for a few hours, so we leave the windows open a little."
+      },
+      {
+        "question": "Does polishing remove scratches?",
+        "answer": "It removes light swirls and fine marks. A scratch you can feel with your fingernail needs paint work, and we will tell you so."
+      },
+      {
+        "question": "Is the price on the website final?",
+        "answer": "Yes, for cars in normal condition. If yours needs more work, we tell you before we start."
       }
     ],
     "locations": [
@@ -217,6 +322,38 @@
         "address": "Satmasjid Road, Dhanmondi, Dhaka",
         "hours": "Saturday to Thursday, 9:00 to 19:00\nFriday closed",
         "map_url": "https://www.google.com/maps/search/?api=1&query=Satmasjid%20Road%2C%20Dhanmondi%2C%20Dhaka"
+      }
+    ],
+    "extras": [
+      {
+        "name": "Engine bay cleaning",
+        "price": "৳800",
+        "description": "Cleaned by hand, without high pressure."
+      },
+      {
+        "name": "Headlight restoration",
+        "price": "৳1,200",
+        "description": "Clears yellow, cloudy headlights. Price per pair."
+      },
+      {
+        "name": "Pet hair removal",
+        "price": "৳600",
+        "description": "From seats, carpets and boot."
+      },
+      {
+        "name": "Odour treatment",
+        "price": "৳900",
+        "description": "For smoke, food and damp smells."
+      },
+      {
+        "name": "Rain-repellent glass",
+        "price": "৳700",
+        "description": "Windscreen and side windows."
+      },
+      {
+        "name": "Leather care",
+        "price": "৳1,000",
+        "description": "Cleans and feeds all leather seats."
       }
     ]
   },
@@ -263,8 +400,8 @@
             "title": "Small team. High standards.",
             "image": "service-detailing.jpg",
             "body": "We started ShineWorks because a good wash should never leave swirls behind.\n\n- Fresh mitts and towels for every car\n- Products that are safe for your paint\n- A final check together with you",
-            "button_label": "Ask us anything",
-            "button_url": "#contact"
+            "button_label": "More about us",
+            "button_url": "/about-us"
           }
         },
         {
@@ -391,7 +528,13 @@
           "type": "faq",
           "value": {
             "eyebrow": "GOOD TO KNOW",
-            "title": "Before you drive in."
+            "title": "Before you drive in.",
+            "faqs": [
+              "Do I need to book in advance?",
+              "How long does it take?",
+              "Can I wait while you work?",
+              "Which payments do you accept?"
+            ]
           }
         },
         {
@@ -419,6 +562,676 @@
             "body": "Send a quick request and our team will get back to you.",
             "whatsapp_label": "Prefer WhatsApp? Chat now",
             "submit_label": "Send enquiry"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "services",
+      "title": "Services",
+      "intro": "From a quick wash to a full day of detailing.",
+      "meta_description": "Exterior hand wash, interior detailing and full detailing in Dhaka. See what each service includes and what it costs.",
+      "published": true,
+      "body": [
+        {
+          "type": "services",
+          "value": {
+            "eyebrow": "WHAT WE DO",
+            "title": "Care for every detail.",
+            "intro": ""
+          }
+        },
+        {
+          "type": "steps",
+          "value": {
+            "title": "Shiny in four steps.",
+            "steps": [
+              {
+                "title": "Send a message",
+                "text": "Tell us about your car on WhatsApp."
+              },
+              {
+                "title": "Drop it off",
+                "text": "Come by at the time we agreed."
+              },
+              {
+                "title": "We get to work",
+                "text": "Foam, wash, dry and detail."
+              },
+              {
+                "title": "Drive away",
+                "text": "Check the result with us, then enjoy the ride."
+              }
+            ]
+          }
+        },
+        {
+          "type": "extras",
+          "value": {
+            "eyebrow": "ADD A LITTLE MORE",
+            "title": "Extras for any package.",
+            "intro": "Ask for them when you book, or decide when you are here."
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "exterior-wash",
+      "title": "Exterior wash",
+      "meta_description": "Exterior hand wash in Dhaka from ৳499: foam pre-wash, wheels and a streak-free dry in about 30 minutes.",
+      "published": true,
+      "body": [
+        {
+          "type": "hero",
+          "value": {
+            "layout": "split",
+            "eyebrow": "EXTERIOR WASH",
+            "title": "Clean paint. No swirls.",
+            "description": "A careful hand wash that lifts the dirt off instead of rubbing it in.",
+            "image": "service-exterior.jpg",
+            "primary_label": "Get a quote",
+            "primary_url": "/contact",
+            "secondary_label": "Ask on WhatsApp",
+            "proof": [
+              {
+                "value": "From ৳499",
+                "label": "for a sedan"
+              },
+              {
+                "value": "30 min",
+                "label": "while you wait"
+              }
+            ]
+          }
+        },
+        {
+          "type": "features",
+          "value": {
+            "eyebrow": "WHAT IS INCLUDED",
+            "title": "All of this, every time.",
+            "features": [
+              {
+                "icon": "drop",
+                "title": "Foam pre-wash",
+                "text": "Thick foam loosens dust and mud first."
+              },
+              {
+                "icon": "sparkle",
+                "title": "Hand wash",
+                "text": "Two buckets and a fresh mitt for every car."
+              },
+              {
+                "icon": "tool",
+                "title": "Wheels and tyres",
+                "text": "Brushed, rinsed and dressed."
+              },
+              {
+                "icon": "check",
+                "title": "Streak-free dry",
+                "text": "Soft towels for paint, glass and mirrors."
+              }
+            ]
+          }
+        },
+        {
+          "type": "faq",
+          "value": {
+            "eyebrow": "GOOD TO KNOW",
+            "title": "Before you book.",
+            "faqs": [
+              "Do I need to book in advance?",
+              "How often should I wash my car?"
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "interior-detailing",
+      "title": "Interior detailing",
+      "meta_description": "Interior detailing in Dhaka from ৳1,499: deep vacuum, seats, dashboard and odour treatment in 2 to 3 hours.",
+      "published": true,
+      "body": [
+        {
+          "type": "hero",
+          "value": {
+            "layout": "split",
+            "eyebrow": "INTERIOR DETAILING",
+            "title": "Fresh inside. Every seat.",
+            "description": "Dust, stains and smells removed from the places a quick vacuum never reaches.",
+            "image": "service-interior.jpg",
+            "primary_label": "Get a quote",
+            "primary_url": "/contact",
+            "secondary_label": "Ask on WhatsApp",
+            "proof": [
+              {
+                "value": "From ৳1,499",
+                "label": "for a sedan"
+              },
+              {
+                "value": "2 to 3 hours",
+                "label": "at our studio"
+              }
+            ]
+          }
+        },
+        {
+          "type": "features",
+          "value": {
+            "eyebrow": "WHAT IS INCLUDED",
+            "title": "All of this, every time.",
+            "features": [
+              {
+                "icon": "sparkle",
+                "title": "Deep vacuum",
+                "text": "Seats, carpets, mats and boot."
+              },
+              {
+                "icon": "drop",
+                "title": "Seats and fabrics",
+                "text": "Shampoo for fabric, gentle cleaner and care for leather."
+              },
+              {
+                "icon": "check",
+                "title": "Dashboard and doors",
+                "text": "Every vent, button and pocket."
+              },
+              {
+                "icon": "leaf",
+                "title": "Fresh air",
+                "text": "Smells are treated at the source, not covered up."
+              }
+            ]
+          }
+        },
+        {
+          "type": "faq",
+          "value": {
+            "eyebrow": "GOOD TO KNOW",
+            "title": "Before you book.",
+            "faqs": [
+              "Can I wait while you work?",
+              "Will the seats be dry when I collect the car?"
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "full-detailing",
+      "title": "Full detailing",
+      "meta_description": "Full car detailing in Dhaka from ৳2,999: wash, machine polish, interior cleaning and paint protection in one day.",
+      "published": true,
+      "body": [
+        {
+          "type": "hero",
+          "value": {
+            "layout": "split",
+            "eyebrow": "FULL DETAILING",
+            "title": "Inside and out. Like new.",
+            "description": "A complete reset for your car: washed, polished, cleaned and protected.",
+            "image": "service-detailing.jpg",
+            "primary_label": "Get a quote",
+            "primary_url": "/contact",
+            "secondary_label": "Ask on WhatsApp",
+            "proof": [
+              {
+                "value": "From ৳2,999",
+                "label": "for a sedan"
+              },
+              {
+                "value": "1 day",
+                "label": "from drop-off to shine"
+              }
+            ]
+          }
+        },
+        {
+          "type": "features",
+          "value": {
+            "eyebrow": "WHAT IS INCLUDED",
+            "title": "All of this, every time.",
+            "features": [
+              {
+                "icon": "drop",
+                "title": "Full exterior wash",
+                "text": "Including door frames and wheel arches."
+              },
+              {
+                "icon": "sparkle",
+                "title": "Machine polish",
+                "text": "Light swirls removed, gloss restored."
+              },
+              {
+                "icon": "people",
+                "title": "Complete interior",
+                "text": "Everything from our interior detailing."
+              },
+              {
+                "icon": "shield",
+                "title": "Protection",
+                "text": "A sealant that keeps water and dirt off for months."
+              }
+            ]
+          }
+        },
+        {
+          "type": "faq",
+          "value": {
+            "eyebrow": "GOOD TO KNOW",
+            "title": "Before you book.",
+            "faqs": [
+              "How long does it take?",
+              "Does polishing remove scratches?"
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "pricing",
+      "title": "Pricing",
+      "intro": "One price per package. No surprises at the till.",
+      "meta_description": "Car wash and detailing prices for sedans, SUVs and microbuses, with everything each package includes.",
+      "published": true,
+      "body": [
+        {
+          "type": "pricing",
+          "value": {
+            "eyebrow": "SIMPLE, HONEST PRICING",
+            "title": "Choose your shine.",
+            "sizes_label": "Choose your vehicle:",
+            "pdf_label": "Download price list (PDF)"
+          }
+        },
+        {
+          "type": "compare",
+          "value": {
+            "eyebrow": "SIDE BY SIDE",
+            "title": "What is included?",
+            "rows": [
+              {
+                "title": "Exterior hand wash",
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes"
+                ]
+              },
+              {
+                "title": "Wheels and tyres",
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes"
+                ]
+              },
+              {
+                "title": "Interior vacuum",
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes"
+                ]
+              },
+              {
+                "title": "Dashboard and glass",
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes"
+                ]
+              },
+              {
+                "title": "Deep interior detailing",
+                "answers": [
+                  "no",
+                  "no",
+                  "yes"
+                ]
+              },
+              {
+                "title": "Paint finish and protection",
+                "answers": [
+                  "no",
+                  "no",
+                  "yes"
+                ]
+              },
+              {
+                "title": "Time needed",
+                "answers": [
+                  "30 min",
+                  "2 hours",
+                  "1 day"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "extras",
+          "value": {
+            "eyebrow": "ADD A LITTLE MORE",
+            "title": "Extras for any package.",
+            "intro": "Ask for them when you book, or decide when you are here."
+          }
+        },
+        {
+          "type": "faq",
+          "value": {
+            "eyebrow": "GOOD TO KNOW",
+            "title": "About prices.",
+            "faqs": [
+              "Which payments do you accept?",
+              "Is the price on the website final?"
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "gallery",
+      "title": "Gallery",
+      "intro": "Real finishes, up close.",
+      "meta_description": "Photos of our washes, details and polishes, with a before and after you can drag.",
+      "published": true,
+      "body": [
+        {
+          "type": "before_after",
+          "value": {
+            "eyebrow": "BEFORE AND AFTER",
+            "title": "Drag to see the difference.",
+            "pairs": [
+              {
+                "before": "before-door.jpg",
+                "after": "after-door.jpg",
+                "caption": "Example picture"
+              }
+            ]
+          }
+        },
+        {
+          "type": "gallery",
+          "value": {
+            "eyebrow": "THE FINISH",
+            "title": "The shine speaks for itself.",
+            "images": [
+              "gallery-snow-foam-suv.jpg",
+              "gallery-foam-glass.jpg",
+              "gallery-final-dry.jpg",
+              "gallery-wheel-rinse.jpg",
+              "gallery-machine-polish.jpg",
+              "gallery-wash-tunnel.jpg"
+            ]
+          }
+        },
+        {
+          "type": "testimonials",
+          "value": {
+            "eyebrow": "KIND WORDS",
+            "title": "Drivers who love the difference."
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "about-us",
+      "title": "About us",
+      "intro": "The people behind the shine.",
+      "meta_description": "Meet ShineWorks: a small car care team in Dhaka with high standards and clear prices.",
+      "published": true,
+      "body": [
+        {
+          "type": "text_media",
+          "value": {
+            "eyebrow": "OUR STORY",
+            "title": "Small team. High standards.",
+            "image": "gallery-machine-polish.jpg",
+            "body": "We started ShineWorks because a good wash should never leave swirls behind.\n\nToday we look after cars at two locations in Dhaka. The way we work has not changed: fresh mitts and towels for every car, products that are safe for your paint, and a final check together with you.\n\n- Trained in paint-safe washing\n- The same standard at both locations\n- Honest advice, also when you need less than you asked for",
+            "button_label": "See our services",
+            "button_url": "/services"
+          }
+        },
+        {
+          "type": "stats",
+          "value": {
+            "stats": [
+              {
+                "value": "18,000+",
+                "label": "cars washed"
+              },
+              {
+                "value": "12",
+                "label": "years of experience"
+              },
+              {
+                "value": "4.9/5",
+                "label": "average rating"
+              },
+              {
+                "value": "2",
+                "label": "locations in Dhaka"
+              }
+            ]
+          }
+        },
+        {
+          "type": "features",
+          "value": {
+            "eyebrow": "WHY SHINEWORKS",
+            "title": "Careful hands. Clear prices.",
+            "features": [
+              {
+                "icon": "drop",
+                "title": "Washed by hand",
+                "text": "No worn brushes near your paint."
+              },
+              {
+                "icon": "shield",
+                "title": "Paint-safe products",
+                "text": "pH-neutral foam and soft microfibre."
+              },
+              {
+                "icon": "clock",
+                "title": "Ready when we say",
+                "text": "We agree on a time and keep it."
+              },
+              {
+                "icon": "card",
+                "title": "No surprises",
+                "text": "You know the price before we start."
+              }
+            ]
+          }
+        },
+        {
+          "type": "testimonials",
+          "value": {
+            "eyebrow": "KIND WORDS",
+            "title": "Drivers who love the difference."
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "locations",
+      "title": "Locations",
+      "intro": "Drive in, or send us a message first.",
+      "meta_description": "Addresses, opening hours and directions for both ShineWorks locations in Dhaka.",
+      "published": true,
+      "body": [
+        {
+          "type": "locations",
+          "value": {
+            "eyebrow": "VISIT US",
+            "title": "Two locations. One standard."
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "title": "Questions and answers",
+      "intro": "Not in the list? Send us a message and we will answer it.",
+      "meta_description": "Answers about booking, duration, payment and results at ShineWorks car wash in Dhaka.",
+      "published": true,
+      "body": [
+        {
+          "type": "faq",
+          "value": {
+            "eyebrow": "GOOD TO KNOW",
+            "title": "Before you drive in."
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "YOUR NEXT DRIVE STARTS HERE",
+            "title": "Ready to bring back the showroom shine?",
+            "body": "Talk to our team and find the right care for your car.",
+            "button_label": "Get in touch",
+            "button_url": "/contact"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "contact",
+      "title": "Contact",
+      "intro": "Tell us about your car and we will get back to you.",
+      "meta_description": "Ask for a quote or a time at ShineWorks: by form, by phone or on WhatsApp.",
+      "published": true,
+      "body": [
+        {
+          "type": "contact",
+          "value": {
+            "eyebrow": "LET'S GET YOU GLEAMING",
+            "title": "Tell us what your car needs.",
+            "body": "Send a quick request and our team will get back to you.",
+            "whatsapp_label": "Prefer WhatsApp? Chat now",
+            "submit_label": "Send enquiry"
+          }
+        },
+        {
+          "type": "locations",
+          "value": {
+            "eyebrow": "VISIT US",
+            "title": "Two locations. One standard."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy policy",
+      "intro": "What we do with the details you give us.",
+      "meta_description": "How ShineWorks uses and protects your personal details.",
+      "published": true,
+      "body": [
+        {
+          "type": "text",
+          "value": {
+            "eyebrow": "",
+            "title": "Your details, in plain words.",
+            "body": "**This is a sample text. Have it checked and completed before the website goes live.**\n\n## What we collect\nWhen you send the enquiry form, we receive your name, phone number, the service you are interested in and, if you fill them in, your email address and message. \n\n## What we use it for\nOnly to answer you, to arrange the work and to contact you about it. We do not sell your details or send advertising.\n\n## Who can see it\nOur own team, and the companies that run our website and email for us.\n\n## How long we keep it\nOnly as long as we need it for your enquiry or as the law asks us to.\n\n## Cookies and other services\n- The website sets one cookie when you send the form, so that it can show you the result. It does not track you.\n- WhatsApp buttons open WhatsApp. Its own privacy policy applies there.\n- Videos load from YouTube or Vimeo only after you press play.\n\n## Your choice\nYou can ask us at any time what we have stored about you, and ask us to correct or delete it."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "terms",
+      "title": "Terms of service",
+      "intro": "The simple rules for working together.",
+      "meta_description": "The terms that apply when you use the services of ShineWorks.",
+      "published": true,
+      "body": [
+        {
+          "type": "text",
+          "value": {
+            "eyebrow": "",
+            "title": "Fair for both sides.",
+            "body": "**This is a sample text. Have it checked and completed before the website goes live.**\n\n## Appointments\nWe agree on a time by phone or WhatsApp. If you cannot make it, please tell us as early as you can.\n\n## Prices\nThe prices on this website are for cars in normal condition. If yours needs more work, we tell you the price before we start.\n\n## Your car\nPlease take valuables out of the car. Tell us about existing damage, aftermarket parts and anything that needs special care.\n\n## If something is not right\nCheck the car with us before you leave. If you are not happy with the result, tell us within 24 hours and we will put it right.\n\n## Payment\nYou pay when the work is done, in cash, by card or by mobile banking."
           }
         }
       ]

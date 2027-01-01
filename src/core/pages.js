@@ -1,6 +1,6 @@
 import { cleanBody } from './blocks.js';
 
-const RESERVED_SLUGS = new Set(['admin', 'enquiry', 'search', 'media', 'static', 'css', 'js', 'theme.css']);
+const RESERVED_SLUGS = new Set(['admin', 'enquiry', 'search', 'media', 'static', 'css', 'js', 'fonts']);
 const fromRow = (row) => row && { ...row, published: Boolean(row.published), body: JSON.parse(row.body) };
 
 export const getPage = (db, id) => fromRow(db.prepare('SELECT * FROM pages WHERE id = ?').get(id));

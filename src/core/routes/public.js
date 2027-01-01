@@ -6,9 +6,10 @@ import { notify, saveEnquiry, validateEnquiry } from '../enquiries.js';
 import { getImage, iconPng, imageMap, imageUrl } from '../images.js';
 import { getPageBySlug, publishedPages } from '../pages.js';
 import { search } from '../search.js';
+import { robots, siteOrigin, sitemap, structuredData } from '../seo.js';
 import { getSettings } from '../settings.js';
 import { sameOrigin } from '../security.js';
-import { fontFaces, themeStyle } from '../theme.js';
+import { fontFaces, siteLogo, themeStyle } from '../theme.js';
 
 /** Everything views/page.html needs. Also used by the admin's live preview. */
 export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
@@ -16,6 +17,7 @@ export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
   const source = body.find((block) => blocks[block.type]?.ticker && !block.empty);
   return {
     page: { ...page, body },
+    photo: body.find((block) => block.type === 'hero')?.value.image,
     hasHero: page.body.some((block) => block.type === 'hero'),
     ticker: source && { anchor: source.anchor, words: blocks[source.type].ticker(source.value) },
     settings,
@@ -89,6 +91,9 @@ export function publicRoutes({ db, blocks, config, send }) {
     return res.type('png').set('Cache-Control', 'public, max-age=86400').send(await iconPng(config.dataDir, image));
   });
 
+  router.get('/sitemap.xml', (req, res) => res.type('xml').send(sitemap(siteOrigin(config, req), publishedPages(db))));
+  router.get('/robots.txt', (req, res) => res.type('text').send(robots(siteOrigin(config, req))));
+
   // The search page, or JSON for the instant results in site.js.
   router.get('/search', (req, res, next) => {
     const settings = getSettings(db);
@@ -109,15 +114,22 @@ export function publicRoutes({ db, blocks, config, send }) {
     const page = getPageBySlug(db, slug);
     const previewing = req.session.userId && req.query.preview !== undefined;
     if (!page || (!page.published && !previewing)) return next();
-    res.locals.origin = `${req.protocol}://${req.get('host')}`; // share pictures need a full address
 
     // One-shot values stored by the enquiry handler.
     const { flash, form } = req.session;
     delete req.session.flash;
     delete req.session.form;
 
+    const context = pageContext({ db, blocks }, page);
+    const { settings, images } = context;
+    const origin = siteOrigin(config, req);
+    const url = (image, variant) => image && imageUrl(image, variant);
+    const shared = url(images.get(settings.share_image) ?? images.get(context.photo), 'hero');
     return res.render('page', {
-      ...pageContext({ db, blocks }, page),
+      ...context,
+      origin,
+      shared,
+      structured: structuredData({ page, body: context.page.body, settings, origin, logo: url(siteLogo(settings, images), 'logo'), photo: shared }),
       flash,
       form: form ?? { data: {}, errors: {} },
     });

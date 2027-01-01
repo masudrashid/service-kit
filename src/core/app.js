@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { combineBlocks } from './blocks.js';
 import { ROOT } from './config.js';
 import { createMailer } from './enquiries.js';
+import { imageMap } from './images.js';
 import { setupViews } from './render.js';
 import { getSettings } from './settings.js';
 import { adminRoutes } from './routes/admin.js';
@@ -62,12 +63,24 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
   app.use(vertical.routes({ db, blocks, config }));
   app.use(publicRoutes({ db, blocks, config, send }));
 
-  app.use((req, res) => res.status(404).render('404', { settings: getSettings(db) }));
+  /** A page in the design of the site, with its menu. */
+  const errorPage = (res, status, name, done) => {
+    const settings = getSettings(db);
+    res.status(status).render('error', { settings, images: imageMap(db), title: settings[`text_${name}`], text: settings[`text_${name}_hint`] }, done);
+  };
+  app.use((req, res) => errorPage(res, 404, 'not_found'));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : (error.status ?? 500);
     if (status >= 500) console.error(error);
-    return res.status(status).send(status === 413 ? 'That upload is too large (12 MB maximum).' : 'Something went wrong.');
+    if (status === 413) return res.status(413).send('That upload is too large (12 MB maximum).');
+    const simple = () => res.status(status).type('text').send('Something went wrong.');
+    if (req.path.startsWith('/admin')) return simple();
+    try {
+      return errorPage(res, status, 'error', (failed, html) => (failed ? simple() : res.send(html)));
+    } catch {
+      return simple(); // for example when the database itself is the problem
+    }
   });
   return app;
 }

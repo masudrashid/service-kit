@@ -189,6 +189,9 @@
   border-radius: calc(var(--radius) * 2);
   box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--primary) 60%, transparent);
 }
+.error-page {
+  min-height: 62vh;
+}
 @media (max-width: 800px) {
   .hero-glow {
     width: 90vw;

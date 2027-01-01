@@ -5,6 +5,7 @@ import PDFDocument from 'pdfkit';
 import sharp from 'sharp';
 import { ROOT } from '../core/config.js';
 import { siteLogo } from '../core/theme.js';
+import { sizePrices } from './blocks.js';
 
 const PAGE = { width: 595.28, height: 841.89 }; // A4 in points
 const MARGIN = 40;
@@ -71,7 +72,7 @@ export async function renderPackagesPdf({ page, settings, images, config, now = 
   const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: config.timeZone }).format(now);
   font('regular', 11, '#d3dcea').text([settings.tagline, date].filter(Boolean).join('  ·  '), MARGIN, 124, { width: WIDTH, ...oneLine(18) });
 
-  let y = band + 28;
+  let y = band + 24;
   const ensure = (height) => {
     if (y + height <= BOTTOM) return;
     doc.addPage();
@@ -79,7 +80,7 @@ export async function renderPackagesPdf({ page, settings, images, config, now = 
   };
 
   // --- One card per package ---
-  const pad = 17;
+  const pad = 14;
   const inner = WIDTH - pad * 2;
   const column = (inner - 20) / 2;
 
@@ -89,11 +90,11 @@ export async function renderPackagesPdf({ page, settings, images, config, now = 
     const priceWidth = inner - nameWidth - 12;
     const badge = item.featured && item.badge && !continued ? item.badge : '';
     const headHeight = Math.max(measure('bold', 18, name, nameWidth), measure('bold', 22, item.price, priceWidth));
-    const about = continued ? '' : item.description;
+    const about = continued ? '' : [item.description, sizePrices(item)].filter(Boolean).join('\n');
     const aboutHeight = measure('regular', 11, about, inner);
     const listHeight = rows.reduce((sum, row) => sum + row.height, 0);
     const badgeHeight = badge ? 24 : 0;
-    const height = pad + badgeHeight + headHeight + (about ? aboutHeight + 4 : 0) + (rows.length ? 12 + listHeight : 0) + pad - 6;
+    const height = pad + badgeHeight + headHeight + (about ? aboutHeight + 4 : 0) + (rows.length ? 8 + listHeight : 0) + pad - 6;
     ensure(height);
 
     doc.roundedRect(MARGIN, y, WIDTH, height, 8).lineWidth(item.featured ? 1.6 : 1)
@@ -112,7 +113,7 @@ export async function renderPackagesPdf({ page, settings, images, config, now = 
       font('regular', 11, MUTED).text(about, MARGIN + pad, top + 2, { width: inner });
       top += aboutHeight + 4;
     }
-    top += 12;
+    top += 8;
     for (const row of rows) {
       row.items.forEach((feature, i) => {
         const x = MARGIN + pad + i * (column + 20);
@@ -122,7 +123,7 @@ export async function renderPackagesPdf({ page, settings, images, config, now = 
       });
       top += row.height;
     }
-    y += height + 14;
+    y += height + 8;
   };
 
   for (const { value } of packageBlocks(page)) {

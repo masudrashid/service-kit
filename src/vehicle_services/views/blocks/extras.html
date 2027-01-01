@@ -1,0 +1,13 @@
+<section class="section section-soft"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div>
+      {% if v.intro %}<p>{{ v.intro }}</p>{% endif %}
+    </div>
+    <ul class="extras">
+      {% for extra in v.extras %}
+      <li id="{{ block.anchor }}-{{ loop.index }}" class="reveal"><div><h3>{{ extra.name }}</h3>{% if extra.description %}<p>{{ extra.description }}</p>{% endif %}</div><strong>{{ extra.price }}</strong></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

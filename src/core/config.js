@@ -21,8 +21,12 @@ export function loadConfig(env = process.env, home = ROOT) {
   }
   sessionSecret ||= crypto.randomBytes(32).toString('hex'); // dev only: logins reset on restart
 
+  const siteUrl = (env.SITE_URL ?? '').trim();
+  if (siteUrl && !/^https?:\/\/[^/\s]+\/?$/.test(siteUrl)) throw new Error('SITE_URL must look like https://www.example.com, without a path.');
+
   return {
     production,
+    siteUrl: siteUrl.replace(/\/$/, ''), // the public address, for search engines; empty: taken from each request
     port: int('PORT', 8000),
     sessionSecret,
     cookieName: `${path.basename(home)}.sid`, // browsers share cookies between ports, so each site needs its own

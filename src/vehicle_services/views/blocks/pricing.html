@@ -5,12 +5,22 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{{ v.pdf_label }}
       </a>{% endif %}
     </div>
+    {% set sizes = [] %}
+    {% for package in v.packages %}{% for size in package.sizes %}{% if size.label not in sizes %}{% set added = sizes.push(size.label) %}{% endif %}{% endfor %}{% endfor %}
+    {# Shown by site.js. Without JavaScript every card lists its sizes instead. #}
+    {% if sizes.length > 1 %}
+    <fieldset class="sizes" data-sizes hidden>
+      <legend>{{ v.sizes_label }}</legend>
+      {% for size in sizes %}<label><input type="radio" name="{{ block.anchor }}-size" value="{{ size }}"{% if loop.first %} checked{% endif %}><span>{{ size }}</span></label>{% endfor %}
+    </fieldset>
+    {% endif %}
     <div class="pricing-grid">
       {% for package in v.packages %}
       <article id="{{ block.anchor }}-{{ loop.index }}" class="price-card reveal{% if package.featured %} featured{% endif %}" style="--d:{{ loop.index0 }}">
         {% if package.featured and package.badge %}<span class="popular">{{ package.badge }}</span>{% endif %}
         <h3>{{ package.name }}</h3>
         <div class="price">{{ package.price }}</div>
+        {% if package.sizes.length %}<dl class="size-prices">{% for size in package.sizes %}<div data-size="{{ size.label }}"{% if waDefault %} data-link="{{ whatsappUrl(settings.whatsapp_number, fill(v.whatsapp_message, { package: package.name + ' (' + size.label + ')' })) }}"{% endif %}><dt>{{ size.label }}</dt><dd>{{ size.price }}</dd></div>{% endfor %}</dl>{% endif %}
         <p>{{ package.description }}</p>
         <ul>{% for feature in package.features %}<li>✓ {{ feature }}</li>{% endfor %}</ul>
         {% if waDefault %}

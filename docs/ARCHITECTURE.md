@@ -20,6 +20,8 @@ in a fixed order, into the one file browsers load: `/css/site.css`. There is no 
 - `GET /<slug>` (`src/core/routes/public.js`): load the page row, render `src/core/views/page.html`, which includes
   `blocks/<type>.html` (from either layer's `views/`) for each block in the page body.
 - `GET /theme.css`: the theme settings as CSS variables and the chosen fonts (`src/core/theme.js`). `GET /favicon.png`: the tab icon.
+- `GET /sitemap.xml`, `/robots.txt`, canonical links and structured data: `src/core/seo.js`. They use `SITE_URL`, or the address of the request.
+- Errors: `views/error.html`, with the menu; plain text if even that cannot be drawn.
 - `GET /search`: searches published pages (`src/core/search.js`); HTML, or JSON for the instant results.
 - `GET /packages.pdf` and `/<slug>/packages.pdf`: price list built from the page's packages (`src/vehicle_services/packages-pdf.js`).
 - `POST /enquiry`: same-origin check, honeypot, rate limit, validation, save, email, redirect back.

@@ -99,6 +99,27 @@ document.addEventListener("DOMContentLoaded", () => {
     box.classList.add("ready");
   });
 
+  // Picking a size shows its price on every card and adds it to the WhatsApp message
+  document.querySelectorAll("[data-sizes]").forEach((picker) => {
+    const cards = [...picker.parentElement.querySelectorAll(".price-card")].map((card) => {
+      const price = card.querySelector(".price");
+      const link = card.querySelector(".button");
+      return { card, price, link, standard: [price.textContent, link?.href] };
+    });
+    const show = () => {
+      const size = picker.querySelector("input:checked").value;
+      cards.forEach(({ card, price, link, standard }) => {
+        const row = [...card.querySelectorAll("[data-size]")].find((item) => item.dataset.size === size);
+        price.textContent = row ? row.querySelector("dd").textContent : standard[0];
+        if (link) link.href = row ? row.dataset.link : standard[1];
+      });
+    };
+    cards.forEach(({ card }) => card.querySelectorAll(".size-prices").forEach((list) => (list.hidden = true)));
+    picker.hidden = false;
+    picker.addEventListener("change", show);
+    show();
+  });
+
   // The video player loads only after the visitor asks for it
   document.querySelectorAll("[data-player]").forEach((link) => {
     link.addEventListener("click", (e) => {

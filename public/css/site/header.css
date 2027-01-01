@@ -106,7 +106,7 @@
   transform-origin: right;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.main-nav a:not(.button):is(:hover, :focus-visible)::after {
+.main-nav a:not(.button):is(:hover, :focus-visible, [aria-current])::after {
   transform: scaleX(1);
   transform-origin: left;
 }

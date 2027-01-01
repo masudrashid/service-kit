@@ -1,5 +1,6 @@
 export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 export const WHATSAPP_NUMBER = /^[1-9][0-9]{7,14}$/;
+export const SCHEMA_TYPE = /^[A-Z][A-Za-z]{2,40}$/;
 export const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
 
 /** The player address for a YouTube or Vimeo link, or '' for anything else. app.js allows only these two players. */

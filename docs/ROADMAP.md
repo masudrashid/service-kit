@@ -65,8 +65,8 @@ CODE-02/03, README update.
 
 ## Phase 5 — Car Wash site complete (2 days)
 - Page types: Services index/detail, Pricing (package compare, vehicle-type tabs, add-ons), Gallery, Locations,
-  Contact, FAQ, About, Legal; custom 404/500.
-- SEO: OG tags, sitemap, robots.txt, `AutoWash` LocalBusiness JSON-LD, FAQPage JSON-LD.
+  Contact, FAQ, About, Legal; custom 404/500. ✅ Node
+- SEO: OG tags, sitemap, robots.txt, `AutoWash` LocalBusiness JSON-LD, FAQPage JSON-LD. ✅ Node
 - Real demo photography (licensed or client-supplied) and polished copy.
 - **Done when:** all pages from PROJECT_CONTEXT.md exist and are editable; the user accepts the demo.
 

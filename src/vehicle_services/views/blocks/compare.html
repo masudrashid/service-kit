@@ -1,0 +1,22 @@
+<section class="section wrap"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="section-head reveal">
+    <div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div>
+    {% if v.intro %}<p>{{ v.intro }}</p>{% endif %}
+  </div>
+  {# Scrolls sideways on small screens; tabindex lets keyboard users scroll it too #}
+  <div class="compare-table reveal" role="region" aria-label="{{ v.title }}" tabindex="0">
+    <table>
+      <thead><tr><td></td>{% for package in v.packages %}<th scope="col"{% if package.featured %} class="featured"{% endif %}>{{ package.name }}<span>{{ package.price }}</span></th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in v.rows %}
+        <tr><th scope="row">{{ row.title }}</th>
+          {% for package in v.packages %}
+          {% set answer = row.answers[loop.index0] or "no" %}
+          <td>{% if answer | lower == "yes" %}<svg viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="{{ v.yes_label }}"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{% elif answer | lower == "no" %}<span class="not-included" role="img" aria-label="{{ v.no_label }}">–</span>{% else %}{{ answer }}{% endif %}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

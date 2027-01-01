@@ -34,9 +34,8 @@ export function search(blocks, pages, query, settings, content) {
     })
     .map((entry) => {
       const title = normalise(entry.title);
-      const price = normalise(entry.price);
-      // "1499" should find "1,499"
-      const all = [title, normalise(entry.text), price, price.replace(/,/g, '')].join(' ');
+      const shown = [title, normalise(entry.text), normalise(entry.price)].join(' ');
+      const all = `${shown} ${shown.replace(/(\d),(?=\d)/g, '$1')}`; // "1499" should find "1,499"
       if (!words.every((word) => all.includes(word))) return null;
       const score = words.reduce((sum, word) => sum + (title.startsWith(word) ? 3 : title.includes(word) ? 2 : 0), 0);
       const { item, ...rest } = entry;

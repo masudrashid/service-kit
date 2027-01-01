@@ -25,7 +25,7 @@
   <a class="brand" href="/">{{ brand() }}</a>
   <button class="menu-toggle" aria-label="{{ settings.text_menu }}" aria-expanded="false" aria-controls="main-nav"><span class="menu-bars"></span></button>
   <nav class="main-nav" id="main-nav">
-    {% for link in settings.nav_links %}<a href="{{ link.url }}" style="--d:{{ loop.index }}">{{ link.label }}</a>{% endfor %}
+    {% for link in settings.nav_links %}<a href="{{ link.url }}"{% if path and link.url == path %} aria-current="page"{% endif %} style="--d:{{ loop.index }}">{{ link.label }}</a>{% endfor %}
     {% if settings.header_cta_label %}<a class="button nav-cta" href="{{ settings.header_cta_url }}" style="--d:{{ settings.nav_links.length + 1 }}">{{ settings.header_cta_label }} <span>↗</span></a>{% endif %}
   </nav>
   <div class="header-actions">

@@ -8,6 +8,7 @@ import { checkBackup, createBackup, listBackups, restoreBackup } from '../src/co
 import { openDatabase } from '../src/core/db.js';
 import { addImage, listImages } from '../src/core/images.js';
 import { signedIn, startApp } from './helpers.js';
+import { listPages } from '../src/core/pages.js';
 
 describe('backup and restore', () => {
   let app;
@@ -34,7 +35,7 @@ describe('backup and restore', () => {
   test('backs up a running site, with recent changes and without sessions', async () => {
     assert.ok(fs.statSync(path.join(app.config.dataDir, 'site.sqlite3-wal')).size > 0, 'changes are still in the log');
     const result = await createBackup(options());
-    assert.deepEqual([result.pages, result.enquiries, result.photos], [1, 1, 1]);
+    assert.deepEqual([result.pages, result.enquiries, result.photos], [listPages(app.db).length, 1, 1]);
     const db = openDatabase(result.folder);
     assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 0);
     assert.equal(db.prepare('SELECT count(*) AS n FROM users').get().n, 1);

@@ -23,6 +23,10 @@ test('headline and rich text are escaped', () => {
   assert.equal(richText('- a\n- **b**'), '<ul><li>a</li><li><strong>b</strong></li></ul>');
 });
 
+test('text may follow a heading directly', () => {
+  assert.equal(richText('## One\nText\n## Two\n- a\n- b'), '<h3>One</h3><p>Text</p><h3>Two</h3><ul><li>a</li><li>b</li></ul>');
+});
+
 test('production refuses a weak session secret', () => {
   assert.throws(() => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'short' }), /SESSION_SECRET/);
   assert.equal(loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40) }).secureCookies, true);

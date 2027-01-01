@@ -26,6 +26,7 @@ export function accentHeadline(value) {
 /** Small safe markup: everything is escaped first, so no raw HTML can get through. */
 export function richText(value) {
   return String(value ?? '')
+    .replace(/^## .*$/gm, '\n$&\n') // headings work without empty lines around them
     .split(/\n\s*\n/)
     .filter((chunk) => chunk.trim())
     .map((chunk) => {

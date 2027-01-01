@@ -52,7 +52,7 @@ describe('a fast and accessible page', () => {
   test('nothing is loaded from other companies', async () => {
     const response = await app.client().get('/');
     assert.doesNotMatch(response.headers.get('content-security-policy'), /google/);
-    assert.doesNotMatch((await response.text()).replace(/<a [^>]*>/g, ''), /(src|href|srcset)="https?:/);
+    assert.doesNotMatch((await response.text()).replace(/<a [^>]*>|<link rel="canonical"[^>]*>/g, ''), /(src|href|srcset)="https?:/);
     const font = await app.client().get('/fonts/dm-sans-latin.woff2');
     assert.match(font.headers.get('content-type'), /font\/woff2/);
     assert.match(font.headers.get('cache-control'), /max-age=2592000/);

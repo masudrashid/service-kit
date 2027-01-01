@@ -99,9 +99,10 @@ describe('shared content', () => {
 
   test('FAQ and locations are shown safely and can be found', async () => {
     editItems(app.db, 'faqs', (all) => [{ id: 0, value: { question: 'Is <b>wax</b> included?', answer: '**Yes**, <script>x</script>' } }, ...all]);
-    const html = await app.client().html('/');
+    addPage('faq', [{ type: 'faq', value: { title: 'F' } }, { type: 'locations', value: { title: 'L' } }]);
+    const html = await app.client().html('/faq');
     assert.ok(html.includes('Is &lt;b&gt;wax&lt;/b&gt; included?') && html.includes('<strong>Yes</strong>') && !html.includes('<script>x'));
-    assert.deepEqual((await find('wax included')).map((r) => [r.kind, r.url]), [['Question', '/#faq-1']]);
+    assert.deepEqual((await find('wax included')).map((r) => [r.kind, r.url]), [['Question', '/faq#faq-1']]);
     assert.deepEqual((await find('satmasjid')).map((r) => [r.kind, r.url]), [['Location', '/#locations-2']]);
     assert.ok(html.includes('Get directions ↗') && html.includes('api=1&amp;query='));
   });
@@ -113,7 +114,7 @@ describe('shared content', () => {
     services.services = { show: 'chosen', ids: [second.id, 'x', -1] };
     const body = JSON.stringify(page.body);
     const preview = await (await admin.post('/admin/preview', { _csrf: admin.token, title: 'T', body })).text();
-    assert.deepEqual(has(preview, first.value.title, second.value.title), [false, true]);
+    assert.deepEqual([first, second].map(({ value }) => preview.includes(`<h3><a href="${value.page_url}">${value.title}<`)), [false, true]);
     await admin.post(`/admin/pages/${page.id}`, { _csrf: admin.token, title: page.title, body });
     const saved = getPageBySlug(app.db, '').body.find((block) => block.type === 'services').value.services;
     assert.deepEqual(saved, { show: 'chosen', ids: [second.id] });
