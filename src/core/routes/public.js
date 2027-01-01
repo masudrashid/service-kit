@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit';
 import { resolveBody } from '../blocks.js';
 import { loadContent } from '../content.js';
 import { notify, saveEnquiry, validateEnquiry } from '../enquiries.js';
+import { siteLayout } from '../layout.js';
 import { getImage, iconPng, imageMap, imageUrl } from '../images.js';
 import { getPageBySlug, publishedPages } from '../pages.js';
 import { search } from '../search.js';
@@ -12,8 +13,10 @@ import { sameOrigin } from '../security.js';
 import { fontFaces, siteLogo, themeStyle } from '../theme.js';
 
 /** Everything views/page.html needs. Also used by the admin's live preview. */
-export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
-  const body = resolveBody(blocks, page.body, loadContent(db));
+export function pageContext({ db, blocks }, page, chosen = getSettings(db)) {
+  const layout = siteLayout({ db, blocks, settings: chosen });
+  const { settings } = layout;
+  const body = layout.body(resolveBody(blocks, page.body, loadContent(db)), !page.slug);
   const source = body.find((block) => blocks[block.type]?.ticker && !block.empty);
   return {
     page: { ...page, body },
@@ -91,16 +94,16 @@ export function publicRoutes({ db, blocks, config, send }) {
     return res.type('png').set('Cache-Control', 'public, max-age=86400').send(await iconPng(config.dataDir, image));
   });
 
-  router.get('/sitemap.xml', (req, res) => res.type('xml').send(sitemap(siteOrigin(config, req), publishedPages(db))));
+  router.get('/sitemap.xml', (req, res) => res.type('xml').send(sitemap(siteOrigin(config, req), siteLayout({ db, blocks, settings: getSettings(db) }).visible(publishedPages(db)))));
   router.get('/robots.txt', (req, res) => res.type('text').send(robots(siteOrigin(config, req))));
 
   // The search page, or JSON for the instant results in site.js.
   router.get('/search', (req, res, next) => {
-    const settings = getSettings(db);
+    const { settings, visible } = siteLayout({ db, blocks, settings: getSettings(db) });
     if (!settings.show_search) return next();
     const query = (typeof req.query.q === 'string' ? req.query.q : '').trim().slice(0, 100);
     const images = imageMap(db);
-    const results = search(blocks, publishedPages(db), query, settings, loadContent(db)).map(({ image, ...result }) => ({
+    const results = search(blocks, visible(publishedPages(db)), query, settings, loadContent(db)).map(({ image, ...result }) => ({
       ...result,
       photo: images.has(image) ? imageUrl(images.get(image), 'card') : '',
     }));
@@ -114,6 +117,11 @@ export function publicRoutes({ db, blocks, config, send }) {
     const page = getPageBySlug(db, slug);
     const previewing = req.session.userId && req.query.preview !== undefined;
     if (!page || (!page.published && !previewing)) return next();
+    const instead = !previewing && siteLayout({ db, blocks, settings: getSettings(db) }).hidden.get(slug);
+    if (instead) { // 302: the site may get its pages back; campaign tags such as ?utm_source stay
+      const query = req.originalUrl.split('?')[1];
+      return res.redirect(302, query ? instead.replace('/', `/?${query}`) : instead);
+    }
 
     // One-shot values stored by the enquiry handler.
     const { flash, form } = req.session;

@@ -16,7 +16,9 @@
       <h1 class="hero-in" style="--d:1">{{ v.title | accentHeadline }}</h1>
       <p class="hero-in" style="--d:2">{{ v.description }}</p>
       <div class="hero-actions hero-in" style="--d:3">
-        {% if v.primary_label %}<a class="button" href="{{ v.primary_url }}">{{ v.primary_label }} <span>↗</span></a>{% endif %}
+        {% set call = v.show_call and settings.phone %}
+        {% if call %}<a class="button" href="tel:{{ settings.phone }}">{{ settings.text_call }} · {{ settings.phone }}</a>{% endif %}
+        {% if v.primary_label %}<a class="button{% if call %} button-ghost{% endif %}" href="{{ v.primary_url }}">{{ v.primary_label }} <span>↗</span></a>{% endif %}
         {% if waDefault and v.secondary_label %}<a class="button button-ghost" target="_blank" rel="noopener" href="{{ waDefault }}">{{ v.secondary_label }}</a>{% endif %}
       </div>
       {% if v.proof.length %}

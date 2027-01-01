@@ -89,6 +89,28 @@
   margin: 2px 0;
   padding: 6px 0;
 }
+
+/* Last in the page and sticky: it never covers the end of the footer */
+.call-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 24px;
+  background: var(--panel);
+  border-top: 2px solid var(--primary);
+}
+.call-bar p {
+  margin: 0 12px 0 0;
+  font-weight: 700;
+}
+.call-whatsapp {
+  background: #20c968;
+  color: #062b17;
+}
 @media (max-width: 800px) {
   .footer-top {
     grid-auto-flow: row;
@@ -99,6 +121,23 @@
   }
 }
 @media (max-width: 520px) {
+  .call-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 14px;
+  }
+  .call-bar p {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+  }
+  .call-bar .button {
+    flex: 1;
+  }
+  .call-number {
+    display: none;
+  }
   .footer-top {
     grid-template-columns: 1fr;
   }

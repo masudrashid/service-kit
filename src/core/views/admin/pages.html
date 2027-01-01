@@ -2,12 +2,14 @@
 {% block title %}Pages{% endblock %}
 {% block content %}
 <header class="page-head"><h1>Pages</h1><a class="button" href="/admin/pages/new">+ New page</a></header>
+{% if onePage %}<p>The website is set to <b>one page</b>. Pages marked "On the homepage" are kept, but visitors are taken to the matching section of the homepage. <a href="/admin/settings">Change this in Brand &amp; settings</a></p>{% endif %}
 <div class="page-list">
   {% for page in pages %}
   <article class="card page-row">
     <svg class="icon" aria-hidden="true"><use href="#i-pages"/></svg>
     <div><a class="stretched" href="/admin/pages/{{ page.id }}">{{ page.title }}</a><small>/{{ page.slug }}</small></div>
-    <span class="pill{% if page.published %} live{% endif %}">{{ "Published" if page.published else "Draft" }}</span>
+    {% set replaced = onePage and page.slug and page.published and not page.own_page %}
+    <span class="pill{% if page.published and not replaced %} live{% endif %}">{% if replaced %}On the homepage{% elif page.published %}Published{% else %}Draft{% endif %}</span>
     <a class="above" href="/{{ page.slug }}?preview" target="_blank" rel="noopener">View ↗</a>
   </article>
   {% endfor %}

@@ -14,6 +14,9 @@ import { openDatabase } from '../src/core/db.js';
 import { eyebrow, field, items, text } from '../src/core/fields.js';
 import { seedSite } from '../src/core/seed.js';
 import vertical from '../src/vertical.js';
+import { createSite } from '../src/site.js';
+import { getPageBySlug } from '../src/core/pages.js';
+import { getSettings } from '../src/core/settings.js';
 import { SITES, startApp } from './helpers.js';
 
 const CORE = path.join(import.meta.dirname, '../src/core');
@@ -72,6 +75,37 @@ test('every site folder has the same files, and commands keep sites apart', () =
   const wrong = open(['--site', 'nope']);
   assert.equal(wrong.status, 1);
   assert.match(wrong.stderr, /There is no site "nope".*carwash/);
+});
+
+test('a new site is made from a preset, without anything private', async () => {
+  const sites = fs.mkdtempSync(path.join(os.tmpdir(), 'servicekit-new-'));
+  try {
+    fs.cpSync(path.join(SITES, 'mobile-mechanic'), path.join(sites, 'mechanic'), { recursive: true, filter: (file) => !/[\\/](data|backups|\.env)$/.test(file) });
+    fs.writeFileSync(path.join(sites, 'mechanic/.env'), 'PORT=8005\nSESSION_SECRET=private-value\n');
+    fs.mkdirSync(path.join(sites, 'mechanic/data'));
+    const business = 'Rahim & "Sons" $&';
+    const { folder, port } = createSite({ name: 'rahim-auto', preset: 'mechanic', business, sites });
+    assert.equal(port, 8006);
+    assert.deepEqual(fs.readdirSync(folder).sort(), ['.env', 'CREDITS.md', 'images', 'site.json']);
+    const env = fs.readFileSync(path.join(folder, '.env'), 'utf8');
+    assert.match(env, /^PORT=8006$/m);
+    assert.match(env, /^SESSION_SECRET=[0-9a-f]{96}$/m);
+    const text = fs.readFileSync(path.join(folder, 'site.json'), 'utf8');
+    assert.doesNotMatch(text, /RoadReady/i);
+
+    const config = loadConfig({ DATA_DIR: path.join(folder, 'data') });
+    const db = openDatabase(config.dataDir);
+    await seedSite({ db, blocks: combineBlocks(vertical.blocks), config, folder, options: { noImages: true } });
+    assert.equal(getSettings(db).business_name, business);
+    assert.equal(getPageBySlug(db, '').body.find((block) => block.type === 'features').value.eyebrow, `WHY ${business.toUpperCase()}`);
+    db.close();
+
+    for (const [input, message] of [[{ name: 'rahim-auto', preset: 'mechanic' }, /already exists/], [{ name: '../x', preset: 'mechanic' }, /lower-case/], [{ name: 'x', preset: 'nope' }, /Presets: mechanic/], [{}, /lower-case/]]) {
+      assert.throws(() => createSite({ ...input, sites }), message);
+    }
+  } finally {
+    fs.rmSync(sites, { recursive: true, force: true });
+  }
 });
 
 test('the home cleaning site loads and says nothing about vehicles', async () => {

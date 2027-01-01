@@ -6,7 +6,7 @@
       <div class="eyebrow">{{ v.eyebrow }}</div>
       <h2>{{ v.title }}</h2>
       <div class="richtext">{{ v.body | richText }}</div>
-      {% if v.button_label %}<a class="button" href="{{ v.button_url or '/#contact' }}">{{ v.button_label }} ↗</a>{% endif %}
+      {% if v.button_label and v.button_url %}<a class="button" href="{{ v.button_url or '/#contact' }}">{{ v.button_label }} ↗</a>{% endif %}
     </div>
     {% if player %}
     {# Without JavaScript this is a normal link to the video #}

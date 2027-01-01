@@ -572,6 +572,7 @@
       "intro": "From a quick wash to a full day of detailing.",
       "meta_description": "Exterior hand wash, interior detailing and full detailing in Dhaka. See what each service includes and what it costs.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "services",
@@ -630,6 +631,7 @@
       "title": "Exterior wash",
       "meta_description": "Exterior hand wash in Dhaka from ৳499: foam pre-wash, wheels and a streak-free dry in about 30 minutes.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "hero",
@@ -711,6 +713,7 @@
       "title": "Interior detailing",
       "meta_description": "Interior detailing in Dhaka from ৳1,499: deep vacuum, seats, dashboard and odour treatment in 2 to 3 hours.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "hero",
@@ -792,6 +795,7 @@
       "title": "Full detailing",
       "meta_description": "Full car detailing in Dhaka from ৳2,999: wash, machine polish, interior cleaning and paint protection in one day.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "hero",
@@ -874,6 +878,7 @@
       "intro": "One price per package. No surprises at the till.",
       "meta_description": "Car wash and detailing prices for sedans, SUVs and microbuses, with everything each package includes.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "pricing",
@@ -986,6 +991,7 @@
       "intro": "Real finishes, up close.",
       "meta_description": "Photos of our washes, details and polishes, with a before and after you can drag.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "before_after",
@@ -1041,6 +1047,7 @@
       "intro": "The people behind the shine.",
       "meta_description": "Meet ShineWorks: a small car care team in Dhaka with high standards and clear prices.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "text_media",
@@ -1130,6 +1137,7 @@
       "intro": "Drive in, or send us a message first.",
       "meta_description": "Addresses, opening hours and directions for both ShineWorks locations in Dhaka.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "locations",
@@ -1156,6 +1164,7 @@
       "intro": "Not in the list? Send us a message and we will answer it.",
       "meta_description": "Answers about booking, duration, payment and results at ShineWorks car wash in Dhaka.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "faq",
@@ -1182,6 +1191,7 @@
       "intro": "Tell us about your car and we will get back to you.",
       "meta_description": "Ask for a quote or a time at ShineWorks: by form, by phone or on WhatsApp.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "contact",

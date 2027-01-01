@@ -19,6 +19,7 @@
       {% if not isHome %}
       <label class="field"><span>URL name (appears at /url-name)</span><input name="slug" value="{{ page.slug }}" required maxlength="100"></label>
       <label class="field check"><span>Published</span><input type="checkbox" name="published" value="1"{% if page.published %} checked{% endif %}></label>
+      <label class="field check"><span>Keep this page when the website is set to one page</span><input type="checkbox" name="own_page" value="1"{% if page.own_page %} checked{% endif %}></label>
       {% endif %}
       <label class="field wide"><span>Introduction (shown at the top when there is no hero banner)</span><input name="intro" value="{{ page.intro }}" maxlength="300"></label>
       <label class="field"><span>Search engine title</span><input name="seo_title" value="{{ page.seo_title }}" maxlength="300"></label>

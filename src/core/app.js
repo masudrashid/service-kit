@@ -7,6 +7,7 @@ import { combineBlocks } from './blocks.js';
 import { ROOT } from './config.js';
 import { createMailer } from './enquiries.js';
 import { imageMap } from './images.js';
+import { siteLayout } from './layout.js';
 import { setupViews } from './render.js';
 import { getSettings } from './settings.js';
 import { adminRoutes } from './routes/admin.js';
@@ -65,7 +66,7 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
 
   /** A page in the design of the site, with its menu. */
   const errorPage = (res, status, name, done) => {
-    const settings = getSettings(db);
+    const { settings } = siteLayout({ db, blocks, settings: getSettings(db) });
     res.status(status).render('error', { settings, images: imageMap(db), title: settings[`text_${name}`], text: settings[`text_${name}_hint`] }, done);
   };
   app.use((req, res) => errorPage(res, 404, 'not_found'));

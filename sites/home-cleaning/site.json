@@ -579,6 +579,7 @@
       "intro": "Regular upkeep or a complete reset.",
       "meta_description": "Routine cleaning, deep cleaning and kitchen and bathroom deep cleans in Dhaka. See what each includes and what it costs.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "services",
@@ -637,6 +638,7 @@
       "title": "Routine cleaning",
       "meta_description": "Routine home cleaning in Dhaka from ৳1,500 per visit: dusting, floors, bathrooms and kitchen.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "hero",
@@ -718,6 +720,7 @@
       "title": "Deep cleaning",
       "meta_description": "Deep home cleaning in Dhaka from ৳4,500: behind and under furniture, kitchen grease, tiles and windows in one day.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "hero",
@@ -799,6 +802,7 @@
       "title": "Kitchen and bathroom deep clean",
       "meta_description": "Kitchen and bathroom deep cleaning in Dhaka from ৳2,500: grease, limescale and grout in half a day.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "hero",
@@ -881,6 +885,7 @@
       "intro": "One price per home size. No surprises afterwards.",
       "meta_description": "Home cleaning prices by size of your home, with everything each package includes.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "pricing",
@@ -993,6 +998,7 @@
       "intro": "Homes we have made fresh again.",
       "meta_description": "Photos of clean homes, with a before and after you can drag.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "before_after",
@@ -1048,6 +1054,7 @@
       "intro": "The people you let into your home.",
       "meta_description": "Meet FreshNest: trained, background-checked home cleaners in Dhaka who know your home.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "text_media",
@@ -1137,6 +1144,7 @@
       "intro": "Two teams, close to your home.",
       "meta_description": "The areas of Dhaka where FreshNest cleans homes, with working hours.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "locations",
@@ -1163,6 +1171,7 @@
       "intro": "Not in the list? Send us a message and we will answer it.",
       "meta_description": "Answers about visits, supplies, prices and payment at FreshNest home cleaning in Dhaka.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "faq",
@@ -1189,6 +1198,7 @@
       "intro": "Tell us about your home and we will get back to you.",
       "meta_description": "Ask for a quote or a visit from FreshNest: by form, by phone or on WhatsApp.",
       "published": true,
+      "own_page": false,
       "body": [
         {
           "type": "contact",

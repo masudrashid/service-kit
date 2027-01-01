@@ -83,6 +83,13 @@ const MIGRATIONS = [
     const update = db.prepare('UPDATE pages SET body = ? WHERE id = ?');
     for (const page of pages) update.run(JSON.stringify(page.body), page.id);
   },
+  // Which pages stay when the site is set to one page. Of those that exist now: pages with only text, such as a privacy policy.
+  (db) => {
+    db.exec('ALTER TABLE pages ADD COLUMN own_page INTEGER NOT NULL DEFAULT 1');
+    for (const { id, body } of db.prepare("SELECT id, body FROM pages WHERE slug <> ''").all()) {
+      if (JSON.parse(body).some((block) => block.type !== 'text')) db.prepare('UPDATE pages SET own_page = 0 WHERE id = ?').run(id);
+    }
+  },
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 

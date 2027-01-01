@@ -1,12 +1,12 @@
 import { cleanBody } from './blocks.js';
 
 const RESERVED_SLUGS = new Set(['admin', 'enquiry', 'search', 'media', 'static', 'css', 'js', 'fonts']);
-const fromRow = (row) => row && { ...row, published: Boolean(row.published), body: JSON.parse(row.body) };
+const fromRow = (row) => row && { ...row, published: Boolean(row.published), own_page: Boolean(row.own_page), body: JSON.parse(row.body) };
 
 export const getPage = (db, id) => fromRow(db.prepare('SELECT * FROM pages WHERE id = ?').get(id));
 export const getPageBySlug = (db, slug) => fromRow(db.prepare('SELECT * FROM pages WHERE slug = ?').get(slug));
 export const publishedPages = (db) => db.prepare('SELECT * FROM pages WHERE published = 1 ORDER BY slug').all().map(fromRow);
-export const listPages = (db) => db.prepare('SELECT id, slug, title, published FROM pages ORDER BY slug').all();
+export const listPages = (db) => db.prepare('SELECT id, slug, title, published, own_page FROM pages ORDER BY slug').all();
 
 /** Create (no id) or update. Returns { id } on success, { errors, page } otherwise. */
 export function savePage(db, blocks, input, id = null) {
@@ -21,6 +21,7 @@ export function savePage(db, blocks, input, id = null) {
     seo_title: string(input.seo_title),
     meta_description: string(input.meta_description),
     published: existing?.slug === '' ? true : Boolean(input.published),
+    own_page: Boolean(input.own_page),
     body,
   };
 
@@ -41,16 +42,16 @@ export function savePage(db, blocks, input, id = null) {
 export function writePage(db, page, id = null) {
   const values = [
     page.slug, page.title, page.intro ?? '', page.seo_title ?? '', page.meta_description ?? '',
-    page.published ? 1 : 0, JSON.stringify(page.body ?? []),
+    page.published ? 1 : 0, page.own_page === false ? 0 : 1, JSON.stringify(page.body ?? []),
   ];
   if (id) {
     db.prepare(
-      'UPDATE pages SET slug=?, title=?, intro=?, seo_title=?, meta_description=?, published=?, body=? WHERE id=?',
+      'UPDATE pages SET slug=?, title=?, intro=?, seo_title=?, meta_description=?, published=?, own_page=?, body=? WHERE id=?',
     ).run(...values, id);
     return id;
   }
   const result = db
-    .prepare('INSERT INTO pages (slug, title, intro, seo_title, meta_description, published, body) VALUES (?,?,?,?,?,?,?)')
+    .prepare('INSERT INTO pages (slug, title, intro, seo_title, meta_description, published, own_page, body) VALUES (?,?,?,?,?,?,?,?)')
     .run(...values);
   return Number(result.lastInsertRowid);
 }

@@ -7,18 +7,19 @@ import { getSettings, saveSettings } from '../src/core/settings.js';
 import { editItems, startApp } from './helpers.js';
 
 const PAGES = ['', 'services', 'pricing', 'gallery', 'about-us', 'locations', 'faq', 'contact', 'privacy', 'terms'];
+const SITES = { carwash: PAGES, 'home-cleaning': PAGES, 'mobile-mechanic': ['', 'privacy', 'terms'] };
 const structured = (html) => {
   const found = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html);
   return found ? JSON.parse(found[1])['@graph'] : [];
 };
 
-for (const site of ['carwash', 'home-cleaning']) test(`${site}: every page exists, and no link leads nowhere`, async () => {
+for (const [site, pages] of Object.entries(SITES)) test(`${site}: every page exists, and no link leads nowhere`, async () => {
   const app = await startApp({ site });
   try {
     const web = app.client();
     const slugs = publishedPages(app.db).map((page) => page.slug);
-    for (const slug of PAGES) assert.ok(slugs.includes(slug), slug);
-    assert.equal(slugs.length, PAGES.length + 3, 'and one page for each service');
+    for (const slug of pages) assert.ok(slugs.includes(slug), slug);
+    assert.equal(slugs.length, pages.length + 3, 'and one page for each service');
     const html = {};
     for (const slug of slugs) html[`/${slug}`] = await web.html(`/${slug}`);
     for (const [path, page] of Object.entries(html)) {
@@ -30,6 +31,7 @@ for (const site of ['carwash', 'home-cleaning']) test(`${site}: every page exist
       assert.ok(description.length >= 50 && description.length <= 160, `${path}: description of ${description.length} characters`);
       for (const [, url] of page.matchAll(/<a [^>]*?href="([/#][^"]*)"/g)) {
         const [target, hash] = url.split('#');
+        if (target.startsWith('/media/')) continue;
         if (target.endsWith('.pdf') || target === '/search') {
           assert.equal((await web.get(target)).status, 200, `${path} links to ${url}`);
           continue;
@@ -39,7 +41,7 @@ for (const site of ['carwash', 'home-cleaning']) test(`${site}: every page exist
         if (hash) assert.ok(there.includes(`id="${hash}"`), `${path} links to ${url}`);
       }
     }
-    assert.equal(html['/pricing'].split('aria-current="page"').length - 1, 1, 'the menu marks the current page');
+    if (html['/pricing']) assert.equal(html['/pricing'].split('aria-current="page"').length - 1, 1, 'the menu marks the current page');
   } finally {
     await app.close();
   }

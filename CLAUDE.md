@@ -37,5 +37,6 @@ Add `-- --site <name>` to work on another site than carwash.
 - **One folder per site:** `sites/<name>/` holds its content, `.env`, database, backups and sample PDF, with the same file
   names in every site. No site-specific files elsewhere.
 - `sites/*/data/` holds the live databases and uploads. Don't delete or reseed it without asking.
+- **Public links** go through `siteLayout()` (`src/core/layout.js`), so that they work in the one-page layout too. Link fields must have type `url`.
 - **Booking = enquiry form + WhatsApp only.** No slot scheduling unless the user asks.
 - Before finishing: `npm test`, and check UI changes in a real browser (tests do not run browser JavaScript).

@@ -98,7 +98,7 @@ export function adminRoutes({ db, blocks, config }) {
       recent: listEnquiries(db, config.timeZone, { limit: 5 }),
     });
   });
-  router.get('/pages', (req, res) => render(req, res, 'pages', { pages: listPages(db) }));
+  router.get('/pages', (req, res) => render(req, res, 'pages', { pages: listPages(db), onePage: getSettings(db).site_layout === 'single' }));
 
   // Renders unsaved edits for the preview frame. Never writes to the database.
   router.post('/preview', (req, res) => {
@@ -128,7 +128,7 @@ export function adminRoutes({ db, blocks, config }) {
       editorData: { blocks, value: page.body, images: listImages(db), items: itemTitles() },
     });
 
-  router.get('/pages/new', (req, res) => editor(req, res, { title: '', slug: '', body: [] }));
+  router.get('/pages/new', (req, res) => editor(req, res, { title: '', slug: '', own_page: true, body: [] }));
   router.get('/pages/:id', (req, res, next) => {
     const page = getPage(db, Number(req.params.id));
     return page ? editor(req, res, page) : next();

@@ -133,6 +133,7 @@ test('pages from before shared content keep showing exactly what they did', () =
       { type: 'hero', value: { title: 'H' } }, { type: 'services', value: { title: 'S', services: [wash, wax] } }, { type: 'pricing', value: { packages: [] } }] });
     writePage(old, { slug: 'b', title: 'B', body: [{ type: 'services', value: { services: [wax] } }, { type: 'testimonials', value: { title: 'T' } }] });
     writePage(old, { slug: 'c', title: 'C', body: [{ type: 'services', value: { services: [wax, wash] } }] });
+    old.exec('ALTER TABLE pages DROP COLUMN own_page');
     old.close();
 
     const db = openDatabase(dir);

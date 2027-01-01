@@ -1,0 +1,15 @@
+<section class="section wrap"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="section-head reveal">
+    <div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div>
+    {% if v.intro %}<p>{{ v.intro }}</p>{% endif %}
+  </div>
+  <ul class="coverage reveal">
+    {% for area in v.areas %}<li><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="/icons.svg#pin"/></svg>{{ area }}</li>{% endfor %}
+  </ul>
+  {% if v.note or (v.button_label and v.button_url) %}
+  <div class="coverage-note reveal">
+    {% if v.note %}<p>{{ v.note }}</p>{% endif %}
+    {% if v.button_label and v.button_url %}<a class="button" href="{{ v.button_url }}">{{ v.button_label }} ↗</a>{% endif %}
+  </div>
+  {% endif %}
+</section>

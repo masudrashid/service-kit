@@ -36,7 +36,7 @@ test('a database from before this version keeps its links and menu', () => {
   try {
     // The first version of the database, with the settings it stored.
     const fresh = openDatabase(dir);
-    fresh.exec('DROP TABLE items; ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
+    fresh.exec('DROP TABLE items; ALTER TABLE pages DROP COLUMN own_page; ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
     const old = { business_name: 'Old & "Co"', facebook_url: 'https://facebook.com/x', instagram_url: '', footer_links: [{ label: 'A', url: '/a' }] };
     fresh.prepare('INSERT INTO settings VALUES (1, ?)').run(JSON.stringify(old));
     fresh.exec("INSERT INTO enquiries (name, phone, created_at) VALUES ('Ana', '1234567', '2026-01-01T00:00:00Z')");
@@ -54,7 +54,7 @@ test('a database from before this version keeps its links and menu', () => {
     db.close();
 
     const empty = new DatabaseSync(path.join(dir, 'site.sqlite3'));
-    empty.exec('DELETE FROM settings; DROP TABLE items; ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
+    empty.exec('DELETE FROM settings; DROP TABLE items; ALTER TABLE pages DROP COLUMN own_page; ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
     empty.close();
     openDatabase(dir).close(); // a database without settings upgrades too
   } finally {

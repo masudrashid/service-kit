@@ -6,6 +6,7 @@ import path from 'node:path';
 import { FEATURE_ICONS } from '../src/core/blocks.js';
 import { listImages } from '../src/core/images.js';
 import { writePage } from '../src/core/pages.js';
+import { getSettings, saveSettings } from '../src/core/settings.js';
 import { videoEmbed } from '../src/core/validate.js';
 import { signedIn, startApp } from './helpers.js';
 
@@ -77,5 +78,21 @@ describe('sections', () => {
     const find = async (q) => (await fetch(`${app.base}/search?q=${q}`, { headers: { accept: 'application/json' } })).json();
     assert.equal((await find('microfibre'))[0].url, '/#why-us');
     assert.equal((await find('drop+it+off'))[0].url, '/#how-it-works');
+  });
+
+  test('call bar, call button and areas', async () => {
+    const save = (values) => saveSettings(app.db, { ...getSettings(app.db), ...values });
+    const hero = { title: 'T', show_call: true };
+    assert.ok(!(await show('hero', hero)).includes('tel:'), 'no call button without a phone number');
+    assert.ok(!(await app.client().html('/')).includes('call-bar'), 'off unless an admin turns it on');
+    save({ phone: '+880 1700 000000', show_call_bar: true, call_bar_text: 'Day <b>and</b> night' });
+    assert.ok((await show('hero', hero)).includes('href="tel:+880 1700 000000"'));
+    let html = await app.client().html('/');
+    assert.ok(html.includes('Day &lt;b&gt;and') && html.includes('call-whatsapp') && !html.includes('whatsapp-float'));
+    save({ phone: '', whatsapp_number: '' });
+    html = (await app.client().html('/')).split('class="call-bar"')[1];
+    assert.ok(html.includes('href="/contact"'), 'never an empty bar');
+    const areas = await show('coverage', { title: 'Areas', areas: ['North <i>', 'South'] });
+    assert.ok(areas.includes('North &lt;i&gt;') && areas.split('<li>').length - 1 === 2 && areas.includes('id="areas"'));
   });
 });

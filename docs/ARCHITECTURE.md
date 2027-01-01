@@ -28,6 +28,17 @@ in a fixed order, into the one file browsers load: `/css/site.css`. There is no 
 - `/admin/*` (`src/core/routes/admin.js`): session sign-in, CSRF token, dashboard, pages, shared content, settings, images, enquiries.
   `POST /admin/preview` renders unsaved edits for the live preview and never writes to the database.
 
+## One page or several (`src/core/layout.js`)
+`siteLayout()` lists the pages hidden by the "One page" setting and rewrites every `url` field that points at one, in settings, sections
+and shared items. Hidden addresses redirect (302) to their section: the card that links to the page, else the section with the page's
+name, else the first section type both pages have. Anything that renders public links must use the settings it returns.
+
+## What the third site taught us
+The mobile mechanic (urgent call-outs) needed these code changes; everything else was content:
+- a call bar on every page and a call button in the hero (settings and hero field, off by default)
+- the "Areas we cover" section
+- the one-page layout, with service pages kept for search engines
+
 ## Data (`src/core/db.js`)
 | Table | Holds |
 |---|---|

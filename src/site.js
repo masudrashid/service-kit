@@ -2,6 +2,7 @@
 //   site.json, images/, CREDITS.md, sample-packages.pdf   in git
 //   .env, data/, backups/                                  private, not in git
 // Every command picks the site the same way: `--site <name>`, else the SITE variable, else DEFAULT_SITE.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -25,4 +26,31 @@ export function openSite({ options = {}, allowPositionals = false } = {}) {
     console.error(error.message);
     process.exit(1);
   }
+}
+
+/** Makes the folder of a new site from an existing one: its content and photos, never its .env, database or backups. */
+export function createSite({ name, preset, business = '', sites = SITES }) {
+  const from = path.join(sites, preset ?? '');
+  const to = path.join(sites, name ?? '');
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '')) throw new Error('Site name: use lower-case letters, numbers and hyphens, e.g. rahim-auto.');
+  const presets = fs.readdirSync(sites).filter((entry) => fs.existsSync(path.join(sites, entry, 'site.json')));
+  if (!presets.includes(preset)) throw new Error(`There is no preset "${preset ?? ''}". Presets: ${presets.join(', ')}.`);
+  if (fs.existsSync(to)) throw new Error(`sites/${name} already exists.`);
+
+  const ports = presets.map((entry) => path.join(sites, entry, '.env')).filter((file) => fs.existsSync(file))
+    .map((file) => Number(/^PORT=(\d+)/m.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? 0));
+  const port = Math.max(7999, ...ports) + 1;
+  const old = JSON.parse(fs.readFileSync(path.join(from, 'site.json'), 'utf8')).settings.business_name;
+  const rename = (text, escape = (value) => value) => (business
+    ? text.replaceAll(old, () => escape(business)).replaceAll(old.toUpperCase(), () => escape(business.toUpperCase())) : text);
+
+  fs.mkdirSync(to);
+  fs.cpSync(path.join(from, 'images'), path.join(to, 'images'), { recursive: true });
+  const copy = (file, escape) => fs.writeFileSync(path.join(to, file), rename(fs.readFileSync(path.join(from, file), 'utf8'), escape));
+  copy('site.json', (value) => JSON.stringify(value).slice(1, -1));
+  copy('CREDITS.md');
+  const env = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8')
+    .replace(/^PORT=.*$/m, `PORT=${port}`).replace(/^SESSION_SECRET=.*$/m, `SESSION_SECRET=${crypto.randomBytes(48).toString('hex')}`);
+  fs.writeFileSync(path.join(to, '.env'), env);
+  return { folder: to, port };
 }

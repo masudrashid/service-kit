@@ -53,11 +53,17 @@ export const SETTINGS_GROUPS = [
       f('map_url', 'Map link (optional)', 'url', { help: 'For example the "Share" link of your place in Google Maps.' }),
       f('opening_hours', 'Opening hours', 'textarea'),
       list('social_links', 'Social links', 'Social link', LINK),
+      f('show_call_bar', 'Call bar at the bottom of every page', 'boolean', { help: 'For urgent services. Shows your phone number and WhatsApp, and replaces the floating WhatsApp button.' }),
+      f('call_bar_text', 'Text in the call bar (e.g. Open day and night)'),
     ],
   },
   {
     label: 'Navigation',
     fields: [
+      select('site_layout', 'Pages of the website', options({ multi: 'Several pages', single: 'One page' }), 'multi', {
+        help: 'One page: visitors only see the homepage, and every link leads to the matching section there. Nothing is deleted. '
+          + 'A page can be kept under its "Page details", such as the privacy policy.',
+      }),
       list('nav_links', 'Header menu', 'Link', LINK),
       f('header_cta_label', 'Header button label', 'text', { default: 'Get a quote' }),
       f('header_cta_url', 'Header button link', 'url', { default: '/#contact' }),
@@ -97,6 +103,7 @@ export const SETTINGS_GROUPS = [
       wording('hours_heading', 'Opening hours heading', 'Opening hours'),
       wording('copyright', 'Copyright line', 'All rights reserved.'),
       wording('whatsapp_float', 'Floating WhatsApp button', 'Chat with us'),
+      wording('call', 'Call button', 'Call now'),
       wording('search', 'Search heading and button', 'Search'),
       f('text_search_hint', 'Hint in the search box', 'text', { help: 'Empty: the standard hint is used.' }),
       wording('search_count', 'Search result count', 'Results: {count}'),

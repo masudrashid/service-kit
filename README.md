@@ -1,8 +1,8 @@
 # ServiceKit: Vehicle Services Website Template
 
 A reusable website template for vehicle-related service businesses, built with **Node.js (Express),
-Nunjucks HTML templates and plain CSS/JavaScript**. No build step. It comes with two demo
-sites: **ShineWorks** (`carwash`) and **FreshNest** (`home-cleaning`).
+Nunjucks HTML templates and plain CSS/JavaScript**. No build step. It comes with three demo
+sites: **ShineWorks** (`carwash`), **FreshNest** (`home-cleaning`) and **RoadReady** (`mobile-mechanic`, for urgent call-outs).
 
 ## Quick start
 Requires Node.js 24 or newer.
@@ -42,16 +42,22 @@ npm run sample-pdf   -- --site home-cleaning
 ```
 To run two sites at once, give each its own `PORT` in its `.env`.
 
-**Add a site:** create `sites/<name>/` and copy only `site.json`, `images/` and `CREDITS.md` from another site (never its
-`.env`, `data/` or `backups/`). Edit them, copy `.env.example` to `sites/<name>/.env`, then run `seed`, `create-admin` and
-`sample-pdf` for it.
+**Add a site:** one command makes the folder, `.env` (with its own port and secret), database and sample price list:
+```
+npm run create-site -- rahim-auto --preset mobile-mechanic --business "Rahim Auto" --whatsapp 8801XXXXXXXXX --phone "+880..."
+```
+Any folder in `sites/` can be the preset. Then run `create-admin` for it, and change texts, prices and photos in the admin.
+
+**One page or several:** Brand & settings > Navigation > "Pages of the website". With "One page", visitors only see the homepage
+and every link leads to the matching section there (`src/core/layout.js`). Nothing is deleted, so you can switch at any time.
+Pages that must stay, such as the privacy policy, have "Keep this page..." ticked in their page details (`own_page`).
 
 **Older checkouts** kept the database in `data/`: stop the app and move that folder to `sites/carwash/data/`.
 
 ## What the admin can change
 - **Dashboard:** enquiry totals, enquiries per day and the latest messages.
 - **Pages:** with a live preview beside the form (on screens 1200px and wider). Create, edit, preview, publish and delete. Each page is a list of sections (hero, text, text with
-  photo or video, services, pricing, features, steps, numbers, before/after slider, gallery, testimonials, FAQ, locations, call to action, enquiry form) that can be added, reordered and removed.
+  photo or video, services, pricing, features, steps, numbers, before/after slider, gallery, testimonials, FAQ, locations, areas, call to action, enquiry form) that can be added, reordered and removed.
 - **Content:** services, packages, testimonials, FAQs and locations. Enter each once; page sections show the whole list or
   chosen items. Saving updates every page, the search and the price list at once. Items can be hidden instead of deleted.
 - **Settings:** brand (name, logos, tab icon), theme (ready-made looks, colours, fonts, corners, motion), WhatsApp,
@@ -81,7 +87,7 @@ src/vertical.js        chooses the business type
 src/site.js            finds the site a command works on and loads its .env
 sites/<name>/          one folder per site (see "Sites")
 public/         css/ and js/, served as they are
-scripts/        seed.js, create-admin.js, backup.js, restore.js, sample-pdf.js
+scripts/        create-site.js, seed.js, create-admin.js, backup.js, restore.js, sample-pdf.js
 assets/fonts/   font embedded in the PDF (Hind Siliguri, Open Font License)
 test/           node:test suite
 ```

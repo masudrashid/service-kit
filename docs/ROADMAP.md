@@ -83,9 +83,9 @@ CODE-02/03, README update.
 
 ## Phase 7 — Prove reusability (1–2 days)
 - Create a second site config (e.g. **Mobile Mechanic**, emergency archetype) using only data:
-  a theme preset, seed content and the EmergencyBar/CoverageArea blocks. Note any code changes it needed; each one is a
+  a theme preset, seed content and the EmergencyBar/CoverageArea blocks (✅ Node: `sites/mobile-mechanic/`, gaps listed in ARCHITECTURE.md). Note any code changes it needed; each one is a
   template-abstraction gap to fix.
-- Package "new site" as one command: `npm run create-site -- --preset mobile_mechanic`.
+- Package "new site" as one command: `npm run create-site -- <name> --preset mobile-mechanic`. ✅ Node
 
 ## Later / optional
 Slot-based booking with availability and SMS/WhatsApp confirmations (deferred by decision) · Bengali localisation ·
