@@ -50,7 +50,7 @@ class SqliteStore extends session.Store {
 
 export function sessions(db, config) {
   return session({
-    name: 'sid',
+    name: config.cookieName,
     store: new SqliteStore(db),
     secret: config.sessionSecret,
     resave: false,

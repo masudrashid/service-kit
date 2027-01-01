@@ -13,6 +13,7 @@ Node.js 24+ (ES modules), Express 5, Nunjucks, SQLite via `node:sqlite`, plain C
 ```
 npm run dev      npm test      npm run seed      npm run create-admin -- <user> <password>
 npm run backup   npm run restore -- latest   (docs/BACKUPS.md)
+Add `-- --site <name>` to work on another site than carwash.
 ```
 
 ## Rules
@@ -29,6 +30,8 @@ npm run backup   npm run restore -- latest   (docs/BACKUPS.md)
 - Below-the-fold images get `loading="lazy"` and width/height. Respect `prefers-reduced-motion`; motion only hides
   content under `html.js`. Text is never below 12px in new work.
 - WhatsApp links go through `whatsappUrl()`; numbers are digits only, international format.
-- `data/` holds the live database and uploads. Don't delete or reseed it without asking.
+- **One folder per site:** `sites/<name>/` holds its content, `.env`, database, backups and sample PDF, with the same file
+  names in every site. No site-specific files elsewhere.
+- `sites/*/data/` holds the live databases and uploads. Don't delete or reseed it without asking.
 - **Booking = enquiry form + WhatsApp only.** No slot scheduling unless the user asks.
 - Before finishing: `npm test`, and check UI changes in a real browser (tests do not run browser JavaScript).

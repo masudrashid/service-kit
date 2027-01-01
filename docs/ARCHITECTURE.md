@@ -7,8 +7,9 @@ One Express process serving server-rendered HTML, with its own small admin. One 
 |---|---|---|
 | `src/core/` | Anything a service business needs | core only |
 | `src/vehicle_services/` | Services and packages blocks, their templates, packages PDF | core |
-| `sites/<name>/` | Data only: `site.json` (settings, pages, image list) and `images/` | - |
+| `sites/<name>/` | One business: `site.json`, `images/`, sample PDF, and the private `.env`, `data/`, `backups/` | no code |
 
+`src/site.js` picks the site (`--site`, else `SITE`, else `carwash`) and loads its `.env`.
 `src/vertical.js` picks the business type and hands its `{ blocks, views, routes, wording }` to `createApp`.
 A block entry also says how it appears elsewhere (icon, anchor, search entries, hero ticker), so core has no
 special cases. `test/layers.test.js` checks this and runs core with a made-up gardening business.
@@ -29,7 +30,7 @@ CSS for all blocks is still in one file, `public/css/site.css`.
 |---|---|
 | `settings` | One JSON document, shaped by `SETTINGS_GROUPS` in `src/core/settings.js` |
 | `pages` | One row per page; `body` is a JSON list of `{type, value}` blocks; the homepage has slug `''` |
-| `images` | Title and base file name; resized WebP files live in `data/media/` |
+| `images` | Title and base file name; resized WebP files live in the site's `data/media/` |
 | `enquiries`, `users`, `sessions` | As named |
 
 ## Schema-driven admin

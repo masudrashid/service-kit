@@ -1,24 +1,52 @@
 # ServiceKit: Vehicle Services Website Template
 
 A reusable website template for vehicle-related service businesses, built with **Node.js (Express),
-Nunjucks HTML templates and plain CSS/JavaScript**. No build step. The first reference site is
-**ShineWorks**, a demo car wash brand.
+Nunjucks HTML templates and plain CSS/JavaScript**. No build step. It comes with two demo
+sites: **ShineWorks** (`carwash`) and **FreshNest** (`home-cleaning`).
 
 ## Quick start
 Requires Node.js 24 or newer.
 
 ```bash
 npm install
-cp .env.example .env              # PowerShell: Copy-Item .env.example .env
+cp .env.example sites/carwash/.env      # PowerShell: Copy-Item .env.example sites/carwash/.env
 npm run seed -- --whatsapp 8801XXXXXXXXX      # demo content; the number is optional
 npm run create-admin -- admin "a-long-password"
-npm run dev                       # restarts when server code changes
+npm run dev                             # restarts when server code changes
 ```
 - Website: http://127.0.0.1:8000/
 - Admin: http://127.0.0.1:8000/admin
 
-`npm run seed` never overwrites content you have edited. Options: `--site`, `--whatsapp`, `--phone`, `--email`, `--no-images`.
+`npm run seed` never overwrites content you have edited. Options: `--whatsapp`, `--phone`, `--email`, `--no-images`.
 For a client demonstration, `--sample-enquiries` fills an empty inbox with made-up enquiries marked "(sample)".
+
+## Sites
+Everything about one business is in its own folder, and every site folder looks the same:
+```
+sites/<name>/
+  site.json             starting content: settings, pages, photo list       in git
+  images/, CREDITS.md   demo photos and where they come from                in git
+  sample-packages.pdf   sample price list                                   in git
+  .env                  port, secrets, email                                private
+  data/                 live database (site.sqlite3) and uploads (media/)   private
+  backups/              made by `npm run backup`                            private
+```
+Every command takes `--site <name>`; without it, `carwash` is used. On a server, set the `SITE` variable instead.
+```
+npm run dev          -- --site home-cleaning
+npm run seed         -- --site home-cleaning
+npm run create-admin -- admin "a-long-password" --site home-cleaning
+npm run backup       -- --site home-cleaning
+npm run restore      -- latest --site home-cleaning
+npm run sample-pdf   -- --site home-cleaning
+```
+To run two sites at once, give each its own `PORT` in its `.env`.
+
+**Add a site:** create `sites/<name>/` and copy only `site.json`, `images/` and `CREDITS.md` from another site (never its
+`.env`, `data/` or `backups/`). Edit them, copy `.env.example` to `sites/<name>/.env`, then run `seed`, `create-admin` and
+`sample-pdf` for it.
+
+**Older checkouts** kept the database in `data/`: stop the app and move that folder to `sites/carwash/data/`.
 
 ## What the admin can change
 - **Dashboard:** enquiry totals, enquiries per day and the latest messages.
@@ -39,7 +67,8 @@ Results appear while typing; `/search?q=...` is the same search as a page. It ca
 ## Packages PDF
 The pricing section has a download button that serves `/packages.pdf` (or `/<page>/packages.pdf`), built from the
 packages in the admin by `src/vehicle_services/packages-pdf.js`. Clear the button label in the admin to hide it.
-A sample is in [docs/sample-packages.pdf](docs/sample-packages.pdf); `npm run sample-pdf` rebuilds it from the demo content.
+Each site has a sample, such as [the car wash one](sites/carwash/sample-packages.pdf); `npm run sample-pdf` rebuilds it from
+`site.json`.
 
 ## Project layout
 ```
@@ -47,12 +76,12 @@ src/core/              any service business: app, admin, pages, settings, search
                        common sections (blocks.js) and templates (views/)
 src/vehicle_services/  this business type: services and packages sections, their templates, packages PDF
 src/vertical.js        chooses the business type
-sites/carwash/         the demo site as data only: site.json, images/ (Pexels licence, see CREDITS.md)
+src/site.js            finds the site a command works on and loads its .env
+sites/<name>/          one folder per site (see "Sites")
 public/         css/ and js/, served as they are
 scripts/        seed.js, create-admin.js, backup.js, restore.js, sample-pdf.js
 assets/fonts/   font embedded in the PDF (Hind Siliguri, Open Font License)
 test/           node:test suite
-data/           created at run time: site.sqlite3 and media/ (not in git; back up with `npm run backup`)
 ```
 
 ## Working on it
@@ -62,12 +91,10 @@ data/           created at run time: site.sqlite3 and media/ (not in git; back u
   The admin form is generated from the entry.
 - **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template.
 - **Change the database:** append a migration to `MIGRATIONS` in `src/core/db.js`.
-- **Start a new client site:** copy `sites/carwash/` to `sites/<name>/`, edit `site.json` and `images/`, then run
-  `npm run seed -- --site <name>` on an empty database.
 - **Test:** `npm test`.
 
 ## Configuration
-Environment variables or `.env`; see [`.env.example`](.env.example). Production needs `NODE_ENV=production`
+Environment variables or `sites/<name>/.env`; see [`.env.example`](.env.example). Variables win over the file. Production needs `NODE_ENV=production`
 and a `SESSION_SECRET` of 32+ characters. Behind nginx or a load balancer also set `TRUST_PROXY=1`, or
 sign-in cannot set its secure cookie.
 

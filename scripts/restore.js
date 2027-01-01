@@ -1,14 +1,15 @@
 // npm run restore                      Lists the backups.
 // npm run restore -- latest            Restores the newest one. Stop the app first.
 // npm run restore -- <name or folder>  Restores that one.
+// Add --site <name> to work on another site than the default.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { listBackups, restoreBackup } from '../src/core/backup.js';
-import { loadConfig } from '../src/core/config.js';
+import { openSite } from '../src/site.js';
 
-const config = loadConfig();
+const { config, positionals } = openSite({ allowPositionals: true });
 const backups = await listBackups(config.backupDir);
-const [choice] = process.argv.slice(2);
+const [choice] = positionals;
 
 if (!choice) {
   console.log(backups.length ? `Backups in ${config.backupDir}, oldest first:\n${backups.join('\n')}` : `No backups in ${config.backupDir}.`);

@@ -85,6 +85,8 @@ export const CORE_BLOCKS = {
       field('textarea', 'body', 'Text', { default: 'Send a quick request and our team will get back to you.' }),
       text('whatsapp_label', 'WhatsApp button label', 'Prefer WhatsApp? Chat now'),
       text('submit_label', 'Send button label', 'Send enquiry'),
+      text('service_hint', 'Example in the "Service" box (optional)'),
+      text('message_hint', 'Hint in the "How can we help?" box (optional)'),
     ],
   },
 };

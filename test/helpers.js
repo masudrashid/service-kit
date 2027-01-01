@@ -9,19 +9,19 @@ import { combineBlocks } from '../src/core/blocks.js';
 import { seedSite } from '../src/core/seed.js';
 import vertical from '../src/vertical.js';
 
-export const CARWASH = path.join(import.meta.dirname, '../sites/carwash');
+export const SITES = path.join(import.meta.dirname, '../sites');
 export const seed = (db, config, options) =>
-  seedSite({ db, blocks: combineBlocks(vertical.blocks), config, folder: CARWASH, options });
+  seedSite({ db, blocks: combineBlocks(vertical.blocks), config, folder: path.join(SITES, options?.site ?? 'carwash'), options });
 
 export const PASSWORD = 'test-password-123';
 
 /** A seeded app on a random port with its own temporary data folder. */
-export async function startApp({ env = {}, images = false, whatsapp = '8801700000000', send } = {}) {
+export async function startApp({ env = {}, images = false, whatsapp = '8801700000000', site, send } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'servicekit-'));
   const config = loadConfig({ DATA_DIR: dataDir, ...env });
   const db = openDatabase(config.dataDir);
   const mail = [];
-  await seed(db, config, { noImages: !images, whatsapp, email: 'owner@example.com' });
+  await seed(db, config, { noImages: !images, whatsapp, site, email: 'owner@example.com' });
   await upsertUser(db, 'admin', PASSWORD);
   const app = createApp({ db, config, vertical, send: send ?? (async (message) => mail.push(message)) });
   const server = await new Promise((resolve) => {

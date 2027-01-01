@@ -1,0 +1,276 @@
+{
+  "settings": {
+    "business_name": "FreshNest",
+    "tagline": "Routine and deep cleaning for homes.",
+    "logo": null,
+    "primary_color": "#2fd6a8",
+    "accent_color": "#ffd166",
+    "dark_color": "#080d16",
+    "whatsapp_number": "",
+    "whatsapp_message": "Hello! I'd like to know more about your home cleaning services.",
+    "phone": "",
+    "email": "",
+    "address": "Dhanmondi, Dhaka",
+    "facebook_url": "",
+    "instagram_url": "",
+    "nav_links": [
+      {
+        "label": "Services",
+        "url": "/#services"
+      },
+      {
+        "label": "Packages",
+        "url": "/#packages"
+      },
+      {
+        "label": "Gallery",
+        "url": "/#gallery"
+      },
+      {
+        "label": "Contact",
+        "url": "/#contact"
+      }
+    ],
+    "footer_links": [
+      {
+        "label": "Services",
+        "url": "/#services"
+      },
+      {
+        "label": "Packages",
+        "url": "/#packages"
+      },
+      {
+        "label": "Gallery",
+        "url": "/#gallery"
+      }
+    ],
+    "show_search": true,
+    "header_cta_label": "Get a quote",
+    "header_cta_url": "/#contact"
+  },
+  "images": [
+    {
+      "file": "hero-mopping.jpg",
+      "title": "Mopping a bright open-plan kitchen"
+    },
+    {
+      "file": "service-routine.jpg",
+      "title": "Wiping down a kitchen counter"
+    },
+    {
+      "file": "service-deep.jpg",
+      "title": "Deep cleaning a cooker"
+    },
+    {
+      "file": "service-kitchen-bath.jpg",
+      "title": "Scrubbing a sink"
+    },
+    {
+      "file": "gallery-living-room.jpg",
+      "title": "Tidy living room with a grey sofa"
+    },
+    {
+      "file": "gallery-carpet.jpg",
+      "title": "Vacuuming a patterned carpet"
+    },
+    {
+      "file": "gallery-window.jpg",
+      "title": "Cleaning a window with a squeegee"
+    },
+    {
+      "file": "gallery-basin.jpg",
+      "title": "Cleaning a bathroom basin"
+    },
+    {
+      "file": "gallery-lounge.jpg",
+      "title": "Fresh, light-filled lounge"
+    },
+    {
+      "file": "gallery-counter.jpg",
+      "title": "Polishing a white worktop"
+    }
+  ],
+  "pages": [
+    {
+      "slug": "",
+      "title": "FreshNest Home Cleaning",
+      "published": true,
+      "body": [
+        {
+          "type": "hero",
+          "value": {
+            "eyebrow": "ROUTINE AND DEEP HOME CLEANING",
+            "title": "A cleaner home. A calmer day.",
+            "description": "Regular upkeep or a top-to-bottom deep clean, planned around your home and your schedule.",
+            "image": "hero-mopping.jpg",
+            "primary_label": "Explore services",
+            "primary_url": "#services",
+            "secondary_label": "Chat on WhatsApp"
+          }
+        },
+        {
+          "type": "services",
+          "value": {
+            "eyebrow": "WHAT WE DO",
+            "title": "Every room, cared for.",
+            "intro": "Keep on top of the everyday, or reset the whole house. Choose the clean your home needs.",
+            "services": [
+              {
+                "title": "Routine cleaning",
+                "description": "Dusting, floors, surfaces and bathrooms, weekly or whenever you need it.",
+                "price": "From ৳1,500",
+                "image": "service-routine.jpg",
+                "whatsapp_message": ""
+              },
+              {
+                "title": "Deep cleaning",
+                "description": "A top-to-bottom clean that reaches behind, under and inside.",
+                "price": "From ৳4,500",
+                "image": "service-deep.jpg",
+                "whatsapp_message": ""
+              },
+              {
+                "title": "Kitchen and bathroom deep clean",
+                "description": "Grease, limescale and grout tackled in the rooms that work hardest.",
+                "price": "From ৳2,500",
+                "image": "service-kitchen-bath.jpg",
+                "whatsapp_message": ""
+              }
+            ]
+          }
+        },
+        {
+          "type": "pricing",
+          "value": {
+            "eyebrow": "SIMPLE, HONEST PRICING",
+            "title": "Choose your clean.",
+            "packages": [
+              {
+                "name": "Routine",
+                "price": "৳1,500",
+                "description": "Regular upkeep for a tidy home.",
+                "features": [
+                  "Dusting and surface wipe-down",
+                  "Floors swept and mopped",
+                  "Bathroom clean",
+                  "Kitchen counters and sink"
+                ],
+                "featured": false,
+                "badge": "MOST POPULAR",
+                "button_label": "Choose package"
+              },
+              {
+                "name": "Routine Plus",
+                "price": "৳2,500",
+                "description": "A fuller clean, room by room.",
+                "features": [
+                  "Everything in Routine",
+                  "Carpets and rugs vacuumed",
+                  "Inside window glass",
+                  "Bed making and tidying"
+                ],
+                "featured": true,
+                "badge": "MOST POPULAR",
+                "button_label": "Choose package"
+              },
+              {
+                "name": "Deep Clean",
+                "price": "৳4,500",
+                "description": "The complete top-to-bottom reset.",
+                "features": [
+                  "Everything in Routine Plus",
+                  "Behind and under furniture",
+                  "Cooker, hood and cabinet fronts",
+                  "Tile and grout scrub"
+                ],
+                "featured": false,
+                "badge": "MOST POPULAR",
+                "button_label": "Choose package"
+              }
+            ],
+            "pdf_label": "Download price list (PDF)"
+          }
+        },
+        {
+          "type": "gallery",
+          "value": {
+            "eyebrow": "THE RESULT",
+            "title": "Homes that feel fresh again.",
+            "images": [
+              "gallery-living-room.jpg",
+              "gallery-carpet.jpg",
+              "gallery-basin.jpg",
+              "gallery-window.jpg",
+              "gallery-counter.jpg",
+              "gallery-lounge.jpg"
+            ]
+          }
+        },
+        {
+          "type": "testimonials",
+          "value": {
+            "eyebrow": "KIND WORDS",
+            "title": "Coming home feels better.",
+            "items": [
+              {
+                "quote": "The whole flat feels lighter. I finally have my weekends back.",
+                "customer": "A happy customer",
+                "detail": "Routine cleaning"
+              },
+              {
+                "quote": "They reached corners I had given up on. The kitchen looks new.",
+                "customer": "Returning customer",
+                "detail": "Deep Clean package"
+              },
+              {
+                "quote": "Arranged on WhatsApp in two minutes, and the bathroom is spotless.",
+                "customer": "Weekly regular",
+                "detail": "Routine Plus package"
+              }
+            ]
+          }
+        },
+        {
+          "type": "cta",
+          "value": {
+            "eyebrow": "READY WHEN YOU ARE",
+            "title": "Ready to come home to clean?",
+            "body": "Talk to our team and find the right clean for your home.",
+            "button_label": "Get in touch",
+            "button_url": "#contact"
+          }
+        },
+        {
+          "type": "contact",
+          "value": {
+            "eyebrow": "LET'S GET STARTED",
+            "title": "Tell us about your home.",
+            "body": "Send a quick request and our team will get back to you.",
+            "whatsapp_label": "Prefer WhatsApp? Chat now",
+            "submit_label": "Send enquiry",
+            "service_hint": "e.g. Deep cleaning",
+            "message_hint": "Tell us the number of rooms, your area and a good time to visit..."
+          }
+        }
+      ]
+    }
+  ],
+  "sample_enquiries": {
+    "names": [
+      "Rahim",
+      "Nadia",
+      "Tanvir",
+      "Farah",
+      "Imran",
+      "Sadia",
+      "Arif",
+      "Mitu"
+    ],
+    "services": [
+      "Routine cleaning",
+      "Deep cleaning",
+      "Kitchen and bathroom deep clean"
+    ]
+  }
+}

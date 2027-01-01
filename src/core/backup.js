@@ -75,7 +75,7 @@ export async function createBackup({ dataDir, backupDir, keep }) {
   }
 }
 
-/** The app must be stopped. Current data is moved to data/before-restore-<time>/, never deleted. */
+/** The app must be stopped. Current data is moved to before-restore-<time>/ inside the data folder, never deleted. */
 export async function restoreBackup({ dataDir, folder }) {
   const summary = checkBackup(folder);
   await fs.mkdir(dataDir, { recursive: true });

@@ -1,11 +1,12 @@
-// All configuration comes from environment variables (`.env` is loaded by the npm scripts).
+// All configuration comes from environment variables (src/site.js loads the site's `.env` first).
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-export function loadConfig(env = process.env) {
+/** `home` is the site's folder: its database, photos and backups are kept there unless the environment says otherwise. */
+export function loadConfig(env = process.env, home = ROOT) {
   const production = env.NODE_ENV === 'production';
   const int = (name, fallback) => Number.parseInt(env[name] ?? '', 10) || fallback;
   const bool = (name, fallback = false) =>
@@ -24,10 +25,11 @@ export function loadConfig(env = process.env) {
     production,
     port: int('PORT', 8000),
     sessionSecret,
+    cookieName: `${path.basename(home)}.sid`, // browsers share cookies between ports, so each site needs its own
     secureCookies: bool('SECURE_COOKIES', production),
     trustProxy: int('TRUST_PROXY', 0), // number of reverse proxies in front (nginx = 1)
-    dataDir: path.resolve(ROOT, env.DATA_DIR || 'data'),
-    backupDir: path.resolve(ROOT, env.BACKUP_DIR || 'backups'),
+    dataDir: env.DATA_DIR ? path.resolve(ROOT, env.DATA_DIR) : path.join(home, 'data'),
+    backupDir: env.BACKUP_DIR ? path.resolve(ROOT, env.BACKUP_DIR) : path.join(home, 'backups'),
     keep: Math.max(1, int('BACKUP_KEEP', 14)), // how many backups to keep
     enquiryRateLimit: int('ENQUIRY_RATE_LIMIT', 5),
     enquiryRateWindow: int('ENQUIRY_RATE_WINDOW', 600),

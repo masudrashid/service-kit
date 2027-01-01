@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import express from 'express';
 import { createApp } from '../src/core/app.js';
 import { combineBlocks } from '../src/core/blocks.js';
@@ -11,7 +13,7 @@ import { openDatabase } from '../src/core/db.js';
 import { eyebrow, field, text } from '../src/core/fields.js';
 import { seedSite } from '../src/core/seed.js';
 import vertical from '../src/vertical.js';
-import { CARWASH } from './helpers.js';
+import { SITES, startApp } from './helpers.js';
 
 const CORE = path.join(import.meta.dirname, '../src/core');
 const filesIn = (dir) =>
@@ -35,8 +37,8 @@ test('every block has a template and a known icon, and types cannot clash', () =
   assert.throws(() => combineBlocks({ hero: {} }), /already exists/);
 });
 
-test('site.json fits the blocks: nothing in it is dropped when it is loaded', () => {
-  const site = JSON.parse(fs.readFileSync(path.join(CARWASH, 'site.json'), 'utf8'));
+for (const name of fs.readdirSync(SITES)) test(`sites/${name} fits the blocks: nothing in it is dropped when it is loaded`, () => {
+  const site = JSON.parse(fs.readFileSync(path.join(SITES, name, 'site.json'), 'utf8'));
   const blocks = combineBlocks(vertical.blocks);
   const check = (fields, value, where) => {
     for (const [name, part] of Object.entries(value)) {
@@ -46,7 +48,38 @@ test('site.json fits the blocks: nothing in it is dropped when it is loaded', ()
     }
   };
   for (const page of site.pages) for (const { type, value } of page.body) check(blocks[type].fields, value, type);
-  for (const { file } of site.images) assert.ok(fs.existsSync(path.join(CARWASH, 'images', file)), file);
+  for (const { file } of site.images) assert.ok(fs.existsSync(path.join(SITES, name, 'images', file)), file);
+});
+
+test('every site folder has the same files, and commands keep sites apart', () => {
+  const names = fs.readdirSync(SITES);
+  const open = (args, env = {}) =>
+    spawnSync(process.execPath, ['--input-type=module', '-e', `
+      const { openSite } = await import(${JSON.stringify(pathToFileURL(path.join(CORE, '../site.js')).href)});
+      const { name, config } = openSite();
+      console.log(JSON.stringify([name, config.dataDir, config.backupDir, config.cookieName]));`, '--', ...args],
+    { encoding: 'utf8', env: { PATH: process.env.PATH, ...env } });
+  for (const name of names) {
+    for (const file of ['site.json', 'images', 'CREDITS.md', 'sample-packages.pdf']) assert.ok(fs.existsSync(path.join(SITES, name, file)), `${name}/${file}`);
+    const expected = [name, path.join(SITES, name, 'data'), path.join(SITES, name, 'backups'), `${name}.sid`];
+    assert.deepEqual(JSON.parse(open(['--site', name]).stdout), expected);
+    assert.deepEqual(JSON.parse(open([], { SITE: name }).stdout), expected);
+  }
+  const wrong = open(['--site', 'nope']);
+  assert.equal(wrong.status, 1);
+  assert.match(wrong.stderr, /There is no site "nope".*carwash/);
+});
+
+test('the home cleaning site loads and says nothing about vehicles', async () => {
+  const app = await startApp({ site: 'home-cleaning' });
+  try {
+    const html = await (await fetch(app.base)).text();
+    assert.match(html, /Deep cleaning/);
+    assert.match(html, /number of rooms/);
+    assert.doesNotMatch(html, /\b(cars?|vehicles?|detailing|shine\w*)\b/i);
+  } finally {
+    await app.close();
+  }
 });
 
 test('core runs with a completely different business type', async () => {
