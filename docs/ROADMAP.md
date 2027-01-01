@@ -48,7 +48,7 @@ CODE-02/03, README update.
 - Brand / Theme / Contact / Navigation / SEO / Features settings (validated colours, colour widget, font list,
   presets, favicon, logo variants). ✅ Node
 - Menu management (header + footer columns, CTA), social links repeatable. ✅ Node
-- Reusable content, edited once and shown on many pages: Service, Package, Testimonial, FAQ, Location.
+- Reusable content, edited once and shown on many pages: Service, Package, Testimonial, FAQ, Location. ✅ Node
 - Enquiry inbox: status, filters, CSV export; search and email notification. ✅ Node
 - Remove every hardcoded string listed in BUG-04/05. ✅ Node
 - **Done when:** an admin can rebrand the site completely (name, logo, colours, fonts, menus, every headline)

@@ -6,12 +6,20 @@ import { loadConfig } from '../src/core/config.js';
 import { openDatabase } from '../src/core/db.js';
 import { upsertUser } from '../src/core/security.js';
 import { combineBlocks } from '../src/core/blocks.js';
+import { collectionsOf, listItems, saveItems } from '../src/core/content.js';
 import { seedSite } from '../src/core/seed.js';
 import vertical from '../src/vertical.js';
 
 export const SITES = path.join(import.meta.dirname, '../sites');
 export const seed = (db, config, options) =>
   seedSite({ db, blocks: combineBlocks(vertical.blocks), config, folder: path.join(SITES, options?.site ?? 'carwash'), options });
+
+export const collections = collectionsOf(combineBlocks(vertical.blocks));
+/** Saves a shared list after `change(items)` has edited it. Returns the error messages. */
+export function editItems(db, name, change) {
+  const list = listItems(db, collections[name]);
+  return saveItems(db, collections[name], { items: change(list) ?? list });
+}
 
 export const PASSWORD = 'test-password-123';
 

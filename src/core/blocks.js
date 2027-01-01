@@ -6,9 +6,48 @@
 //   search   (value) => entries for the site search: { kind?, title, text, price?, image?, item? }
 //            `item` is the number of a card inside the section, linked as #<anchor>-<item>
 //   ticker   (value) => words for the moving strip below the hero banner
-import { asArray, cleanFields, eyebrow, field, text, withDefaults } from './fields.js';
+// Lists that several pages can share are collections (content.js). `search` and `ticker` get the items themselves.
+import { asArray, cleanFields, eyebrow, field, items, text, withDefaults } from './fields.js';
 
 const section = (value) => [{ title: value.title, text: value.body }];
+
+const TESTIMONIALS = {
+  name: 'testimonials',
+  label: 'Testimonials',
+  itemLabel: 'Testimonial',
+  icon: 'testimonials',
+  titleField: 'customer',
+  fields: [
+    field('textarea', 'quote', 'Quote', { required: true }),
+    text('customer', 'Customer', '', { required: true }),
+    text('detail', 'Detail (e.g. package bought)'),
+  ],
+};
+const FAQS = {
+  name: 'faqs',
+  label: 'FAQs',
+  itemLabel: 'Question',
+  icon: 'faq',
+  titleField: 'question',
+  fields: [
+    text('question', 'Question', '', { required: true }),
+    field('richtext', 'answer', 'Answer', { required: true, help: 'Blank line = new paragraph. "- " list, **bold**.' }),
+  ],
+};
+const LOCATIONS = {
+  name: 'locations',
+  label: 'Locations',
+  itemLabel: 'Location',
+  icon: 'pin',
+  titleField: 'name',
+  fields: [
+    text('name', 'Name', '', { required: true }),
+    field('textarea', 'address', 'Address', { required: true }),
+    field('textarea', 'hours', 'Opening hours'),
+    text('phone', 'Phone'),
+    field('url', 'map_url', 'Map link', { help: 'For example the "Share" link of the place in Google Maps.' }),
+  ],
+};
 
 export const CORE_BLOCKS = {
   hero: {
@@ -53,14 +92,36 @@ export const CORE_BLOCKS = {
     fields: [
       eyebrow('KIND WORDS'),
       text('title', 'Title', 'What our customers say.', { required: true }),
-      field('list', 'items', 'Testimonials', {
-        itemLabel: 'Testimonial',
-        fields: [
-          field('textarea', 'quote', 'Quote', { required: true }),
-          text('customer', 'Customer', '', { required: true }),
-          text('detail', 'Detail (e.g. package bought)'),
-        ],
-      }),
+      items('items', TESTIMONIALS),
+    ],
+  },
+  faq: {
+    label: 'FAQ',
+    icon: 'faq',
+    anchor: 'faq',
+    search: (value) =>
+      value.faqs.map((faq, i) => ({ kind: value.result_label, title: faq.question, text: faq.answer, item: i + 1 })),
+    fields: [
+      eyebrow('GOOD TO KNOW'),
+      text('title', 'Title', 'Questions, answered.', { required: true }),
+      field('textarea', 'intro', 'Introduction'),
+      items('faqs', FAQS),
+      text('result_label', 'Label in search results', 'Question'),
+    ],
+  },
+  locations: {
+    label: 'Locations',
+    icon: 'pin',
+    anchor: 'locations',
+    search: (value) =>
+      value.locations.map((place, i) => ({ kind: value.result_label, title: place.name, text: [place.address, place.hours].join(' '), item: i + 1 })),
+    fields: [
+      eyebrow('VISIT US'),
+      text('title', 'Title', 'Find us near you.', { required: true }),
+      field('textarea', 'intro', 'Introduction'),
+      items('locations', LOCATIONS),
+      text('map_label', 'Map link label', 'Get directions'),
+      text('result_label', 'Label in search results', 'Location'),
     ],
   },
   cta: {
@@ -113,17 +174,30 @@ export function cleanBody(blocks, input) {
 }
 
 /**
- * Adds each section's id. The first block of a type gets the plain name (menus link to it); later ones
+ * Gets a page body ready to show. Shared content is filled in (`content` comes from loadContent), without hidden
+ * or deleted items; a section whose list has nothing to show is marked `empty`.
+ *
+ * Also adds each section's id. The first block of a type gets the plain name (menus link to it); later ones
  * are numbered, so ids stay unique. Cards inside add their own number, e.g. #services-2.
  * Fields added since the page was saved get their defaults.
  */
-export function withAnchors(blocks, body) {
+export function resolveBody(blocks, body, content) {
   const used = {};
   return body.map((block) => {
     const name = blocks[block.type]?.anchor;
     used[block.type] = (used[block.type] ?? 0) + 1;
     const anchor = name && used[block.type] > 1 ? `${name}-section${used[block.type]}` : (name ?? '');
-    const value = blocks[block.type] ? withDefaults(blocks[block.type].fields, block.value) : block.value;
-    return { ...block, value, anchor };
+    const { fields } = blocks[block.type] ?? { fields: [] };
+    const value = withDefaults(fields, block.value);
+    let empty = false;
+    for (const { type, name: list, collection } of fields) {
+      if (type !== 'items') continue;
+      const all = content[collection.name] ?? [];
+      const { show, ids } = value[list];
+      const shown = (show === 'chosen' ? ids.map((id) => all.find((item) => item.id === id)) : all).filter((item) => item?.visible);
+      value[list] = shown.map((item) => withDefaults(collection.fields, item.value));
+      empty = !shown.length;
+    }
+    return { ...block, value, anchor, empty };
   });
 }

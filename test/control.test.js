@@ -11,7 +11,7 @@ import { addImage } from '../src/core/images.js';
 import { getPageBySlug, writePage } from '../src/core/pages.js';
 import { getSettings, saveSettings, SETTINGS_FIELDS } from '../src/core/settings.js';
 import { contrast, PRESETS, themeVars } from '../src/core/theme.js';
-import { signedIn, startApp } from './helpers.js';
+import { editItems, signedIn, startApp } from './helpers.js';
 
 const picture = (background, width = 400) =>
   sharp({ create: { width, height: 200, channels: 3, background } }).png().toBuffer();
@@ -36,7 +36,7 @@ test('a database from before this version keeps its links and menu', () => {
   try {
     // The first version of the database, with the settings it stored.
     const fresh = openDatabase(dir);
-    fresh.exec('ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
+    fresh.exec('DROP TABLE items; ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
     const old = { business_name: 'Old & "Co"', facebook_url: 'https://facebook.com/x', instagram_url: '', footer_links: [{ label: 'A', url: '/a' }] };
     fresh.prepare('INSERT INTO settings VALUES (1, ?)').run(JSON.stringify(old));
     fresh.exec("INSERT INTO enquiries (name, phone, created_at) VALUES ('Ana', '1234567', '2026-01-01T00:00:00Z')");
@@ -54,7 +54,7 @@ test('a database from before this version keeps its links and menu', () => {
     db.close();
 
     const empty = new DatabaseSync(path.join(dir, 'site.sqlite3'));
-    empty.exec('DELETE FROM settings; ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
+    empty.exec('DELETE FROM settings; DROP TABLE items; ALTER TABLE enquiries DROP COLUMN status; ALTER TABLE enquiries DROP COLUMN notes; PRAGMA user_version = 1;');
     empty.close();
     openDatabase(dir).close(); // a database without settings upgrades too
   } finally {
@@ -82,9 +82,9 @@ describe('rebranding', () => {
     const page = getPageBySlug(app.db, '');
     for (const { value } of page.body) {
       for (const key of Object.keys(value)) if (typeof value[key] === 'string' && /label|hint|message/.test(key)) value[key] = `Knopf ${key}`;
-      for (const item of value.packages ?? []) item.button_label = 'Wählen';
     }
     writePage(app.db, page, page.id);
+    editItems(app.db, 'packages', (list) => list.forEach(({ value }) => { value.button_label = 'Wählen'; }));
 
     const web = app.client();
     await web.post('/enquiry', { name: '', phone: '', email: 'x' });
@@ -146,7 +146,8 @@ describe('rebranding', () => {
   });
 
   test('content saved before a field existed gets its standard text', async () => {
-    writePage(app.db, { slug: 'old', title: 'Old', published: true, body: [{ type: 'services', value: { title: 'S', services: [{ title: 'Wax' }] } }, { type: 'gallery', value: { title: 'G', images: [1] } }] });
+    writePage(app.db, { slug: 'old', title: 'Old', published: true, body: [{ type: 'services', value: { title: 'S' } }, { type: 'gallery', value: { title: 'G', images: [1] } }] });
+    app.db.prepare(`UPDATE items SET data = '{"title":"Wax"}' WHERE id = (SELECT min(id) FROM items WHERE collection = 'services')`).run();
     const html = await app.client().html('/old');
     assert.ok(html.includes('Enquire on WhatsApp ↗') && html.includes('interested%20in%20Wax') && html.includes('View ↗'));
   });

@@ -1,0 +1,21 @@
+<section class="section section-soft"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div>
+      {% if v.intro %}<p>{{ v.intro }}</p>{% endif %}
+    </div>
+    <div class="location-grid">
+      {% for place in v.locations %}
+      <article id="{{ block.anchor }}-{{ loop.index }}" class="location reveal" style="--d:{{ loop.index0 }}">
+        <h3>{{ place.name }}</h3>
+        <p>{{ place.address }}</p>
+        {% if place.hours %}<p class="location-hours">{{ place.hours }}</p>{% endif %}
+        <div class="location-links">
+          {% if place.phone %}<a class="text-link" href="tel:{{ place.phone }}">{{ place.phone }}</a>{% endif %}
+          {% if place.map_url and v.map_label %}<a class="text-link" href="{{ place.map_url }}" target="_blank" rel="noopener">{{ v.map_label }} ↗</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

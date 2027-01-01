@@ -232,6 +232,7 @@ p {
 .section-head h2,
 .text-section h2,
 .contact-section h2,
+.faq-section h2,
 .cta-inner h2 {
   font: 700 clamp(34px, 4.4vw, 56px)/1.06 var(--display);
   letter-spacing: -0.05em;
@@ -1238,11 +1239,15 @@ html.is-preview {
 }
 /* Results link to a single card: keep it clear of the fixed header and point it out */
 .service-card,
-.price-card {
+.price-card,
+.faq,
+.location {
   scroll-margin-top: 134px; /* 100px, plus the 34px that .reveal moves the card up */
 }
 .service-card:target,
-.price-card:target {
+.price-card:target,
+.faq:target,
+.location:target {
   border-color: var(--accent);
 }
 @media (max-width: 800px) {
@@ -1298,5 +1303,99 @@ html.is-preview {
 @media (max-width: 800px) {
   [data-tone="light"] .hero-shade {
     background: linear-gradient(0deg, var(--dark), color-mix(in srgb, var(--dark) 78%, transparent) 30%);
+  }
+}
+
+/* FAQ */
+.faq-section {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 60px;
+  align-items: start;
+}
+.faq-section > div > p {
+  color: var(--muted);
+  margin: 18px 0 0;
+}
+.faq {
+  margin-bottom: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 24px;
+  font: 600 17px/1.4 var(--display);
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "+";
+  flex: none;
+  color: var(--accent-text);
+  font-size: 24px;
+  line-height: 1;
+}
+.faq[open] summary::after {
+  content: "–";
+}
+.faq summary:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+.faq .richtext {
+  margin: 0;
+  padding: 0 24px 6px;
+  font-size: 15px;
+}
+
+/* Locations */
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+.location {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.location h3 {
+  font: 600 23px var(--display);
+  margin: 0 0 10px;
+}
+.location p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  white-space: pre-line;
+}
+.location .location-hours {
+  color: var(--muted);
+  font-size: 14px;
+}
+.location-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.location .text-link {
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .faq-section {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 }

@@ -95,6 +95,124 @@
       "title": "Polishing a white worktop"
     }
   ],
+  "content": {
+    "services": [
+      {
+        "title": "Routine cleaning",
+        "description": "Dusting, floors, surfaces and bathrooms, weekly or whenever you need it.",
+        "price": "From ৳1,500",
+        "image": "service-routine.jpg",
+        "whatsapp_message": ""
+      },
+      {
+        "title": "Deep cleaning",
+        "description": "A top-to-bottom clean that reaches behind, under and inside.",
+        "price": "From ৳4,500",
+        "image": "service-deep.jpg",
+        "whatsapp_message": ""
+      },
+      {
+        "title": "Kitchen and bathroom deep clean",
+        "description": "Grease, limescale and grout tackled in the rooms that work hardest.",
+        "price": "From ৳2,500",
+        "image": "service-kitchen-bath.jpg",
+        "whatsapp_message": ""
+      }
+    ],
+    "packages": [
+      {
+        "name": "Routine",
+        "price": "৳1,500",
+        "description": "Regular upkeep for a tidy home.",
+        "features": [
+          "Dusting and surface wipe-down",
+          "Floors swept and mopped",
+          "Bathroom clean",
+          "Kitchen counters and sink"
+        ],
+        "featured": false,
+        "badge": "MOST POPULAR",
+        "button_label": "Choose package"
+      },
+      {
+        "name": "Routine Plus",
+        "price": "৳2,500",
+        "description": "A fuller clean, room by room.",
+        "features": [
+          "Everything in Routine",
+          "Carpets and rugs vacuumed",
+          "Inside window glass",
+          "Bed making and tidying"
+        ],
+        "featured": true,
+        "badge": "MOST POPULAR",
+        "button_label": "Choose package"
+      },
+      {
+        "name": "Deep Clean",
+        "price": "৳4,500",
+        "description": "The complete top-to-bottom reset.",
+        "features": [
+          "Everything in Routine Plus",
+          "Behind and under furniture",
+          "Cooker, hood and cabinet fronts",
+          "Tile and grout scrub"
+        ],
+        "featured": false,
+        "badge": "MOST POPULAR",
+        "button_label": "Choose package"
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "The whole flat feels lighter. I finally have my weekends back.",
+        "customer": "A happy customer",
+        "detail": "Routine cleaning"
+      },
+      {
+        "quote": "They reached corners I had given up on. The kitchen looks new.",
+        "customer": "Returning customer",
+        "detail": "Deep Clean package"
+      },
+      {
+        "quote": "Arranged on WhatsApp in two minutes, and the bathroom is spotless.",
+        "customer": "Weekly regular",
+        "detail": "Routine Plus package"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do I need to be at home?",
+        "answer": "Only to let us in and, if you like, to walk through the rooms together at the end."
+      },
+      {
+        "question": "Do you bring your own supplies?",
+        "answer": "Yes, our team brings cleaning products and equipment. Tell us if you would like us to use yours."
+      },
+      {
+        "question": "What is the difference between routine and deep cleaning?",
+        "answer": "**Routine cleaning** keeps a tidy home fresh: dusting, floors, kitchen and bathrooms.\n\n**Deep cleaning** also reaches behind and under furniture, and tackles grease, limescale and grout."
+      },
+      {
+        "question": "How do I change my visit?",
+        "answer": "Send us a WhatsApp message the day before and we will agree on a new time."
+      }
+    ],
+    "locations": [
+      {
+        "name": "Dhaka North",
+        "address": "Gulshan, Banani, Baridhara and Uttara",
+        "hours": "Every day, 8:00 to 18:00",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Gulshan%2C%20Dhaka"
+      },
+      {
+        "name": "Dhaka South",
+        "address": "Dhanmondi, Mohammadpur and Lalmatia",
+        "hours": "Saturday to Thursday, 8:00 to 18:00",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Dhanmondi%2C%20Dhaka"
+      }
+    ]
+  },
   "pages": [
     {
       "slug": "",
@@ -118,30 +236,7 @@
           "value": {
             "eyebrow": "WHAT WE DO",
             "title": "Every room, cared for.",
-            "intro": "Keep on top of the everyday, or reset the whole house. Choose the clean your home needs.",
-            "services": [
-              {
-                "title": "Routine cleaning",
-                "description": "Dusting, floors, surfaces and bathrooms, weekly or whenever you need it.",
-                "price": "From ৳1,500",
-                "image": "service-routine.jpg",
-                "whatsapp_message": ""
-              },
-              {
-                "title": "Deep cleaning",
-                "description": "A top-to-bottom clean that reaches behind, under and inside.",
-                "price": "From ৳4,500",
-                "image": "service-deep.jpg",
-                "whatsapp_message": ""
-              },
-              {
-                "title": "Kitchen and bathroom deep clean",
-                "description": "Grease, limescale and grout tackled in the rooms that work hardest.",
-                "price": "From ৳2,500",
-                "image": "service-kitchen-bath.jpg",
-                "whatsapp_message": ""
-              }
-            ]
+            "intro": "Keep on top of the everyday, or reset the whole house. Choose the clean your home needs."
           }
         },
         {
@@ -149,50 +244,6 @@
           "value": {
             "eyebrow": "SIMPLE, HONEST PRICING",
             "title": "Choose your clean.",
-            "packages": [
-              {
-                "name": "Routine",
-                "price": "৳1,500",
-                "description": "Regular upkeep for a tidy home.",
-                "features": [
-                  "Dusting and surface wipe-down",
-                  "Floors swept and mopped",
-                  "Bathroom clean",
-                  "Kitchen counters and sink"
-                ],
-                "featured": false,
-                "badge": "MOST POPULAR",
-                "button_label": "Choose package"
-              },
-              {
-                "name": "Routine Plus",
-                "price": "৳2,500",
-                "description": "A fuller clean, room by room.",
-                "features": [
-                  "Everything in Routine",
-                  "Carpets and rugs vacuumed",
-                  "Inside window glass",
-                  "Bed making and tidying"
-                ],
-                "featured": true,
-                "badge": "MOST POPULAR",
-                "button_label": "Choose package"
-              },
-              {
-                "name": "Deep Clean",
-                "price": "৳4,500",
-                "description": "The complete top-to-bottom reset.",
-                "features": [
-                  "Everything in Routine Plus",
-                  "Behind and under furniture",
-                  "Cooker, hood and cabinet fronts",
-                  "Tile and grout scrub"
-                ],
-                "featured": false,
-                "badge": "MOST POPULAR",
-                "button_label": "Choose package"
-              }
-            ],
             "pdf_label": "Download price list (PDF)"
           }
         },
@@ -215,24 +266,21 @@
           "type": "testimonials",
           "value": {
             "eyebrow": "KIND WORDS",
-            "title": "Coming home feels better.",
-            "items": [
-              {
-                "quote": "The whole flat feels lighter. I finally have my weekends back.",
-                "customer": "A happy customer",
-                "detail": "Routine cleaning"
-              },
-              {
-                "quote": "They reached corners I had given up on. The kitchen looks new.",
-                "customer": "Returning customer",
-                "detail": "Deep Clean package"
-              },
-              {
-                "quote": "Arranged on WhatsApp in two minutes, and the bathroom is spotless.",
-                "customer": "Weekly regular",
-                "detail": "Routine Plus package"
-              }
-            ]
+            "title": "Coming home feels better."
+          }
+        },
+        {
+          "type": "faq",
+          "value": {
+            "eyebrow": "GOOD TO KNOW",
+            "title": "Before we come over."
+          }
+        },
+        {
+          "type": "locations",
+          "value": {
+            "eyebrow": "WHERE WE WORK",
+            "title": "A team near your home."
           }
         },
         {

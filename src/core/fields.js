@@ -2,19 +2,21 @@
 // field needs no admin code.
 //
 // Types: text, textarea, richtext, url, color, image, boolean, strings (list of text), select (`options`),
-//        images (list of image ids), list (repeatable group with its own `fields`)
+//        images (list of image ids), list (repeatable group with its own `fields`),
+//        items (shared content from a `collection`: all of it, or chosen ids; see content.js)
 // `blankIsDefault`: an emptied field gets its default text back.
 import { isSafeUrl } from './validate.js';
 
 export const text = (name, label, fallback = '', extra = {}) => ({ name, label, type: 'text', default: fallback, ...extra });
 export const field = (type, name, label, extra = {}) => ({ name, label, type, ...extra });
 export const eyebrow = (fallback = '') => text('eyebrow', 'Small heading', fallback);
+export const items = (name, collection) => field('items', name, collection.label, { collection });
 
 const MAX_ITEMS = 100;
 export const asArray = (value) => (Array.isArray(value) ? value.slice(0, MAX_ITEMS) : []);
-const EMPTY = { list: [], strings: [], images: [], image: null, boolean: false };
+const EMPTY = { list: [], strings: [], images: [], image: null, boolean: false, items: { show: 'all', ids: [] } };
 const clean = (value, max) => (typeof value === 'string' ? value.replace(/\r\n/g, '\n').trim().slice(0, max) : '');
-const imageId = (value) => (Number.isInteger(Number(value)) && Number(value) > 0 ? Number(value) : null);
+const rowId = (value) => (Number.isInteger(Number(value)) && Number(value) > 0 ? Number(value) : null);
 
 /** Adds the default of every field that content saved by an older version does not have yet. */
 export function withDefaults(fields, value) {
@@ -37,9 +39,12 @@ export function cleanFields(fields, input, errors, where) {
     } else if (f.type === 'strings') {
       out[f.name] = asArray(value).map((v) => clean(v, 200)).filter(Boolean);
     } else if (f.type === 'images') {
-      out[f.name] = asArray(value).map(imageId).filter(Boolean);
+      out[f.name] = asArray(value).map(rowId).filter(Boolean);
+    } else if (f.type === 'items') {
+      const ids = asArray(value?.ids).map(rowId).filter(Boolean);
+      out[f.name] = value?.show === 'chosen' ? { show: 'chosen', ids } : { show: 'all', ids: [] };
     } else if (f.type === 'image') {
-      out[f.name] = imageId(value);
+      out[f.name] = rowId(value);
     } else if (f.type === 'boolean') {
       out[f.name] = value === true;
     } else if (f.type === 'select') {

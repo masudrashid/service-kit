@@ -1,4 +1,4 @@
-// Builds the settings and section forms from the schema the server sends (src/core/fields.js),
+// Builds the settings, section and content forms from the schema the server sends (src/core/fields.js),
 // posts the result as JSON in the hidden "body" field, and keeps the live preview up to date.
 // All text goes in through textContent/value, never innerHTML.
 
@@ -45,13 +45,15 @@ function modal(title, build, className = '') {
   });
 }
 
-const ask = (question, action) =>
+const ask = (question, action, note = '') =>
   modal(question, (close) =>
-    el('div', { className: 'tools end' }, button('Cancel', () => close(false), 'ghost'), button(action, () => close(true), 'danger')));
+    el('div', {}, note && el('p', { textContent: note }),
+      el('div', { className: 'tools end' }, button('Cancel', () => close(false), 'ghost'), button(action, () => close(true), 'danger'))));
 
 // --- Photos -----------------------------------------------------------------
 
 let images = [];
+let sharedItems = {}; // { collection: [{ id, title, visible }] }, for the section editor
 const imageUrl = (image) => `/media/${image.file}-card.webp`;
 
 async function uploadPhoto(file) {
@@ -118,8 +120,23 @@ function imagePicker(value, { clearable = true } = {}) {
 
 let changed = () => {};
 
+/** Buttons that move `node` among its siblings or remove it. */
+const moveTools = (node, [back, forward], removeLabel) => {
+  const move = (sibling, before) => {
+    if (sibling) node.parentNode.insertBefore(node, before ? sibling : sibling.nextSibling);
+    changed();
+  };
+  return el('div', { className: 'tools' },
+    button(back, () => move(node.previousElementSibling, true), 'small ghost', 'Move earlier'),
+    button(forward, () => move(node.nextElementSibling, false), 'small ghost', 'Move later'),
+    button('✕', () => {
+      node.remove();
+      changed();
+    }, 'small ghost', removeLabel));
+};
+
 /** A collapsible card that can be dragged, moved and removed. `read()` returns its current value. */
-function sortable({ title, iconName, content, read, summary, open = false, onOpen }) {
+function sortable({ title, iconName, content, read, summary, open = false, onOpen, removeNote }) {
   const item = el('details', { className: 'card sortable', open });
   const caption = el('small');
   const move = (event, sibling, before) => {
@@ -135,7 +152,7 @@ function sortable({ title, iconName, content, read, summary, open = false, onOpe
       button('↓', (event) => move(event, item.nextElementSibling, false), 'small ghost', 'Move down'),
       button('✕', async (event) => {
         event.preventDefault();
-        if (await ask(`Remove this ${title.toLowerCase()}?`, 'Remove')) {
+        if (await ask(`Remove this ${title.toLowerCase()}?`, 'Remove', removeNote)) {
           item.remove();
           changed();
         }
@@ -175,7 +192,7 @@ function sortableList() {
   return list;
 }
 
-const firstText = (value) => value.title || value.name || value.customer || value.label || '';
+const firstText = (value) => value.title || value.name || value.customer || value.question || value.label || '';
 
 function repeatable(addLabel, initial, makeItem) {
   const list = sortableList();
@@ -192,17 +209,7 @@ function photoList(value) {
   const addTile = (id) => {
     const picker = imagePicker(id, { clearable: false });
     const tile = el('div', { className: 'photo-tile' }, picker.node);
-    const move = (sibling, before) => {
-      if (sibling) grid.insertBefore(tile, before ? sibling : sibling.nextSibling);
-      changed();
-    };
-    tile.append(el('div', { className: 'tools' },
-      button('←', () => move(tile.previousElementSibling, true), 'small ghost', 'Move earlier'),
-      button('→', () => move(tile.nextElementSibling, false), 'small ghost', 'Move later'),
-      button('✕', () => {
-        tile.remove();
-        changed();
-      }, 'small ghost', 'Remove from gallery')));
+    tile.append(moveTools(tile, ['←', '→'], 'Remove from gallery'));
     tile.read = picker.read;
     grid.append(tile);
   };
@@ -215,7 +222,57 @@ function photoList(value) {
   return { node: el('div', {}, grid, add), read: () => [...grid.children].map((tile) => tile.read()) };
 }
 
+/** Chooses what a section shows from a shared list: everything, or some items in their own order. */
+function itemPicker({ collection }, value) {
+  const all = sharedItems[collection.name];
+  const name = collection.label;
+  const label = (item) => `${item.title}${item.visible ? '' : ' (hidden)'}`;
+  const show = el('select', { ariaLabel: `${name} to show` },
+    el('option', { value: 'all', textContent: `All ${name}, also ones added later` }),
+    el('option', { value: 'chosen', textContent: 'Only the ones chosen here' }));
+  const list = el('div', { className: 'chosen-list' });
+  const addRow = (id) => {
+    const item = all.find((other) => other.id === id);
+    if (!item) return; // deleted in the meantime
+    const row = el('div', { className: 'chosen-row' }, el('span', { textContent: label(item) }));
+    row.append(moveTools(row, ['↑', '↓'], `Do not show ${item.title} here`));
+    row.read = () => id;
+    list.append(row);
+  };
+  const ids = () => [...list.children].map((row) => row.read());
+  const add = button(`+ Choose from ${name}`, async () => {
+    const free = all.filter((item) => !ids().includes(item.id));
+    const id = await modal(`Choose from ${name}`, (close) => {
+      const grid = el('div', { className: 'type-grid' });
+      free.forEach((item) => grid.append(el('button', { type: 'button', className: 'plain', textContent: label(item), onclick: () => close(item.id) })));
+      return free.length ? grid : el('p', { textContent: all.length ? 'All of them are shown here already.' : 'The list is still empty.' });
+    });
+    if (!id) return;
+    addRow(id);
+    changed();
+  }, 'small');
+  const chosen = el('div', {}, list, add);
+  const update = () => (chosen.hidden = show.value !== 'chosen');
+  show.addEventListener('change', () => {
+    // Start from everything: removing a few is quicker than adding many
+    if (show.value === 'chosen' && !list.children.length) all.filter((item) => item.visible).forEach((item) => addRow(item.id));
+    update();
+    changed();
+  });
+  show.value = value?.show ?? 'all';
+  (value?.ids ?? []).forEach(addRow);
+  update();
+  const count = all.filter((item) => item.visible).length;
+  const note = el('small', { textContent: `${count} in the list. Changes there reach every page. ` },
+    el('a', { href: `/admin/content/${collection.name}`, target: '_blank', textContent: `Edit ${name} ↗` }));
+  return {
+    node: el('div', { className: 'item-picker' }, show, chosen, note),
+    read: () => (show.value === 'chosen' ? { show: 'chosen', ids: ids() } : { show: 'all', ids: [] }),
+  };
+}
+
 function control(field, value) {
+  if (field.type === 'items') return itemPicker(field, value);
   if (field.type === 'list') {
     return repeatable(`Add ${field.itemLabel.toLowerCase()}`, value ?? [], (item, open) => {
       const fields = buildFields(field.fields, item ?? {});
@@ -244,7 +301,8 @@ function control(field, value) {
   };
 }
 
-const WIDE = new Set(['textarea', 'richtext', 'strings', 'list', 'images', 'image']);
+const GROUPS = ['list', 'images', 'image', 'items'];
+const WIDE = new Set(['textarea', 'richtext', 'strings', ...GROUPS]);
 
 function buildFields(fields, value) {
   const node = el('div', { className: 'fields' });
@@ -252,7 +310,7 @@ function buildFields(fields, value) {
     const made = control(field, value[field.name] ?? field.default);
     const help = field.help && el('small', { textContent: field.help });
     // Groups cannot sit inside a <label>: clicking it would press their first button.
-    const tag = ['list', 'images', 'image'].includes(field.type) ? 'div' : 'label';
+    const tag = GROUPS.includes(field.type) ? 'div' : 'label';
     const className = ['field', field.type === 'boolean' && 'check', field.type === 'color' && 'swatch',
       (WIDE.has(field.type) || field.name === 'title') && 'wide'].filter(Boolean).join(' ');
     node.append(el(tag, { className }, el('span', { textContent: field.label }), made.node, help));
@@ -297,6 +355,36 @@ function sectionsEditor(root, { blocks, value }) {
     changed();
   }, 'add-section'));
   return () => [...list.children].map((child) => child.read());
+}
+
+/** One shared list. Saving sends the whole list, plus the ids that were removed here. */
+function contentEditor(root, { collection, items, removed, usage }) {
+  const fields = [{ name: 'visible', label: 'Show on the website', type: 'boolean', default: true }, ...collection.fields];
+  const list = repeatable(`Add ${collection.itemLabel.toLowerCase()}`, items, (item, open) => {
+    const id = item?.id ?? 0;
+    const form = buildFields(fields, { ...item?.value, visible: item?.visible ?? true });
+    const pages = [...new Set([...usage.all, ...(usage.chosen[id] ?? [])])];
+    const where = pages.length ? `Shown on: ${pages.join(', ')}.` : 'Not shown on any page yet.';
+    const content = el('div', {}, form.node, el('small', { className: 'usage', textContent: where }));
+    return sortable({
+      title: collection.itemLabel,
+      iconName: collection.icon,
+      content,
+      open,
+      removeNote: id && pages.length ? `${where} It disappears from there when you save.` : '',
+      summary: ({ value, visible }) => `${value[collection.titleField]}${visible ? '' : ' (hidden)'}`,
+      read: () => {
+        const { visible, ...value } = form.read();
+        return { id, visible, value };
+      },
+    });
+  });
+  root.append(list.node);
+  return () => {
+    const now = list.read();
+    const gone = items.map((item) => item.id).filter((id) => id && !now.some((item) => item.id === id));
+    return { items: now, removed: [...removed, ...gone] };
+  };
 }
 
 /** One click fills in a whole look; nothing is saved until the admin saves. */
@@ -423,8 +511,10 @@ const form = document.querySelector('[data-editor]');
 if (form) {
   const data = JSON.parse(document.getElementById('editor-data').textContent);
   images = data.images;
+  sharedItems = data.items;
   const root = form.querySelector('[data-editor-root]');
-  const read = data.blocks ? sectionsEditor(root, data) : settingsEditor(root, data);
+  const makeEditor = data.blocks ? sectionsEditor : data.collection ? contentEditor : settingsEditor;
+  const read = makeEditor(root, data);
   const snapshot = () => JSON.stringify([[...new FormData(form)].filter(([name]) => name !== 'body'), read()]);
   const initial = snapshot();
   const state = form.querySelector('[data-save-state]');
@@ -441,7 +531,8 @@ if (form) {
   window.addEventListener('beforeunload', (event) => {
     if (!saving && snapshot() !== initial) event.preventDefault();
   });
-  preview = createPreview(document.querySelector('[data-preview]'), form, read);
+  const panel = document.querySelector('[data-preview]');
+  if (panel) preview = createPreview(panel, form, read);
 }
 
 document.querySelectorAll('form[data-confirm]').forEach((target) => {

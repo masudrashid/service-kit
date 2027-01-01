@@ -1,5 +1,5 @@
 // Site search: looks through the published pages' content. The data is small, so no index is needed.
-import { withAnchors } from './blocks.js';
+import { resolveBody } from './blocks.js';
 
 const LIMIT = 20;
 
@@ -9,23 +9,29 @@ const plain = (text) => String(text ?? '').replace(/\*\*|^(## |- )/gm, '').repla
 const shorten = (text) => (text.length > 150 ? `${text.slice(0, 150).replace(/\s+\S*$/, '')}…` : text);
 
 /** Everything searchable on one page. What a section offers is up to its block's `search`. */
-function entries(blocks, page, settings) {
+function entries(blocks, page, settings, content) {
   const url = `/${page.slug}`;
   const list = [{ kind: settings.text_result_page, title: page.title, text: [page.intro, page.meta_description].filter(Boolean).join(' '), url }];
-  for (const { type, value, anchor } of withAnchors(blocks, page.body)) {
+  for (const { type, value, anchor } of resolveBody(blocks, page.body, content)) {
     for (const { item, ...entry } of blocks[type]?.search?.(value) ?? []) {
-      list.push({ kind: settings.text_result_section, ...entry, text: plain(entry.text), url: anchor ? `${url}#${anchor}${item ? `-${item}` : ''}` : url });
+      list.push({ kind: settings.text_result_section, ...entry, item, text: plain(entry.text), url: anchor ? `${url}#${anchor}${item ? `-${item}` : ''}` : url });
     }
   }
   return list;
 }
 
 /** Every word must match somewhere in an entry; matches in the title come first. */
-export function search(blocks, pages, query, settings) {
+export function search(blocks, pages, query, settings, content) {
   const words = normalise(query).split(/\s+/).filter(Boolean).slice(0, 8);
   if (!words.length) return [];
+  const seen = new Set();
   return pages
-    .flatMap((page) => entries(blocks, page, settings))
+    .flatMap((page) => entries(blocks, page, settings, content))
+    // Shared content can be on many pages: list it once, on the first page that has it
+    .filter(({ item, kind, title, text, price }) => {
+      const key = JSON.stringify([kind, title, text, price]);
+      return !item || (!seen.has(key) && seen.add(key));
+    })
     .map((entry) => {
       const title = normalise(entry.title);
       const price = normalise(entry.price);
@@ -33,7 +39,8 @@ export function search(blocks, pages, query, settings) {
       const all = [title, normalise(entry.text), price, price.replace(/,/g, '')].join(' ');
       if (!words.every((word) => all.includes(word))) return null;
       const score = words.reduce((sum, word) => sum + (title.startsWith(word) ? 3 : title.includes(word) ? 2 : 0), 0);
-      return { score, entry: { ...entry, text: shorten(entry.text ?? '') } };
+      const { item, ...rest } = entry;
+      return { score, entry: { ...rest, text: shorten(entry.text ?? '') } };
     })
     .filter(Boolean)
     .sort((a, b) => b.score - a.score) // stable: ties keep page order

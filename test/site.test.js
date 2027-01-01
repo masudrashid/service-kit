@@ -5,7 +5,7 @@ import { listImages } from '../src/core/images.js';
 import { getPageBySlug, writePage } from '../src/core/pages.js';
 import { accentHeadline, richText, whatsappUrl } from '../src/core/render.js';
 import { getSettings, saveSettings } from '../src/core/settings.js';
-import { seed, startApp } from './helpers.js';
+import { editItems, seed, startApp } from './helpers.js';
 
 test('whatsappUrl', () => {
   assert.equal(whatsappUrl('', 'hi'), '');
@@ -77,8 +77,8 @@ describe('public site', () => {
     const page = getPageBySlug(app.db, '');
     const pricing = page.body.find((b) => b.type === 'pricing').value;
     pricing.pdf_label = '';
-    pricing.packages[0].features = Array.from({ length: 100 }, (_, i) => `Feature ${i} `.repeat(12).trim());
     writePage(app.db, page, page.id);
+    editItems(app.db, 'packages', ([first]) => { first.value.features = Array.from({ length: 100 }, (_, i) => `Feature ${i} `.repeat(12).trim()); });
     const longer = Buffer.from(await (await web.get('/packages.pdf')).arrayBuffer());
     const pages = (pdf) => pdf.toString('latin1').match(/\/Type \/Page\b(?!s)/g).length;
     assert.equal(pages(first), 1);
@@ -87,9 +87,9 @@ describe('public site', () => {
   });
 
   test('packages PDF is not served for drafts or pages without packages', async () => {
-    const value = { title: 'T', packages: [{ name: 'Secret', price: '1', features: [] }] };
+    const value = { title: 'T', packages: { show: 'all', ids: [] } };
     writePage(app.db, { slug: 'draft', title: 'Draft', published: false, body: [{ type: 'pricing', value }] });
-    writePage(app.db, { slug: 'plain', title: 'Plain', published: true, body: [] });
+    writePage(app.db, { slug: 'plain', title: 'Plain', published: true, body: [{ type: 'pricing', value: { title: 'T', packages: { show: 'chosen', ids: [999] } } }] });
     for (const slug of ['draft', 'plain', 'missing']) {
       assert.equal((await app.client().get(`/${slug}/packages.pdf`)).status, 404, slug);
     }
@@ -97,9 +97,7 @@ describe('public site', () => {
   });
 
   test('custom service WhatsApp message is used', async () => {
-    const page = getPageBySlug(app.db, '');
-    page.body.find((b) => b.type === 'services').value.services[0].whatsapp_message = 'CUSTOM MSG';
-    writePage(app.db, page, page.id);
+    editItems(app.db, 'services', ([first]) => { first.value.whatsapp_message = 'CUSTOM MSG'; });
     const html = await app.client().html('/');
     assert.ok(html.includes('?text=CUSTOM%20MSG'));
     assert.ok(html.includes("Hello%21%20I%27m%20interested%20in%20Interior%20detailing"));

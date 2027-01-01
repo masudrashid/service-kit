@@ -15,6 +15,7 @@ const MUTED = '#56647a';
 const LINE = '#d9e0ea';
 // Text is always dark on white or white on black, so any theme colour stays readable.
 
+/** `page.body` must come from resolveBody(), so that it holds the packages themselves. */
 export const packageBlocks = (page) =>
   page.body.filter((block) => block.type === 'pricing' && block.value.packages.length);
 

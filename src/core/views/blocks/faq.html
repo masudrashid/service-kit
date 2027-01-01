@@ -1,0 +1,15 @@
+<section class="section faq-section wrap"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="reveal">
+    <div class="eyebrow">{{ v.eyebrow }}</div>
+    <h2>{{ v.title }}</h2>
+    {% if v.intro %}<p>{{ v.intro }}</p>{% endif %}
+  </div>
+  <div class="faq-list">
+    {% for faq in v.faqs %}
+    <details id="{{ block.anchor }}-{{ loop.index }}" class="faq reveal">
+      <summary>{{ faq.question }}</summary>
+      <div class="richtext">{{ faq.answer | richText }}</div>
+    </details>
+    {% endfor %}
+  </div>
+</section>

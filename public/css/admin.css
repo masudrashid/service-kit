@@ -195,6 +195,16 @@ details.card .icon { color: var(--action); }
 .photo-grid .picker-button span { display: none; }
 .photo-tile .tools { margin-top: 6px; flex-wrap: nowrap; }
 
+/* Shared content */
+.content-form { max-width: 980px; }
+.content-note { margin-bottom: 16px; }
+.usage { display: block; margin-top: 16px; }
+.item-picker { display: grid; gap: 10px; }
+.chosen-list { display: grid; gap: 6px; margin-bottom: 10px; }
+.chosen-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.chosen-row > span { min-width: 0; overflow-wrap: anywhere; }
+.chosen-row .tools { flex-wrap: nowrap; }
+
 /* Live preview */
 .workspace { display: grid; gap: 28px; }
 .workspace-form { min-width: 0; }

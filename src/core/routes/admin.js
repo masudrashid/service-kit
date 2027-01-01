@@ -2,6 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import { rateLimit } from 'express-rate-limit';
 import { cleanBody } from '../blocks.js';
+import { collectionsOf, listItems, loadContent, saveItems, usageOf } from '../content.js';
 import { countByStatus, dailyCounts, enquiriesCsv, listEnquiries, STATUSES, updateEnquiry } from '../enquiries.js';
 import { addImage, deleteImage, getImage, listImages } from '../images.js';
 import { deletePage, getPage, getPageBySlug, listPages, savePage } from '../pages.js';
@@ -19,6 +20,7 @@ const parseJson = (text) => {
 
 export function adminRoutes({ db, blocks, config }) {
   const router = express.Router();
+  const collections = collectionsOf(blocks);
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: 1 } });
 
   router.use((req, res, next) => {
@@ -112,12 +114,18 @@ export function adminRoutes({ db, blocks, config }) {
     return res.render('page', { ...pageContext({ db, blocks }, page ?? { title: '', body: [] }, settings), preview: true });
   });
 
+  /** What the section editor needs to offer a choice of shared items. */
+  const itemTitles = () => {
+    const content = loadContent(db);
+    return Object.fromEntries(Object.values(collections).map(({ name, titleField }) =>
+      [name, (content[name] ?? []).map(({ id, visible, value }) => ({ id, visible, title: value[titleField] }))]));
+  };
   const editor = (req, res, page, errors = []) =>
     render(req, res, 'page-edit', {
       page,
       errors,
       isHome: page.id && getPage(db, page.id)?.slug === '',
-      editorData: { blocks, value: page.body, images: listImages(db) },
+      editorData: { blocks, value: page.body, images: listImages(db), items: itemTitles() },
     });
 
   router.get('/pages/new', (req, res) => editor(req, res, { title: '', slug: '', body: [] }));
@@ -137,6 +145,30 @@ export function adminRoutes({ db, blocks, config }) {
   router.post('/pages/:id/delete', (req, res) => {
     deletePage(db, Number(req.params.id));
     done(req, res, '/admin/pages', 'Page deleted.');
+  });
+
+  // --- Shared content -----------------------------------------------------------
+  const contentForm = (req, res, collection, data, errors = []) =>
+    render(req, res, 'content', {
+      errors,
+      collection,
+      tabs: Object.values(collections).map(({ name, label }) => ({ name, label, count: listItems(db, collections[name]).length })),
+      editorData: { collection, usage: usageOf(db, blocks, collection), images: listImages(db), removed: [], ...data },
+    });
+
+  router.get('/content', (req, res) => res.redirect(303, `/admin/content/${Object.keys(collections)[0]}`));
+  router.use('/content/:name', (req, res, next) => (Object.hasOwn(collections, req.params.name) ? next() : next('router')));
+  router.get('/content/:name', (req, res) => {
+    const collection = collections[req.params.name];
+    contentForm(req, res, collection, { items: listItems(db, collection) });
+  });
+  router.post('/content/:name', (req, res) => {
+    const collection = collections[req.params.name];
+    const input = parseJson(req.body.body);
+    if (!Array.isArray(input?.items)) return res.status(400).send('The list was not received. Is JavaScript enabled?');
+    const errors = saveItems(db, collection, input);
+    if (errors.length) return res.status(422) && contentForm(req, res, collection, { items: input.items, removed: input.removed }, errors);
+    return done(req, res, `/admin/content/${collection.name}`, `${collection.label} saved.`);
   });
 
   // --- Settings --------------------------------------------------------------

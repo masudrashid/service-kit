@@ -95,6 +95,123 @@
       "title": "Car in the wash tunnel"
     }
   ],
+  "content": {
+    "services": [
+      {
+        "title": "Exterior wash",
+        "description": "A careful hand wash, wheel clean and streak-free finish.",
+        "price": "From ৳499",
+        "image": "service-exterior.jpg",
+        "whatsapp_message": ""
+      },
+      {
+        "title": "Interior detailing",
+        "description": "Deep interior cleaning for a fresher, more comfortable drive.",
+        "price": "From ৳1,499",
+        "image": "service-interior.jpg",
+        "whatsapp_message": ""
+      },
+      {
+        "title": "Full detailing",
+        "description": "A complete inside-and-out refresh for your vehicle.",
+        "price": "From ৳2,999",
+        "image": "service-detailing.jpg",
+        "whatsapp_message": ""
+      }
+    ],
+    "packages": [
+      {
+        "name": "Essential",
+        "price": "৳499",
+        "description": "A quick, quality refresh.",
+        "features": [
+          "Exterior hand wash",
+          "Wheel and tyre clean",
+          "Hand dry"
+        ],
+        "featured": false,
+        "badge": "MOST POPULAR",
+        "button_label": "Choose package"
+      },
+      {
+        "name": "Signature",
+        "price": "৳1,499",
+        "description": "Our most-loved complete clean.",
+        "features": [
+          "Everything in Essential",
+          "Interior vacuum",
+          "Dashboard cleaning",
+          "Glass treatment"
+        ],
+        "featured": true,
+        "badge": "MOST POPULAR",
+        "button_label": "Choose package"
+      },
+      {
+        "name": "Ultimate",
+        "price": "৳2,999",
+        "description": "The full detailing experience.",
+        "features": [
+          "Everything in Signature",
+          "Deep interior detailing",
+          "Paint finish enhancement",
+          "Premium protection"
+        ],
+        "featured": false,
+        "badge": "MOST POPULAR",
+        "button_label": "Choose package"
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "The attention to detail is excellent. My car looks better than the day I bought it.",
+        "customer": "A happy customer",
+        "detail": "Signature package"
+      },
+      {
+        "quote": "Friendly team, professional service and a fantastic finish.",
+        "customer": "Returning customer",
+        "detail": "Full detailing"
+      },
+      {
+        "quote": "Booked on WhatsApp in two minutes. The interior smells and looks brand new.",
+        "customer": "Weekly regular",
+        "detail": "Interior detailing"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do I need to book in advance?",
+        "answer": "For a wash, you can simply drive in. For detailing, send us a message first so that we can keep enough time for your car."
+      },
+      {
+        "question": "How long does it take?",
+        "answer": "- **Exterior wash:** about 30 minutes\n- **Interior detailing:** 2 to 3 hours\n- **Full detailing:** most of a day"
+      },
+      {
+        "question": "Can I wait while you work?",
+        "answer": "Yes. There is a seating area, or you can leave the car and we will message you when it is ready."
+      },
+      {
+        "question": "Which payments do you accept?",
+        "answer": "Cash, cards and mobile banking."
+      }
+    ],
+    "locations": [
+      {
+        "name": "Gulshan",
+        "address": "Gulshan Avenue, Dhaka",
+        "hours": "Every day, 9:00 to 20:00",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Gulshan%20Avenue%2C%20Dhaka"
+      },
+      {
+        "name": "Dhanmondi",
+        "address": "Satmasjid Road, Dhanmondi, Dhaka",
+        "hours": "Saturday to Thursday, 9:00 to 19:00\nFriday closed",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=Satmasjid%20Road%2C%20Dhanmondi%2C%20Dhaka"
+      }
+    ]
+  },
   "pages": [
     {
       "slug": "",
@@ -118,30 +235,7 @@
           "value": {
             "eyebrow": "WHAT WE DO",
             "title": "Care for every detail.",
-            "intro": "From a quick refresh to a complete transformation, we make every arrival feel special.",
-            "services": [
-              {
-                "title": "Exterior wash",
-                "description": "A careful hand wash, wheel clean and streak-free finish.",
-                "price": "From ৳499",
-                "image": "service-exterior.jpg",
-                "whatsapp_message": ""
-              },
-              {
-                "title": "Interior detailing",
-                "description": "Deep interior cleaning for a fresher, more comfortable drive.",
-                "price": "From ৳1,499",
-                "image": "service-interior.jpg",
-                "whatsapp_message": ""
-              },
-              {
-                "title": "Full detailing",
-                "description": "A complete inside-and-out refresh for your vehicle.",
-                "price": "From ৳2,999",
-                "image": "service-detailing.jpg",
-                "whatsapp_message": ""
-              }
-            ]
+            "intro": "From a quick refresh to a complete transformation, we make every arrival feel special."
           }
         },
         {
@@ -149,49 +243,6 @@
           "value": {
             "eyebrow": "SIMPLE, HONEST PRICING",
             "title": "Choose your shine.",
-            "packages": [
-              {
-                "name": "Essential",
-                "price": "৳499",
-                "description": "A quick, quality refresh.",
-                "features": [
-                  "Exterior hand wash",
-                  "Wheel and tyre clean",
-                  "Hand dry"
-                ],
-                "featured": false,
-                "badge": "MOST POPULAR",
-                "button_label": "Choose package"
-              },
-              {
-                "name": "Signature",
-                "price": "৳1,499",
-                "description": "Our most-loved complete clean.",
-                "features": [
-                  "Everything in Essential",
-                  "Interior vacuum",
-                  "Dashboard cleaning",
-                  "Glass treatment"
-                ],
-                "featured": true,
-                "badge": "MOST POPULAR",
-                "button_label": "Choose package"
-              },
-              {
-                "name": "Ultimate",
-                "price": "৳2,999",
-                "description": "The full detailing experience.",
-                "features": [
-                  "Everything in Signature",
-                  "Deep interior detailing",
-                  "Paint finish enhancement",
-                  "Premium protection"
-                ],
-                "featured": false,
-                "badge": "MOST POPULAR",
-                "button_label": "Choose package"
-              }
-            ],
             "pdf_label": "Download price list (PDF)"
           }
         },
@@ -214,24 +265,21 @@
           "type": "testimonials",
           "value": {
             "eyebrow": "KIND WORDS",
-            "title": "Drivers who love the difference.",
-            "items": [
-              {
-                "quote": "The attention to detail is excellent. My car looks better than the day I bought it.",
-                "customer": "A happy customer",
-                "detail": "Signature package"
-              },
-              {
-                "quote": "Friendly team, professional service and a fantastic finish.",
-                "customer": "Returning customer",
-                "detail": "Full detailing"
-              },
-              {
-                "quote": "Booked on WhatsApp in two minutes. The interior smells and looks brand new.",
-                "customer": "Weekly regular",
-                "detail": "Interior detailing"
-              }
-            ]
+            "title": "Drivers who love the difference."
+          }
+        },
+        {
+          "type": "faq",
+          "value": {
+            "eyebrow": "GOOD TO KNOW",
+            "title": "Before you drive in."
+          }
+        },
+        {
+          "type": "locations",
+          "value": {
+            "eyebrow": "VISIT US",
+            "title": "Two locations. One standard."
           }
         },
         {

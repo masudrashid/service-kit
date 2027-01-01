@@ -8,9 +8,10 @@ import { pathToFileURL } from 'node:url';
 import express from 'express';
 import { createApp } from '../src/core/app.js';
 import { combineBlocks } from '../src/core/blocks.js';
+import { collectionsOf } from '../src/core/content.js';
 import { loadConfig } from '../src/core/config.js';
 import { openDatabase } from '../src/core/db.js';
-import { eyebrow, field, text } from '../src/core/fields.js';
+import { eyebrow, field, items, text } from '../src/core/fields.js';
 import { seedSite } from '../src/core/seed.js';
 import vertical from '../src/vertical.js';
 import { SITES, startApp } from './helpers.js';
@@ -48,6 +49,9 @@ for (const name of fs.readdirSync(SITES)) test(`sites/${name} fits the blocks: n
     }
   };
   for (const page of site.pages) for (const { type, value } of page.body) check(blocks[type].fields, value, type);
+  const collections = collectionsOf(blocks);
+  assert.deepEqual(Object.keys(site.content).sort(), Object.keys(collections).sort());
+  for (const [key, list] of Object.entries(site.content)) for (const item of list) check(collections[key].fields, item, key);
   for (const { file } of site.images) assert.ok(fs.existsSync(path.join(SITES, name, 'images', file)), file);
 });
 
@@ -86,13 +90,14 @@ test('core runs with a completely different business type', async () => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'servicekit-layers-'));
   fs.mkdirSync(path.join(work, 'views/blocks'), { recursive: true });
   fs.writeFileSync(path.join(work, 'views/blocks/lawns.html'), '<section id="{{ block.anchor }}">{% for l in v.lawns %}<p>{{ l.name }}</p>{% endfor %}</section>');
+  const LAWNS = { name: 'lawns', label: 'Lawns', itemLabel: 'Lawn', icon: 'grid', titleField: 'name', fields: [text('name', 'Name')] };
   const gardening = {
     blocks: {
       lawns: {
         label: 'Lawns', icon: 'grid', anchor: 'lawns',
         search: (value) => value.lawns.map((lawn, i) => ({ kind: 'Lawn', title: lawn.name, item: i + 1 })),
         ticker: (value) => value.lawns.map((lawn) => lawn.name),
-        fields: [eyebrow(), field('list', 'lawns', 'Lawns', { itemLabel: 'Lawn', fields: [text('name', 'Name')] })],
+        fields: [eyebrow(), items('lawns', LAWNS), field('textarea', 'note', 'Note')],
       },
     },
     views: path.join(work, 'views'),
@@ -101,8 +106,9 @@ test('core runs with a completely different business type', async () => {
   };
   fs.writeFileSync(path.join(work, 'site.json'), JSON.stringify({
     settings: { business_name: 'Green Co' }, images: [],
+    content: { lawns: [{ name: 'Moss' }, { name: 'Clover' }] },
     pages: [
-      { slug: '', title: 'Home', published: true, body: [{ type: 'hero', value: { title: 'Grass' } }, { type: 'lawns', value: { lawns: [{ name: 'Moss' }] } }, { type: 'contact', value: { title: 'Hi' } }] },
+      { slug: '', title: 'Home', published: true, body: [{ type: 'hero', value: { title: 'Grass' } }, { type: 'lawns', value: { lawns: ['Moss'] } }, { type: 'contact', value: { title: 'Hi' } }] },
       { slug: 'about', title: 'About', published: true, body: [] },
     ],
   }));
@@ -115,6 +121,7 @@ test('core runs with a completely different business type', async () => {
     const read = async (url, headers) => (await fetch(base + url, { headers })).text();
     const html = await read('/');
     for (const part of ['GREEN CO', '<p>Moss</p>', 'href="#lawns"', '<span>Moss</span>', 'About your garden']) assert.ok(html.includes(part), part);
+    assert.ok(!html.includes('Clover'), 'a page can show only some of a list');
     assert.equal(await read('/season'), 'spring');
     assert.equal((await fetch(`${base}/about`)).status, 200);
     assert.equal((await fetch(`${base}/packages.pdf`)).status, 404);

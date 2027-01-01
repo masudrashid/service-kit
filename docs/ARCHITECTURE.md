@@ -22,7 +22,7 @@ CSS for all blocks is still in one file, `public/css/site.css`.
 - `GET /search`: searches published pages (`src/core/search.js`); HTML, or JSON for the instant results.
 - `GET /packages.pdf` and `/<slug>/packages.pdf`: price list built from the page's packages (`src/vehicle_services/packages-pdf.js`).
 - `POST /enquiry`: same-origin check, honeypot, rate limit, validation, save, email, redirect back.
-- `/admin/*` (`src/core/routes/admin.js`): session sign-in, CSRF token, dashboard, pages, settings, images, enquiries.
+- `/admin/*` (`src/core/routes/admin.js`): session sign-in, CSRF token, dashboard, pages, shared content, settings, images, enquiries.
   `POST /admin/preview` renders unsaved edits for the live preview and never writes to the database.
 
 ## Data (`src/core/db.js`)
@@ -30,8 +30,18 @@ CSS for all blocks is still in one file, `public/css/site.css`.
 |---|---|
 | `settings` | One JSON document, shaped by `SETTINGS_GROUPS` in `src/core/settings.js` |
 | `pages` | One row per page; `body` is a JSON list of `{type, value}` blocks; the homepage has slug `''` |
+| `items` | Shared content: one row per service, package, testimonial, FAQ or location, as JSON, with its order and visibility |
 | `images` | Title and base file name; resized WebP files live in the site's `data/media/` |
 | `enquiries`, `users`, `sessions` | As named |
+
+## Shared content (`src/core/content.js`)
+Services, packages, testimonials, FAQs and locations are entered once under **Content** and shown by any page.
+- A **collection** describes one kind of item. Blocks use it with `items('<field>', COLLECTION)` in their fields; the admin
+  then has a list for it without more code.
+- In a page body the field holds only `{ show: 'all' | 'chosen', ids }`. `resolveBody()` in `blocks.js` replaces it with the
+  visible items, so templates, `search`, `ticker` and the PDF work with plain lists. Anything that renders a page needs it.
+- Sections with nothing to show are left out. Saving a list is live at once on every page; there is no preview for it.
+- Migration 3 moved the lists that used to be inside pages. Equal items on several pages became one.
 
 ## Schema-driven admin
 The `blocks.js` files and `src/core/settings.js` describe fields. `public/js/admin.js` builds forms from that description and

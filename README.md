@@ -24,7 +24,7 @@ For a client demonstration, `--sample-enquiries` fills an empty inbox with made-
 Everything about one business is in its own folder, and every site folder looks the same:
 ```
 sites/<name>/
-  site.json             starting content: settings, pages, photo list       in git
+  site.json             starting content: settings, lists, pages, photos     in git
   images/, CREDITS.md   demo photos and where they come from                in git
   sample-packages.pdf   sample price list                                   in git
   .env                  port, secrets, email                                private
@@ -51,7 +51,9 @@ To run two sites at once, give each its own `PORT` in its `.env`.
 ## What the admin can change
 - **Dashboard:** enquiry totals, enquiries per day and the latest messages.
 - **Pages:** with a live preview beside the form (on screens 1200px and wider). Create, edit, preview, publish and delete. Each page is a list of sections (hero, text, services,
-  pricing, gallery, testimonials, call to action, enquiry form) that can be added, reordered and removed.
+  pricing, gallery, testimonials, FAQ, locations, call to action, enquiry form) that can be added, reordered and removed.
+- **Content:** services, packages, testimonials, FAQs and locations. Enter each once; page sections show the whole list or
+  chosen items. Saving updates every page, the search and the price list at once. Items can be hidden instead of deleted.
 - **Settings:** brand (name, logos, tab icon), theme (ready-made looks, colours, fonts, corners, motion), WhatsApp,
   contact details, opening hours, social links, menus, search engine texts, features on or off, and all fixed wording.
 - **Photos:** drag-and-drop upload, and delete. Uploads are converted to resized WebP files.
@@ -89,6 +91,8 @@ test/           node:test suite
 - **Add a section type:** add an entry to `src/core/blocks.js` and a template `src/core/views/blocks/<type>.html`,
   or the same two files under `src/vehicle_services/` if only vehicle businesses need it.
   The admin form is generated from the entry.
+- **Add a shared list:** describe it like `SERVICES` in `src/vehicle_services/blocks.js` and use it in a block with
+  `items(...)`. It then appears under Content by itself.
 - **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template. Visible words in
   core templates are settings too (`wording(...)`), so every site can change or translate them.
 - **Use theme colours:** take the CSS variables listed at the top of `site.css`, never fixed colours.

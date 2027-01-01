@@ -1,6 +1,7 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { withAnchors } from '../blocks.js';
+import { resolveBody } from '../blocks.js';
+import { loadContent } from '../content.js';
 import { notify, saveEnquiry, validateEnquiry } from '../enquiries.js';
 import { getImage, iconPng, imageMap, imageUrl } from '../images.js';
 import { getPageBySlug, publishedPages } from '../pages.js';
@@ -11,8 +12,8 @@ import { themeStyle } from '../theme.js';
 
 /** Everything views/page.html needs. Also used by the admin's live preview. */
 export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
-  const body = withAnchors(blocks, page.body);
-  const source = body.find((block) => blocks[block.type]?.ticker);
+  const body = resolveBody(blocks, page.body, loadContent(db));
+  const source = body.find((block) => blocks[block.type]?.ticker && !block.empty);
   return {
     page: { ...page, body },
     hasHero: page.body.some((block) => block.type === 'hero'),
@@ -93,7 +94,7 @@ export function publicRoutes({ db, blocks, config, send }) {
     if (!settings.show_search) return next();
     const query = (typeof req.query.q === 'string' ? req.query.q : '').trim().slice(0, 100);
     const images = imageMap(db);
-    const results = search(blocks, publishedPages(db), query, settings).map(({ image, ...result }) => ({
+    const results = search(blocks, publishedPages(db), query, settings, loadContent(db)).map(({ image, ...result }) => ({
       ...result,
       photo: images.has(image) ? imageUrl(images.get(image), 'card') : '',
     }));

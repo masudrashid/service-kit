@@ -42,6 +42,14 @@ document.addEventListener("DOMContentLoaded", () => {
     revealables.forEach((el) => el.classList.add("is-visible"));
   }
 
+  // A search result or link to one question opens it
+  const openQuestion = () => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target && target.matches("details")) target.open = true;
+  };
+  openQuestion();
+  window.addEventListener("hashchange", openQuestion);
+
   // Gallery lightbox
   const box = document.querySelector(".lightbox");
   if (box && typeof box.showModal === "function") {

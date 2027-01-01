@@ -10,16 +10,20 @@ import { renderPackagesPdf } from '../src/vehicle_services/packages-pdf.js';
 import { getPageBySlug } from '../src/core/pages.js';
 import { getSettings } from '../src/core/settings.js';
 import { seedSite } from '../src/core/seed.js';
-import { combineBlocks } from '../src/core/blocks.js';
+import { combineBlocks, resolveBody } from '../src/core/blocks.js';
+import { loadContent } from '../src/core/content.js';
 import { openSite } from '../src/site.js';
 import vertical from '../src/vertical.js';
 
 const { folder } = openSite();
 const config = loadConfig({ DATA_DIR: await fs.mkdtemp(path.join(os.tmpdir(), 'servicekit-sample-')) });
 const db = openDatabase(config.dataDir);
-await seedSite({ db, blocks: combineBlocks(vertical.blocks), config, folder });
+const blocks = combineBlocks(vertical.blocks);
+await seedSite({ db, blocks, config, folder });
+const home = getPageBySlug(db, '');
+const page = { ...home, body: resolveBody(blocks, home.body, loadContent(db)) };
 const file = path.join(folder, 'sample-packages.pdf');
-await fs.writeFile(file, await renderPackagesPdf({ page: getPageBySlug(db, ''), settings: getSettings(db), images: imageMap(db), config }));
+await fs.writeFile(file, await renderPackagesPdf({ page, settings: getSettings(db), images: imageMap(db), config }));
 db.close();
 await fs.rm(config.dataDir, { recursive: true, force: true }); // the temporary folder made above
 console.log(`Wrote ${file}`);

@@ -55,7 +55,7 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
     if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).send('Cross-site requests are not allowed.');
     return next();
   }, adminRoutes({ db, blocks, config }));
-  app.use(vertical.routes({ db, config }));
+  app.use(vertical.routes({ db, blocks, config }));
   app.use(publicRoutes({ db, blocks, config, send }));
 
   app.use((req, res) => res.status(404).render('404', { settings: getSettings(db) }));

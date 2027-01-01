@@ -20,10 +20,11 @@
 </div></section>
 {% endif %}
 {# One block = one template: views/blocks/<type>.html #}
-{% for block in page.body %}
+{# The preview keeps empty lists, so that the editor can scroll to every section #}
+{% for block in page.body %}{% if preview or not block.empty %}
   {% set v = block.value %}
   {% include "blocks/" + block.type + ".html" %}
-{% endfor %}
+{% endif %}{% endfor %}
 {% endblock %}
 {% block body_end %}
 <dialog class="lightbox" aria-label="Photo viewer"><form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form><img alt=""></dialog>

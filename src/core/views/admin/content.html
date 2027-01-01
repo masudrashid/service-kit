@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ collection.label }}{% endblock %}
+{% block content %}
+<form method="post" data-editor class="content-form">
+  <header class="page-head sticky">
+    <h1>Content</h1>
+    <span class="save-state" data-save-state role="status"></span>
+    <button>Save {{ collection.label }}</button>
+  </header>
+  <nav class="tabs" aria-label="Kind of content">
+    {% for tab in tabs %}<a href="/admin/content/{{ tab.name }}"{% if tab.name == collection.name %} aria-current="page"{% endif %}>{{ tab.label }} <small>{{ tab.count }}</small></a>{% endfor %}
+  </nav>
+  <p class="muted content-note">Edit here once: saving updates every page that shows it, straight away.</p>
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <input type="hidden" name="body">
+  <div data-editor-root></div>
+  <noscript><p class="errors">The content editor needs JavaScript.</p></noscript>
+</form>
+<script type="application/json" id="editor-data">{{ editorData | jsonScript }}</script>
+{% endblock %}
