@@ -56,9 +56,9 @@ CODE-02/03, README update.
 
 ## Phase 4 — Design system and "flashy" front end (3–4 days)
 - Token-based CSS split into files; light + dark presets; self-hosted fonts.
-- Block catalogue (full list in ARCHITECTURE.md on the `django-stack` branch): Stats, Features, ProcessSteps, BeforeAfter, Gallery+lightbox (✅ Node), FAQ,
-  TextMedia, Hero variants, EnquiryForm block (✅ Node), Locations/map.
-- Motion toolkit (DESIGN.md): reveals, count-ups, before/after, header transitions, reduced-motion support.
+- Block catalogue (full list in ARCHITECTURE.md on the `django-stack` branch): Stats, Features, ProcessSteps, BeforeAfter, Gallery+lightbox, FAQ,
+  TextMedia, Hero variants, EnquiryForm block, Locations/map. ✅ Node (no video loop in the hero, no embedded map)
+- Motion toolkit (DESIGN.md): reveals (✅ Node), count-ups (✅ Node), before/after (✅ Node), header transitions, reduced-motion support.
 - Responsive images (`srcset`, AVIF; WebP and lazy loading ✅ Node), a11y fixes (A11Y-01/02).
 - **Done when:** Lighthouse mobile ≥ 90 perf / ≥ 95 a11y on the seeded homepage; the design review against
   arabwood-style rhythm passes (user sign-off).

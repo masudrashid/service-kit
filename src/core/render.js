@@ -2,6 +2,7 @@
 import path from 'node:path';
 import nunjucks from 'nunjucks';
 import { imageUrl } from './images.js';
+import { videoEmbed } from './validate.js';
 import { fontsUrl, isDark, siteLogo, themeStyle } from './theme.js';
 
 export function whatsappUrl(number, message = '') {
@@ -51,7 +52,7 @@ export function setupViews(app, extraViews) {
     noCache: process.env.NODE_ENV !== 'production',
   });
   env.addGlobal('whatsappUrl', whatsappUrl);
-  for (const helper of [imageUrl, siteLogo, themeStyle, fontsUrl, isDark, fill]) env.addGlobal(helper.name, helper);
+  for (const helper of [imageUrl, siteLogo, themeStyle, fontsUrl, isDark, fill, videoEmbed]) env.addGlobal(helper.name, helper);
   env.addFilter('accentHeadline', (v) => new nunjucks.runtime.SafeString(accentHeadline(v)));
   env.addFilter('richText', (v) => new nunjucks.runtime.SafeString(richText(v)));
   // JSON for <script type="application/json">: "<" is escaped so content cannot close the tag.

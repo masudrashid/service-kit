@@ -49,6 +49,11 @@ posts JSON; the server keeps only known keys and validates them (`cleanFields`).
 Content saved before a field existed gets that field's default when it is read (`withDefaults`), so adding a field needs no
 migration. Renaming or restructuring one does.
 
+## Lively sections
+`public/js/site.js` adds the movement; without it every section still shows its content. Numbers count up once, and not with
+reduced motion, motion "off" or in the preview. The before/after slider is a range input. A video is a link until it is
+played: `videoEmbed()` accepts only YouTube and Vimeo, and the CSP in `app.js` allows only those two players.
+
 ## Limits
 No page history, scheduled publishing, nested pages, user roles, image focal point or redirects.
 Saving a published page changes the live site at once. Login and enquiry rate limits are in memory, so they are

@@ -20,3 +20,7 @@ and stock images must not be used in a way that suggests the people shown endors
 | gallery-basin.jpg | https://www.pexels.com/photo/9462644/ |
 | gallery-lounge.jpg | https://www.pexels.com/photo/7546721/ |
 | gallery-counter.jpg | https://www.pexels.com/photo/5591909/ |
+| after-lounge.jpg | Made from gallery-lounge.jpg |
+| before-lounge.jpg | Made from gallery-lounge.jpg: **the dirt is added by computer**, only to show how the slider works |
+
+Never publish the before/after pair as real work. Use two photos of a real job, taken from the same spot.

@@ -20,3 +20,7 @@ and stock images must not be used in a way that suggests the people shown endors
 | gallery-wheel-rinse.jpg | https://www.pexels.com/photo/5693651/ |
 | gallery-machine-polish.jpg | https://www.pexels.com/photo/5233259/ |
 | gallery-wash-tunnel.jpg | https://www.pexels.com/photo/6526349/ |
+| after-door.jpg | Made from gallery-final-dry.jpg |
+| before-door.jpg | Made from gallery-final-dry.jpg: **the dirt is added by computer**, only to show how the slider works |
+
+Never publish the before/after pair as real work. Use two photos of a real job, taken from the same spot.

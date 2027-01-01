@@ -50,8 +50,8 @@ To run two sites at once, give each its own `PORT` in its `.env`.
 
 ## What the admin can change
 - **Dashboard:** enquiry totals, enquiries per day and the latest messages.
-- **Pages:** with a live preview beside the form (on screens 1200px and wider). Create, edit, preview, publish and delete. Each page is a list of sections (hero, text, services,
-  pricing, gallery, testimonials, FAQ, locations, call to action, enquiry form) that can be added, reordered and removed.
+- **Pages:** with a live preview beside the form (on screens 1200px and wider). Create, edit, preview, publish and delete. Each page is a list of sections (hero, text, text with
+  photo or video, services, pricing, features, steps, numbers, before/after slider, gallery, testimonials, FAQ, locations, call to action, enquiry form) that can be added, reordered and removed.
 - **Content:** services, packages, testimonials, FAQs and locations. Enter each once; page sections show the whole list or
   chosen items. Saving updates every page, the search and the price list at once. Items can be hidden instead of deleted.
 - **Settings:** brand (name, logos, tab icon), theme (ready-made looks, colours, fonts, corners, motion), WhatsApp,
@@ -91,6 +91,7 @@ test/           node:test suite
 - **Add a section type:** add an entry to `src/core/blocks.js` and a template `src/core/views/blocks/<type>.html`,
   or the same two files under `src/vehicle_services/` if only vehicle businesses need it.
   The admin form is generated from the entry.
+- **Add an icon for features:** a `<symbol>` in `public/icons.svg` and its name in `FEATURE_ICONS` (`src/core/blocks.js`).
 - **Add a shared list:** describe it like `SERVICES` in `src/vehicle_services/blocks.js` and use it in a block with
   `items(...)`. It then appears under Content by itself.
 - **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template. Visible words in

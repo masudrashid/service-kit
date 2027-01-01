@@ -42,6 +42,74 @@ document.addEventListener("DOMContentLoaded", () => {
     revealables.forEach((el) => el.classList.add("is-visible"));
   }
 
+  // Numbers count up when they come into view. The final text is already in the page, so nothing is lost without this.
+  const root = document.documentElement;
+  const still =
+    root.classList.contains("is-preview") ||
+    root.dataset.motion === "off" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const countUp = (node) => {
+    const text = node.textContent;
+    const match = /\d[\d,]*(\.\d+)?/.exec(text);
+    if (!match) return;
+    const goal = Number(match[0].replace(/,/g, ""));
+    const decimals = match[1] ? match[1].length - 1 : 0;
+    const grouped = match[0].includes(",");
+    const write = (number) => {
+      const shown = grouped ? Math.round(number).toLocaleString(match[0].match(/,\d\d,/) ? "en-IN" : "en-US") : number.toFixed(decimals);
+      node.textContent = text.slice(0, match.index) + shown + text.slice(match.index + match[0].length);
+    };
+    const begin = performance.now();
+    const step = (now) => {
+      const part = Math.min(1, Math.max(0, (now - begin) / 1400));
+      if (part === 1) node.textContent = text;
+      else {
+        write(goal * (1 - (1 - part) ** 3));
+        requestAnimationFrame(step);
+      }
+    };
+    step(begin);
+  };
+  if (!still && "IntersectionObserver" in window) {
+    const counter = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          counter.unobserve(entry.target);
+          countUp(entry.target);
+        }),
+      { threshold: 0.6 },
+    );
+    document.querySelectorAll("[data-count]").forEach((node) => counter.observe(node));
+  }
+
+  // Before and after: a range input, so it works by mouse, touch and keyboard. Without JavaScript both photos are shown.
+  document.querySelectorAll("[data-compare]").forEach((box) => {
+    const range = box.querySelector("input");
+    const move = () => box.style.setProperty("--at", `${range.value}%`);
+    range.hidden = false;
+    range.addEventListener("input", move);
+    move();
+    box.classList.add("ready");
+  });
+
+  // The video player loads only after the visitor asks for it
+  document.querySelectorAll("[data-player]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const player = document.createElement("iframe");
+      const url = new URL(link.dataset.player);
+      url.searchParams.set("autoplay", "1");
+      player.src = url.href;
+      player.title = link.textContent.trim();
+      player.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      player.className = "media-frame";
+      link.replaceWith(player);
+      player.focus();
+    });
+  });
+
   // A search result or link to one question opens it
   const openQuestion = () => {
     const target = document.getElementById(window.location.hash.slice(1));

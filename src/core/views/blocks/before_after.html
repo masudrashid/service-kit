@@ -1,0 +1,23 @@
+<section class="section wrap"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="section-head reveal">
+    <div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div>
+    {% if v.body %}<p>{{ v.body }}</p>{% endif %}
+  </div>
+  <div class="compare-grid">
+    {% for pair in v.pairs %}
+    {% set before = images.get(pair.before) %}{% set after = images.get(pair.after) %}
+    {% if before and after %}
+    {# "full" is the only size that is never cropped, so both photos keep lining up #}
+    <figure class="reveal">
+      <div class="compare" data-compare>
+        <div class="compare-after"><img src="{{ imageUrl(after, 'full') }}" width="{{ after.width }}" height="{{ after.height }}" alt="{{ v.after_label }}: {{ after.title }}" loading="lazy" decoding="async"><span>{{ v.after_label }}</span></div>
+        <div class="compare-before"><img src="{{ imageUrl(before, 'full') }}" width="{{ before.width }}" height="{{ before.height }}" alt="{{ v.before_label }}: {{ before.title }}" loading="lazy" decoding="async"><span>{{ v.before_label }}</span></div>
+        <input type="range" min="0" max="100" value="50" aria-label="{{ v.before_label }} / {{ v.after_label }}{% if pair.caption %}: {{ pair.caption }}{% endif %}" hidden>
+        <i class="compare-handle" aria-hidden="true"></i>
+      </div>
+      {% if pair.caption %}<figcaption>{{ pair.caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>

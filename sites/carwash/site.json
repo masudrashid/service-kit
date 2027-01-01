@@ -93,6 +93,14 @@
     {
       "file": "gallery-wash-tunnel.jpg",
       "title": "Car in the wash tunnel"
+    },
+    {
+      "file": "before-door.jpg",
+      "title": "Dusty door and mirror"
+    },
+    {
+      "file": "after-door.jpg",
+      "title": "Clean door and mirror"
     }
   ],
   "content": {
@@ -227,7 +235,17 @@
             "image": "hero-foam-bay.jpg",
             "primary_label": "Explore services",
             "primary_url": "#services",
-            "secondary_label": "Chat on WhatsApp"
+            "secondary_label": "Chat on WhatsApp",
+            "proof": [
+              {
+                "value": "4.9/5",
+                "label": "average rating"
+              },
+              {
+                "value": "30 min",
+                "label": "for an exterior wash"
+              }
+            ]
           }
         },
         {
@@ -239,11 +257,65 @@
           }
         },
         {
+          "type": "text_media",
+          "value": {
+            "eyebrow": "ABOUT US",
+            "title": "Small team. High standards.",
+            "image": "service-detailing.jpg",
+            "body": "We started ShineWorks because a good wash should never leave swirls behind.\n\n- Fresh mitts and towels for every car\n- Products that are safe for your paint\n- A final check together with you",
+            "button_label": "Ask us anything",
+            "button_url": "#contact"
+          }
+        },
+        {
+          "type": "features",
+          "value": {
+            "eyebrow": "WHY SHINEWORKS",
+            "title": "Careful hands. Clear prices.",
+            "features": [
+              {
+                "icon": "drop",
+                "title": "Washed by hand",
+                "text": "No worn brushes near your paint."
+              },
+              {
+                "icon": "shield",
+                "title": "Paint-safe products",
+                "text": "pH-neutral foam and soft microfibre."
+              },
+              {
+                "icon": "clock",
+                "title": "Ready when we say",
+                "text": "We agree on a time and keep it."
+              },
+              {
+                "icon": "card",
+                "title": "No surprises",
+                "text": "You know the price before we start."
+              }
+            ]
+          }
+        },
+        {
           "type": "pricing",
           "value": {
             "eyebrow": "SIMPLE, HONEST PRICING",
             "title": "Choose your shine.",
             "pdf_label": "Download price list (PDF)"
+          }
+        },
+        {
+          "type": "before_after",
+          "value": {
+            "eyebrow": "BEFORE AND AFTER",
+            "title": "Drag to see the difference.",
+            "pairs": [
+              {
+                "before": "before-door.jpg",
+                "after": "after-door.jpg",
+                "caption": "Example picture"
+              }
+            ]
           }
         },
         {
@@ -258,6 +330,53 @@
               "gallery-wheel-rinse.jpg",
               "gallery-machine-polish.jpg",
               "gallery-wash-tunnel.jpg"
+            ]
+          }
+        },
+        {
+          "type": "steps",
+          "value": {
+            "title": "Shiny in four steps.",
+            "steps": [
+              {
+                "title": "Send a message",
+                "text": "Tell us about your car on WhatsApp."
+              },
+              {
+                "title": "Drop it off",
+                "text": "Come by at the time we agreed."
+              },
+              {
+                "title": "We get to work",
+                "text": "Foam, wash, dry and detail."
+              },
+              {
+                "title": "Drive away",
+                "text": "Check the result with us, then enjoy the ride."
+              }
+            ]
+          }
+        },
+        {
+          "type": "stats",
+          "value": {
+            "stats": [
+              {
+                "value": "18,000+",
+                "label": "cars washed"
+              },
+              {
+                "value": "12",
+                "label": "years of experience"
+              },
+              {
+                "value": "4.9/5",
+                "label": "average rating"
+              },
+              {
+                "value": "2",
+                "label": "locations in Dhaka"
+              }
             ]
           }
         },

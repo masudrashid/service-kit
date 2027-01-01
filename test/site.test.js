@@ -116,7 +116,7 @@ describe('public site', () => {
     await seed(app.db, app.config, { whatsapp: '8801700000000' });
     assert.equal(getSettings(app.db).whatsapp_number, '8801811111111');
     assert.equal(app.db.prepare('SELECT count(*) AS n FROM pages').get().n, 1);
-    assert.equal(listImages(app.db).length, 10);
+    assert.equal(listImages(app.db).length, 12);
   });
 });
 

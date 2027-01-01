@@ -1,11 +1,11 @@
 // Form fields for blocks and settings. The admin builds its forms from these descriptions, so a new
 // field needs no admin code.
 //
-// Types: text, textarea, richtext, url, color, image, boolean, strings (list of text), select (`options`),
+// Types: text, textarea, richtext, url, video (YouTube or Vimeo link), color, image, boolean, strings (list of text), select (`options`),
 //        images (list of image ids), list (repeatable group with its own `fields`),
 //        items (shared content from a `collection`: all of it, or chosen ids; see content.js)
 // `blankIsDefault`: an emptied field gets its default text back.
-import { isSafeUrl } from './validate.js';
+import { isSafeUrl, videoEmbed } from './validate.js';
 
 export const text = (name, label, fallback = '', extra = {}) => ({ name, label, type: 'text', default: fallback, ...extra });
 export const field = (type, name, label, extra = {}) => ({ name, label, type, ...extra });
@@ -56,6 +56,7 @@ export function cleanFields(fields, input, errors, where) {
       if (f.type === 'url' && out[f.name] && !isSafeUrl(out[f.name])) {
         errors.push(`${label} must start with #, /, https://, mailto: or tel:.`);
       }
+      if (f.type === 'video' && out[f.name] && !videoEmbed(out[f.name])) errors.push(`${label} must be a https:// link to one YouTube or Vimeo video.`);
     }
   }
   return out;

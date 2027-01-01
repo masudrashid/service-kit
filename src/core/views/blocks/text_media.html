@@ -1,0 +1,21 @@
+{% set photo = images.get(v.image) %}
+{% set player = videoEmbed(v.video_url) %}
+<section class="section section-soft"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
+  <div class="wrap text-media{% if v.side == "left" %} media-left{% endif %}{% if not photo and not player %} media-none{% endif %}">
+    <div class="reveal">
+      <div class="eyebrow">{{ v.eyebrow }}</div>
+      <h2>{{ v.title }}</h2>
+      <div class="richtext">{{ v.body | richText }}</div>
+      {% if v.button_label %}<a class="button" href="{{ v.button_url or '/#contact' }}">{{ v.button_label }} ↗</a>{% endif %}
+    </div>
+    {% if player %}
+    {# Without JavaScript this is a normal link to the video #}
+    <a class="media-frame reveal" style="--d:1" href="{{ v.video_url }}" target="_blank" rel="noopener" data-player="{{ player }}">
+      {% if photo %}<img src="{{ imageUrl(photo, 'card') }}" width="720" height="500" alt="" loading="lazy" decoding="async">{% endif %}
+      <span class="play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg>{{ v.video_label }}</span>
+    </a>
+    {% elif photo %}
+    <div class="media-frame reveal" style="--d:1"><img src="{{ imageUrl(photo, 'gallery') }}" width="900" height="700" alt="{{ photo.title }}" loading="lazy" decoding="async"></div>
+    {% endif %}
+  </div>
+</section>

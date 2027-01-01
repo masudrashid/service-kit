@@ -25,7 +25,7 @@ Add `-- --site <name>` to work on another site than carwash.
 - **No fixed colours in `site.css`.** Use its variables; `src/core/theme.js` keeps text readable on any theme.
 - **One block = one entry in `blocks.js` + one template**, in `src/core/` or `src/vehicle_services/`. Every block works on every page.
 - **Shared lists** (services, FAQs, ...) are collections used through `items(...)` fields (`src/core/content.js`), never lists
-  inside a block. Render page bodies only after `resolveBody()`.
+  inside a block. A `list` field is only for points that belong to one section, such as steps. Render page bodies only after `resolveBody()`.
 - **Layers:** `src/core/` never imports from or mentions vehicle services; demo content lives only in `sites/`.
 - **Every admin POST** goes through the CSRF and sign-in checks in `src/core/routes/admin.js`.
 - **Schema changes** are new entries in `MIGRATIONS` (`src/core/db.js`); never edit a shipped one.

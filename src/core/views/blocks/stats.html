@@ -1,0 +1,8 @@
+<section class="stats-band">
+  <div class="wrap">
+    {% if v.eyebrow or v.title %}<div class="section-head reveal"><div>{% if v.eyebrow %}<div class="eyebrow">{{ v.eyebrow }}</div>{% endif %}{% if v.title %}<h2>{{ v.title }}</h2>{% endif %}</div></div>{% endif %}
+    <ul class="stats">
+      {% for stat in v.stats %}<li class="reveal" style="--d:{{ loop.index0 }}"><strong data-count>{{ stat.value }}</strong><span>{{ stat.label }}</span></li>{% endfor %}
+    </ul>
+  </div>
+</section>

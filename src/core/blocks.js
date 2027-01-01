@@ -10,6 +10,21 @@
 import { asArray, cleanFields, eyebrow, field, items, text, withDefaults } from './fields.js';
 
 const section = (value) => [{ title: value.title, text: value.body }];
+/** One search entry for a section with a small list: title, introduction and every point in it. */
+const sectionWithList = (name) => (value) =>
+  [{ title: value.title, text: [value.intro, ...value[name].map((item) => `${item.title}: ${item.text}`)].filter(Boolean).join(' ') }];
+const choice = (name, label, options, extra) =>
+  field('select', name, label, { options: Object.entries(options).map(([value, text]) => ({ value, label: text })), default: Object.keys(options)[0], ...extra });
+
+/** Symbols in public/icons.svg that an admin can pick. */
+export const FEATURE_ICONS = {
+  check: 'Tick', star: 'Star', sparkle: 'Sparkle', shield: 'Shield', clock: 'Clock', bolt: 'Lightning', drop: 'Water drop', leaf: 'Leaf',
+  heart: 'Heart', people: 'People', tool: 'Tool', home: 'House', pin: 'Map pin', phone: 'Phone', calendar: 'Calendar', card: 'Payment card',
+};
+const NUMBERS = [
+  text('value', 'Number (e.g. 1,200+ or 4.9/5)', '', { required: true }),
+  text('label', 'Label', '', { required: true }),
+];
 
 const TESTIMONIALS = {
   name: 'testimonials',
@@ -54,6 +69,7 @@ export const CORE_BLOCKS = {
     label: 'Hero banner',
     icon: 'hero',
     fields: [
+      choice('layout', 'Layout', { full: 'Photo behind the text', split: 'Photo beside the text', center: 'Centred text on the photo' }),
       eyebrow('WELCOME'),
       text('title', 'Headline (second sentence is highlighted)', 'A clear headline. A line that stands out.', { required: true }),
       field('textarea', 'description', 'Description'),
@@ -61,6 +77,7 @@ export const CORE_BLOCKS = {
       text('primary_label', 'Main button label', 'Explore services'),
       field('url', 'primary_url', 'Main button link', { default: '#services' }),
       text('secondary_label', 'WhatsApp button label (empty hides the button)', 'Chat on WhatsApp'),
+      field('list', 'proof', 'Proof points below the buttons (2 or 3 work best)', { itemLabel: 'Proof point', fields: NUMBERS }),
     ],
   },
   text: {
@@ -72,6 +89,89 @@ export const CORE_BLOCKS = {
       eyebrow(),
       text('title', 'Title', '', { required: true }),
       field('richtext', 'body', 'Text', { help: 'Blank line = new paragraph. "## " heading, "- " list, **bold**.' }),
+    ],
+  },
+  text_media: {
+    label: 'Text with photo or video',
+    icon: 'media',
+    anchor: 'about',
+    search: section,
+    fields: [
+      choice('side', 'Photo position', { right: 'Right of the text', left: 'Left of the text' }),
+      eyebrow('ABOUT US'),
+      text('title', 'Title', '', { required: true }),
+      field('richtext', 'body', 'Text', { help: 'Blank line = new paragraph. "## " heading, "- " list, **bold**.' }),
+      field('image', 'image', 'Photo'),
+      field('video', 'video_url', 'Video link (optional)', {
+        help: 'YouTube or Vimeo. The photo is shown first; the video loads only when a visitor presses play.',
+      }),
+      text('video_label', 'Play button label', 'Play video'),
+      text('button_label', 'Button label (empty hides the button)'),
+      field('url', 'button_url', 'Button link', { default: '/#contact' }),
+    ],
+  },
+  features: {
+    label: 'Features (why us)',
+    icon: 'features',
+    anchor: 'why-us',
+    search: sectionWithList('features'),
+    fields: [
+      eyebrow('WHY CHOOSE US'),
+      text('title', 'Title', 'Done properly, every time.', { required: true }),
+      field('textarea', 'intro', 'Introduction'),
+      field('list', 'features', 'Features', {
+        itemLabel: 'Feature',
+        fields: [
+          choice('icon', 'Icon', FEATURE_ICONS),
+          text('title', 'Title', '', { required: true }),
+          field('textarea', 'text', 'Text'),
+        ],
+      }),
+    ],
+  },
+  steps: {
+    label: 'Steps (how it works)',
+    icon: 'steps',
+    anchor: 'how-it-works',
+    search: sectionWithList('steps'),
+    fields: [
+      eyebrow('HOW IT WORKS'),
+      text('title', 'Title', 'Simple from start to finish.', { required: true }),
+      field('textarea', 'intro', 'Introduction'),
+      field('list', 'steps', 'Steps (numbered automatically)', {
+        itemLabel: 'Step',
+        fields: [text('title', 'Title', '', { required: true }), field('textarea', 'text', 'Text')],
+      }),
+    ],
+  },
+  stats: {
+    label: 'Numbers',
+    icon: 'stats',
+    fields: [
+      eyebrow(),
+      text('title', 'Title (optional)'),
+      field('list', 'stats', 'Numbers (they count up when they come into view)', { itemLabel: 'Number', fields: NUMBERS }),
+    ],
+  },
+  before_after: {
+    label: 'Before and after',
+    icon: 'compare',
+    anchor: 'before-after',
+    search: section,
+    fields: [
+      eyebrow('BEFORE AND AFTER'),
+      text('title', 'Title', 'Drag to see the difference.', { required: true }),
+      field('textarea', 'body', 'Introduction'),
+      field('list', 'pairs', 'Photo pairs', {
+        itemLabel: 'Photo pair',
+        fields: [
+          field('image', 'before', 'Before', { help: 'Take both photos from the same spot, so that they line up.' }),
+          field('image', 'after', 'After'),
+          text('caption', 'Caption (optional)'),
+        ],
+      }),
+      text('before_label', 'Label on the first photo', 'Before'),
+      text('after_label', 'Label on the second photo', 'After'),
     ],
   },
   gallery: {

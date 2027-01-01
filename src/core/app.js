@@ -34,6 +34,7 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
           styleSrcAttr: ["'unsafe-inline'"], // templates set the animation delay: style="--d:1"
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:'],
+          frameSrc: ["'self'", 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'], // see videoEmbed()
           upgradeInsecureRequests: config.secureCookies ? [] : null,
         },
       },

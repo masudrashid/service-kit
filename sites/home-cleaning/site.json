@@ -93,6 +93,14 @@
     {
       "file": "gallery-counter.jpg",
       "title": "Polishing a white worktop"
+    },
+    {
+      "file": "before-lounge.jpg",
+      "title": "Lounge before cleaning"
+    },
+    {
+      "file": "after-lounge.jpg",
+      "title": "Lounge after cleaning"
     }
   ],
   "content": {
@@ -228,7 +236,17 @@
             "image": "hero-mopping.jpg",
             "primary_label": "Explore services",
             "primary_url": "#services",
-            "secondary_label": "Chat on WhatsApp"
+            "secondary_label": "Chat on WhatsApp",
+            "proof": [
+              {
+                "value": "4.8/5",
+                "label": "average rating"
+              },
+              {
+                "value": "100%",
+                "label": "checked cleaners"
+              }
+            ]
           }
         },
         {
@@ -240,11 +258,65 @@
           }
         },
         {
+          "type": "text_media",
+          "value": {
+            "eyebrow": "ABOUT US",
+            "title": "People you can trust at home.",
+            "image": "gallery-living-room.jpg",
+            "body": "The same small team visits you each time, so they know your home and how you like it.\n\n- Trained and background-checked\n- Own products and equipment\n- A checklist for every room",
+            "button_label": "Ask us anything",
+            "button_url": "#contact"
+          }
+        },
+        {
+          "type": "features",
+          "value": {
+            "eyebrow": "WHY FRESHNEST",
+            "title": "Thorough, friendly, on time.",
+            "features": [
+              {
+                "icon": "people",
+                "title": "A team you know",
+                "text": "The same faces at every visit."
+              },
+              {
+                "icon": "leaf",
+                "title": "Gentle products",
+                "text": "Safe around children and pets."
+              },
+              {
+                "icon": "check",
+                "title": "Room-by-room checklist",
+                "text": "Nothing gets forgotten."
+              },
+              {
+                "icon": "card",
+                "title": "Clear prices",
+                "text": "Agreed before we start."
+              }
+            ]
+          }
+        },
+        {
           "type": "pricing",
           "value": {
             "eyebrow": "SIMPLE, HONEST PRICING",
             "title": "Choose your clean.",
             "pdf_label": "Download price list (PDF)"
+          }
+        },
+        {
+          "type": "before_after",
+          "value": {
+            "eyebrow": "BEFORE AND AFTER",
+            "title": "Drag to see the difference.",
+            "pairs": [
+              {
+                "before": "before-lounge.jpg",
+                "after": "after-lounge.jpg",
+                "caption": "Example picture"
+              }
+            ]
           }
         },
         {
@@ -259,6 +331,53 @@
               "gallery-window.jpg",
               "gallery-counter.jpg",
               "gallery-lounge.jpg"
+            ]
+          }
+        },
+        {
+          "type": "steps",
+          "value": {
+            "title": "A clean home in four steps.",
+            "steps": [
+              {
+                "title": "Send a message",
+                "text": "Tell us the number of rooms and your area."
+              },
+              {
+                "title": "Get a price",
+                "text": "We confirm the price and the time."
+              },
+              {
+                "title": "We clean",
+                "text": "Room by room, with our checklist."
+              },
+              {
+                "title": "Relax",
+                "text": "Have a look with us, then put your feet up."
+              }
+            ]
+          }
+        },
+        {
+          "type": "stats",
+          "value": {
+            "stats": [
+              {
+                "value": "6,500+",
+                "label": "homes cleaned"
+              },
+              {
+                "value": "9",
+                "label": "years of experience"
+              },
+              {
+                "value": "4.8/5",
+                "label": "average rating"
+              },
+              {
+                "value": "35",
+                "label": "trained cleaners"
+              }
             ]
           }
         },
