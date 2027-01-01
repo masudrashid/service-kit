@@ -25,7 +25,8 @@ Observed on the homepage (text-level analysis; exact fonts/colours could not be 
 Do **not** copy their copy, images, logo or exact layout.
 
 ## Tokens (CSS custom properties)
-Target set. Today `public/css/site.css` has `--primary --accent --dark --ink --muted --panel --line --font --display`.
+Target set. Today `public/css/site.css` uses `--primary --accent --dark --ink …`, listed at the top of that file. The theme
+settings fill them through `src/core/theme.js`, which also picks text colours with enough contrast.
 ```
 Colour   --c-primary --c-accent --c-bg --c-surface --c-surface-2 --c-text --c-muted --c-line --c-on-primary --c-on-accent
          Derive surfaces/lines from bg + text with color-mix() so ONE admin change re-themes everything:
@@ -35,7 +36,7 @@ Space    --space-1 … --space-10 (4px base), --section-y: clamp(72px, 10vw, 128
 Shape    --radius (0 / 6px / 16px from the "radius" setting), --shadow-glow (primary-tinted)
 Motion   --ease-out: cubic-bezier(.2,.8,.2,1); --dur-1 150ms, --dur-2 300ms, --dur-3 600ms
 ```
-No component may use a raw hex colour; today's `site.css` does in many places (GAP-02).
+No component may use a raw hex colour. Exceptions: WhatsApp green, shadows, and the photo viewer, which is always dark.
 
 ## Fonts
 Self-host WOFF2 (Latin subset, plus Bengali if needed), `font-display: swap`, preload only the display font.

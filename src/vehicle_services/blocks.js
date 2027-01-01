@@ -9,7 +9,7 @@ export const BLOCKS = {
     ticker: (value) => value.services.map((service) => service.title),
     search: (value) =>
       value.services.map((service, i) => ({
-        kind: 'Service', title: service.title, text: service.description, price: service.price, image: service.image, item: i + 1,
+        kind: value.result_label, title: service.title, text: service.description, price: service.price, image: service.image, item: i + 1,
       })),
     fields: [
       eyebrow('WHAT WE DO'),
@@ -25,6 +25,11 @@ export const BLOCKS = {
           text('whatsapp_message', 'Custom WhatsApp message (optional)'),
         ],
       }),
+      text('whatsapp_label', 'WhatsApp link label (empty hides the link)', 'Enquire on WhatsApp'),
+      text('whatsapp_message', 'Standard WhatsApp message', "Hello! I'm interested in {service}. Could you please share details and pricing?", {
+        help: '{service} becomes the name of the service.',
+      }),
+      text('result_label', 'Label in search results', 'Service'),
     ],
   },
   pricing: {
@@ -33,7 +38,7 @@ export const BLOCKS = {
     anchor: 'packages',
     search: (value) =>
       value.packages.map((item, i) => ({
-        kind: 'Package', title: item.name, text: [item.description, item.features.join(', ')].filter(Boolean).join(' '), price: item.price, item: i + 1,
+        kind: value.result_label, title: item.name, text: [item.description, item.features.join(', ')].filter(Boolean).join(' '), price: item.price, item: i + 1,
       })),
     fields: [
       eyebrow('SIMPLE, HONEST PRICING'),
@@ -51,6 +56,11 @@ export const BLOCKS = {
         ],
       }),
       text('pdf_label', 'PDF download button label (empty hides the button)', 'Download price list (PDF)'),
+      text('pdf_title', 'Heading in the PDF', 'Packages & prices'),
+      text('whatsapp_message', 'WhatsApp message', 'Hello! I would like to enquire about the {package} package.', {
+        help: '{package} becomes the name of the package.',
+      }),
+      text('result_label', 'Label in search results', 'Package'),
     ],
   },
 };

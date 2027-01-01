@@ -53,14 +53,15 @@ function addSampleEnquiries(db, { names, services }) {
     console.log('The inbox is not empty; no sample enquiries added.');
     return;
   }
-  const insert = db.prepare('INSERT INTO enquiries (name, phone, email, service, message, created_at) VALUES (?,?,?,?,?,?)');
+  const insert = db.prepare('INSERT INTO enquiries (name, phone, email, service, message, created_at, status) VALUES (?,?,?,?,?,?,?)');
   const perDay = [1, 2, 0, 3, 1, 2, 4, 1, 3, 2, 5, 3, 4, 2]; // oldest day first
   let n = 0;
   perDay.forEach((count, day) => {
     for (let i = 0; i < count; i += 1, n += 1) {
       const when = new Date(Date.now() - (perDay.length - 1 - day) * 86_400_000 - i * 60_000);
       insert.run(`${names[n % names.length]} (sample)`, `+880 1700 0000${String(n).padStart(2, '0')}`, '',
-        services[n % services.length], 'Sample enquiry for demonstration.', when.toISOString());
+        services[n % services.length], 'Sample enquiry for demonstration.', when.toISOString(),
+        day > perDay.length - 4 ? 'new' : ['booked', 'contacted', 'done'][n % 3]);
     }
   });
   console.log(`Added ${n} sample enquiries, each marked "(sample)".`);

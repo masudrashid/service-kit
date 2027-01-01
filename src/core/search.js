@@ -9,23 +9,23 @@ const plain = (text) => String(text ?? '').replace(/\*\*|^(## |- )/gm, '').repla
 const shorten = (text) => (text.length > 150 ? `${text.slice(0, 150).replace(/\s+\S*$/, '')}…` : text);
 
 /** Everything searchable on one page. What a section offers is up to its block's `search`. */
-function entries(blocks, page) {
+function entries(blocks, page, settings) {
   const url = `/${page.slug}`;
-  const list = [{ kind: 'Page', title: page.title, text: [page.intro, page.meta_description].filter(Boolean).join(' '), url }];
+  const list = [{ kind: settings.text_result_page, title: page.title, text: [page.intro, page.meta_description].filter(Boolean).join(' '), url }];
   for (const { type, value, anchor } of withAnchors(blocks, page.body)) {
     for (const { item, ...entry } of blocks[type]?.search?.(value) ?? []) {
-      list.push({ ...entry, text: plain(entry.text), url: anchor ? `${url}#${anchor}${item ? `-${item}` : ''}` : url });
+      list.push({ kind: settings.text_result_section, ...entry, text: plain(entry.text), url: anchor ? `${url}#${anchor}${item ? `-${item}` : ''}` : url });
     }
   }
   return list;
 }
 
 /** Every word must match somewhere in an entry; matches in the title come first. */
-export function search(blocks, pages, query) {
+export function search(blocks, pages, query, settings) {
   const words = normalise(query).split(/\s+/).filter(Boolean).slice(0, 8);
   if (!words.length) return [];
   return pages
-    .flatMap((page) => entries(blocks, page))
+    .flatMap((page) => entries(blocks, page, settings))
     .map((entry) => {
       const title = normalise(entry.title);
       const price = normalise(entry.price);

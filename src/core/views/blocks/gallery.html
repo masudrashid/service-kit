@@ -6,7 +6,7 @@
     {% if photo %}
     <a class="gallery-item reveal" style="--d:{{ loop.index0 }}" href="{{ imageUrl(photo, 'full') }}" data-lightbox>
       <img src="{{ imageUrl(photo, 'gallery') }}" width="900" height="700" alt="{{ photo.title }}" loading="lazy" decoding="async">
-      <span>View ↗</span>
+      {% if v.view_label %}<span>{{ v.view_label }} ↗</span>{% endif %}
     </a>
     {% endif %}
     {% endfor %}

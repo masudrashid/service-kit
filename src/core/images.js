@@ -14,9 +14,17 @@ export const VARIANTS = {
 const ALLOWED_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif', 'avif', 'heif']);
 
 export const listImages = (db) => db.prepare('SELECT * FROM images ORDER BY id DESC').all();
-export const getImage = (db, id) => db.prepare('SELECT * FROM images WHERE id = ?').get(id);
+export const getImage = (db, id) => db.prepare('SELECT * FROM images WHERE id = ?').get(id ?? 0);
 export const imageMap = (db) => new Map(listImages(db).map((image) => [image.id, image]));
 export const imageUrl = (image, variant) => `/media/${image.file}-${variant}.webp`;
+
+/** Square PNG for the browser tab. */
+export const iconPng = async (dataDir, image) =>
+  // Read first: given a path, sharp keeps the file open, and Windows then refuses to delete the photo.
+  sharp(await fs.readFile(path.join(dataDir, 'media', `${image.file}-logo.webp`)))
+    .resize({ width: 180, height: 180, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
 
 export async function addImage(db, dataDir, buffer, title) {
   // Check the real content, not the file name. SVG is rejected because it can carry scripts.

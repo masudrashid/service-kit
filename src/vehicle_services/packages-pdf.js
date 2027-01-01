@@ -4,6 +4,7 @@ import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import sharp from 'sharp';
 import { ROOT } from '../core/config.js';
+import { siteLogo } from '../core/theme.js';
 
 const PAGE = { width: 595.28, height: 841.89 }; // A4 in points
 const MARGIN = 40;
@@ -32,7 +33,7 @@ export async function renderPackagesPdf({ page, settings, images, config, now = 
   const hero = page.body.find((block) => block.type === 'hero');
   const [cover, logo] = await Promise.all([
     photo(config, images.get(hero?.value.image), 'hero', (s) => s.resize(1190, 336, { position: 'attention' }).jpeg({ quality: 72 })),
-    photo(config, images.get(settings.logo), 'logo', (s) => s.png()),
+    photo(config, siteLogo(settings, images, true), 'logo', (s) => s.png()),
   ]);
 
   const title = `${settings.business_name} packages`;
@@ -65,7 +66,7 @@ export async function renderPackagesPdf({ page, settings, images, config, now = 
   doc.rect(0, band, PAGE.width, 5).fill(stripe);
   if (logo) doc.image(logo, MARGIN, 24, { fit: [170, 44] });
   else font('bold', 15, '#ffffff').text(settings.business_name, MARGIN, 32, { width: 340, ...oneLine(22) });
-  font('bold', 32, '#ffffff').text('Packages & prices', MARGIN, 78, { width: WIDTH, ...oneLine(46) });
+  font('bold', 32, '#ffffff').text(packageBlocks(page)[0].value.pdf_title ?? 'Packages & prices', MARGIN, 78, { width: WIDTH, ...oneLine(46) });
   const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: config.timeZone }).format(now);
   font('regular', 11, '#d3dcea').text([settings.tagline, date].filter(Boolean).join('  ·  '), MARGIN, 124, { width: WIDTH, ...oneLine(18) });
 

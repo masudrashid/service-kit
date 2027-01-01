@@ -114,12 +114,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const results = await response.json();
         list.replaceChildren(...results.map(show));
         status.textContent = results.length
-          ? `${results.length} result${results.length === 1 ? "" : "s"}`
-          : `Nothing found for “${query}”. Try a shorter word.`;
+          ? searchBox.dataset.count.replace("{count}", results.length)
+          : searchBox.dataset.none;
       } catch (error) {
         if (error.name === "AbortError") return;
         list.replaceChildren();
-        status.textContent = "Search is not available right now. Please try again.";
+        status.textContent = searchBox.dataset.error;
       }
     };
 

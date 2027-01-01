@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ page.seo_title or page.title }}{% endblock %}
-{% block meta_description %}{{ page.meta_description or (settings.business_name + ": " + settings.tagline) }}{% endblock %}
+{% block meta_description %}{{ page.meta_description or settings.seo_description or (settings.business_name + ": " + settings.tagline) }}{% endblock %}
+{% block share %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ settings.business_name }}">
+  <meta property="og:title" content="{{ page.seo_title or page.title }}">
+  <meta property="og:description" content="{{ page.meta_description or settings.seo_description or settings.tagline }}">
+  {% if origin %}<meta property="og:url" content="{{ origin }}{{ path }}">
+  {% set picture = images.get(settings.share_image) %}
+  {% if picture %}<meta property="og:image" content="{{ origin }}{{ imageUrl(picture, 'hero') }}"><meta name="twitter:card" content="summary_large_image">{% endif %}{% endif %}
+{% endblock %}
 {% block content %}
 {% set waDefault = whatsappUrl(settings.whatsapp_number, settings.whatsapp_message) %}
 {% if not hasHero %}

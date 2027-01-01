@@ -3,12 +3,12 @@
 // A block = an entry like these + a template in views/blocks/<type>.html. Besides `label` and `fields`:
 //   icon     symbol name in views/admin/icons.html
 //   anchor   id of the section, so menus and search results can link to it
-//   search   (value) => entries for the site search: { kind, title, text, price?, image?, item? }
+//   search   (value) => entries for the site search: { kind?, title, text, price?, image?, item? }
 //            `item` is the number of a card inside the section, linked as #<anchor>-<item>
 //   ticker   (value) => words for the moving strip below the hero banner
-import { asArray, cleanFields, eyebrow, field, text } from './fields.js';
+import { asArray, cleanFields, eyebrow, field, text, withDefaults } from './fields.js';
 
-const section = (value) => [{ kind: 'Section', title: value.title, text: value.body }];
+const section = (value) => [{ title: value.title, text: value.body }];
 
 export const CORE_BLOCKS = {
   hero: {
@@ -21,7 +21,7 @@ export const CORE_BLOCKS = {
       field('image', 'image', 'Background photo'),
       text('primary_label', 'Main button label', 'Explore services'),
       field('url', 'primary_url', 'Main button link', { default: '#services' }),
-      text('secondary_label', 'WhatsApp button label', 'Chat on WhatsApp'),
+      text('secondary_label', 'WhatsApp button label (empty hides the button)', 'Chat on WhatsApp'),
     ],
   },
   text: {
@@ -44,6 +44,7 @@ export const CORE_BLOCKS = {
       eyebrow('OUR WORK'),
       text('title', 'Title', 'See the results.', { required: true }),
       field('images', 'images', 'Photos'),
+      text('view_label', 'Label on a photo', 'View'),
     ],
   },
   testimonials: {
@@ -114,6 +115,7 @@ export function cleanBody(blocks, input) {
 /**
  * Adds each section's id. The first block of a type gets the plain name (menus link to it); later ones
  * are numbered, so ids stay unique. Cards inside add their own number, e.g. #services-2.
+ * Fields added since the page was saved get their defaults.
  */
 export function withAnchors(blocks, body) {
   const used = {};
@@ -121,6 +123,7 @@ export function withAnchors(blocks, body) {
     const name = blocks[block.type]?.anchor;
     used[block.type] = (used[block.type] ?? 0) + 1;
     const anchor = name && used[block.type] > 1 ? `${name}-section${used[block.type]}` : (name ?? '');
-    return { ...block, anchor };
+    const value = blocks[block.type] ? withDefaults(blocks[block.type].fields, block.value) : block.value;
+    return { ...block, value, anchor };
   });
 }

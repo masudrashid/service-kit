@@ -7,6 +7,7 @@ import { combineBlocks } from './blocks.js';
 import { ROOT } from './config.js';
 import { createMailer } from './enquiries.js';
 import { setupViews } from './render.js';
+import { getSettings } from './settings.js';
 import { adminRoutes } from './routes/admin.js';
 import { publicRoutes } from './routes/public.js';
 import { sameOrigin, sessions } from './security.js';
@@ -57,7 +58,7 @@ export function createApp({ db, config, vertical, send = createMailer(config) })
   app.use(vertical.routes({ db, config }));
   app.use(publicRoutes({ db, blocks, config, send }));
 
-  app.use((req, res) => res.status(404).render('404'));
+  app.use((req, res) => res.status(404).render('404', { settings: getSettings(db) }));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : (error.status ?? 500);

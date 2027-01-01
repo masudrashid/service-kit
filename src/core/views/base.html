@@ -1,36 +1,35 @@
 <!doctype html>
-<html lang="en" class="no-js{% if preview %} is-preview{% endif %}">
+<html lang="en" class="no-js{% if preview %} is-preview{% endif %}" data-motion="{{ settings.motion }}"{% if not isDark(settings) %} data-tone="light"{% endif %}{% if not settings.sticky_header %} data-header="static"{% endif %}{% if preview %} style="{{ themeStyle(settings) }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ settings.business_name }}{% endblock %} | {{ settings.tagline }}</title>
-  <meta name="description" content="{% block meta_description %}{{ settings.business_name }}: {{ settings.tagline }}{% endblock %}">
+  <title>{% block title %}{{ settings.business_name }}{% endblock %} | {{ settings.title_suffix or settings.tagline }}</title>
+  <meta name="description" content="{% block meta_description %}{{ settings.seo_description or (settings.business_name + ": " + settings.tagline) }}{% endblock %}">
   <meta name="theme-color" content="{{ settings.dark_color }}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23{{ settings.accent_color.slice(1) }}'/%3E%3C/svg%3E">
+  {% if settings.google_verification %}<meta name="google-site-verification" content="{{ settings.google_verification }}">{% endif %}
+  {% block share %}{% endblock %}
+  {% set favicon = images.get(settings.favicon) %}
+  {% if favicon %}<link rel="icon" type="image/png" href="/favicon.png?v={{ favicon.file }}"><link rel="apple-touch-icon" href="/favicon.png?v={{ favicon.file }}">
+  {% else %}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23{{ settings.accent_color.slice(1) }}'/%3E%3C/svg%3E">{% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{{ fontsUrl(settings) }}" rel="stylesheet">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/theme.css">
   {% if not preview %}<script nonce="{{ nonce }}">document.documentElement.classList.replace("no-js","js")</script>{% endif %}
 </head>
 <body>
 {% set waDefault = whatsappUrl(settings.whatsapp_number, settings.whatsapp_message) %}
+{% set logo = siteLogo(settings, images) %}
+{% macro brand() %}{% if logo %}<img src="{{ imageUrl(logo, 'logo') }}" alt="{{ settings.business_name }}">{% else %}<span class="brand-mark">{{ settings.business_name.slice(0, 1) | upper }}</span><span>{{ settings.business_name | upper }}</span>{% endif %}{% endmacro %}
 <header class="site-header">
-  <a class="brand" href="/">
-    {% set logo = images.get(settings.logo) %}
-    {% if logo %}
-      <img src="{{ imageUrl(logo, 'logo') }}" alt="{{ settings.business_name }}">
-    {% else %}
-      <span class="brand-mark">{{ settings.business_name.slice(0, 1) | upper }}</span><span>{{ settings.business_name | upper }}</span>
-    {% endif %}
-  </a>
+  <a class="brand" href="/">{{ brand() }}</a>
   <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
   <nav class="main-nav">
     {% for link in settings.nav_links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
   </nav>
   <div class="header-actions">
-    {% if settings.show_search %}<a class="search-open" href="/search" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>{% endif %}
+    {% if settings.show_search %}<a class="search-open" href="/search" aria-label="{{ settings.text_search }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>{% endif %}
     {% if settings.header_cta_label %}<a class="button button-small header-cta" href="{{ settings.header_cta_url }}">{{ settings.header_cta_label }} <span>↗</span></a>{% endif %}
   </div>
 </header>
@@ -43,38 +42,43 @@
 <footer class="site-footer" id="site-footer">
   <div class="footer-top">
     <div>
-      <a class="brand footer-brand" href="/"><span class="brand-mark">{{ settings.business_name.slice(0, 1) | upper }}</span><span>{{ settings.business_name | upper }}</span></a>
+      <a class="brand footer-brand" href="/">{{ brand() }}</a>
       <p>{{ settings.tagline }}</p>
-      {% if settings.facebook_url or settings.instagram_url %}
-      <div class="socials">
-        {% if settings.facebook_url %}<a href="{{ settings.facebook_url }}" target="_blank" rel="noopener">Facebook ↗</a>{% endif %}
-        {% if settings.instagram_url %}<a href="{{ settings.instagram_url }}" target="_blank" rel="noopener">Instagram ↗</a>{% endif %}
-      </div>
+      {% if settings.social_links.length %}
+      <div class="socials">{% for link in settings.social_links %}<a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }} ↗</a>{% endfor %}</div>
       {% endif %}
     </div>
+    {% for column in settings.footer_columns %}
     <div>
-      <h4>Explore</h4>
-      {% for link in settings.footer_links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+      <h4>{{ column.title }}</h4>
+      {% for link in column.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
     </div>
+    {% endfor %}
     <div>
-      <h4>Get in touch</h4>
+      <h4>{{ settings.text_contact_heading }}</h4>
       {% if settings.phone %}<a href="tel:{{ settings.phone }}">{{ settings.phone }}</a>{% endif %}
       {% if settings.email %}<a href="mailto:{{ settings.email }}">{{ settings.email }}</a>{% endif %}
-      {% if settings.address %}<span>{{ settings.address }}</span>{% endif %}
+      {% if settings.address and settings.map_url %}<a href="{{ settings.map_url }}" target="_blank" rel="noopener">{{ settings.address }} ↗</a>{% elif settings.address %}<span>{{ settings.address }}</span>{% endif %}
     </div>
+    {% if settings.opening_hours %}
+    <div>
+      <h4>{{ settings.text_hours_heading }}</h4>
+      <span class="hours">{{ settings.opening_hours }}</span>
+    </div>
+    {% endif %}
   </div>
-  <div class="footer-bottom"><span>© {{ year }} {{ settings.business_name }}. All rights reserved.</span></div>
+  <div class="footer-bottom"><span>© {{ year }} {{ settings.business_name }}. {{ settings.text_copyright }}</span></div>
 </footer>
 
-{% if waDefault %}
-<a class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" href="{{ waDefault }}">
-  <svg class="wa-icon" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c0-.2-.3-.3-.6-.4z"/></svg><span class="wa-label">Chat with us</span>
+{% if waDefault and settings.show_whatsapp_float %}
+<a class="whatsapp-float" target="_blank" rel="noopener" aria-label="{{ settings.text_whatsapp_float }} (WhatsApp)" href="{{ waDefault }}">
+  <svg class="wa-icon" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c0-.2-.3-.3-.6-.4z"/></svg><span class="wa-label">{{ settings.text_whatsapp_float }}</span>
 </a>
 {% endif %}
 {% if settings.show_search %}
-<dialog class="search-dialog" aria-label="Search">
+<dialog class="search-dialog" aria-label="{{ settings.text_search }}" data-count="{{ settings.text_search_count }}" data-none="{{ settings.text_search_none }}" data-error="{{ settings.text_search_error }}">
   <form class="search-form" action="/search" role="search">
-    <input type="search" name="q" maxlength="100" placeholder="{{ wording.search_hint }}" aria-label="Search this website" autocomplete="off" autofocus>
+    <input type="search" name="q" maxlength="100" placeholder="{{ settings.text_search_hint or wording.search_hint }}" aria-label="{{ settings.text_search }}" autocomplete="off" autofocus>
     <button type="button" class="search-close" aria-label="Close search">×</button>
   </form>
   <p class="search-status" role="status"></p>

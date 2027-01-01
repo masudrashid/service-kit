@@ -2,6 +2,7 @@
 import path from 'node:path';
 import nunjucks from 'nunjucks';
 import { imageUrl } from './images.js';
+import { fontsUrl, isDark, siteLogo, themeStyle } from './theme.js';
 
 export function whatsappUrl(number, message = '') {
   const digits = String(number ?? '').replace(/\D/g, '');
@@ -38,6 +39,10 @@ export function richText(value) {
     .join('');
 }
 
+/** fill('Hi {name}', { name: 'Ana' }) -> 'Hi Ana'. Unknown names stay as they are. */
+export const fill = (text, values) =>
+  String(text ?? '').replace(/\{(\w+)\}/g, (match, name) => (Object.hasOwn(values, name) ? values[name] : match));
+
 /** Templates come from core first, then from the business type. */
 export function setupViews(app, extraViews) {
   const env = nunjucks.configure([path.join(import.meta.dirname, 'views'), extraViews], {
@@ -46,7 +51,7 @@ export function setupViews(app, extraViews) {
     noCache: process.env.NODE_ENV !== 'production',
   });
   env.addGlobal('whatsappUrl', whatsappUrl);
-  env.addGlobal('imageUrl', imageUrl);
+  for (const helper of [imageUrl, siteLogo, themeStyle, fontsUrl, isDark, fill]) env.addGlobal(helper.name, helper);
   env.addFilter('accentHeadline', (v) => new nunjucks.runtime.SafeString(accentHeadline(v)));
   env.addFilter('richText', (v) => new nunjucks.runtime.SafeString(richText(v)));
   // JSON for <script type="application/json">: "<" is escaped so content cannot close the tag.

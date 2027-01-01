@@ -1,5 +1,5 @@
 {% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
-{% macro navLink(url, name, iconName, label, section) %}<a href="{{ url }}"{% if section == name %} aria-current="page"{% endif %}>{{ icon(iconName) }}<span>{{ label }}</span></a>{% endmacro %}
+{% macro navLink(url, name, iconName, label, section, badge) %}<a href="{{ url }}"{% if section == name %} aria-current="page"{% endif %}>{{ icon(iconName) }}<span>{{ label }}</span>{% if badge %}<b class="badge" title="{{ badge }} new">{{ badge }}</b>{% endif %}</a>{% endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -23,7 +23,7 @@
     {{ navLink('/admin', 'dashboard', 'dashboard', 'Dashboard', section) }}
     {{ navLink('/admin/pages', 'pages', 'pages', 'Pages', section) }}
     {{ navLink('/admin/images', 'images', 'gallery', 'Photos', section) }}
-    {{ navLink('/admin/enquiries', 'enquiries', 'contact', 'Enquiries', section) }}
+    {{ navLink('/admin/enquiries', 'enquiries', 'contact', 'Enquiries', section, waiting) }}
     {{ navLink('/admin/settings', 'settings', 'settings', 'Brand & settings', section) }}
   </nav>
   <div class="account">

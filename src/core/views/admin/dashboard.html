@@ -8,7 +8,7 @@
 </section>
 <div class="stats">
   <a class="card stat" href="/admin/enquiries">{{ icon('contact') }}<span>Enquiries, last 7 days</span><strong>{{ week }}</strong></a>
-  <a class="card stat" href="/admin/enquiries">{{ icon('testimonials') }}<span>All enquiries</span><strong>{{ total }}</strong></a>
+  <a class="card stat" href="/admin/enquiries?status=new">{{ icon('testimonials') }}<span>New, not answered yet</span><strong>{{ waiting }}</strong></a>
   <a class="card stat" href="/admin/pages">{{ icon('pages') }}<span>Published pages</span><strong>{{ published }}<small> of {{ pageCount }}</small></strong></a>
   <a class="card stat" href="/admin/images">{{ icon('gallery') }}<span>Photos</span><strong>{{ photos }}</strong></a>
 </div>

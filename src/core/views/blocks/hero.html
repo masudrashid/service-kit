@@ -11,7 +11,7 @@
     <p class="hero-in" style="--d:2">{{ v.description }}</p>
     <div class="hero-actions hero-in" style="--d:3">
       {% if v.primary_label %}<a class="button" href="{{ v.primary_url }}">{{ v.primary_label }} <span>↗</span></a>{% endif %}
-      {% if waDefault %}<a class="button button-ghost" target="_blank" rel="noopener" href="{{ waDefault }}">{{ v.secondary_label or "WhatsApp us" }}</a>{% endif %}
+      {% if waDefault and v.secondary_label %}<a class="button button-ghost" target="_blank" rel="noopener" href="{{ waDefault }}">{{ v.secondary_label }}</a>{% endif %}
     </div>
   </div>
   {% if ticker.words.length %}<a class="scroll-cue" href="#{{ ticker.anchor }}" aria-label="Scroll to {{ ticker.anchor }}"><span></span></a>{% endif %}

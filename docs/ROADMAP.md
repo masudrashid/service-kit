@@ -46,11 +46,11 @@ CODE-02/03, README update.
 
 ## Phase 3 — Admin control (2–3 days) ← the core user requirement
 - Brand / Theme / Contact / Navigation / SEO / Features settings (validated colours, colour widget, font list,
-  presets, favicon, logo variants).
-- Menu management (header + footer columns, CTA; ✅ Node, with one footer column), social links repeatable.
+  presets, favicon, logo variants). ✅ Node
+- Menu management (header + footer columns, CTA), social links repeatable. ✅ Node
 - Reusable content, edited once and shown on many pages: Service, Package, Testimonial, FAQ, Location.
-- Enquiry inbox: status, filters, CSV export; search and email notification ✅ Node.
-- Remove every hardcoded string listed in BUG-04/05.
+- Enquiry inbox: status, filters, CSV export; search and email notification. ✅ Node
+- Remove every hardcoded string listed in BUG-04/05. ✅ Node
 - **Done when:** an admin can rebrand the site completely (name, logo, colours, fonts, menus, every headline)
   without touching code, and preview before publishing (live preview ✅ Node).
 

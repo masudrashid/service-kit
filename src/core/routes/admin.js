@@ -2,11 +2,10 @@ import express from 'express';
 import multer from 'multer';
 import { rateLimit } from 'express-rate-limit';
 import { cleanBody } from '../blocks.js';
-import { dailyCounts, listEnquiries } from '../enquiries.js';
-import { cleanFields } from '../fields.js';
+import { countByStatus, dailyCounts, enquiriesCsv, listEnquiries, STATUSES, updateEnquiry } from '../enquiries.js';
 import { addImage, deleteImage, getImage, listImages } from '../images.js';
 import { deletePage, getPage, getPageBySlug, listPages, savePage } from '../pages.js';
-import { getSettings, saveSettings, SETTINGS_FIELDS, SETTINGS_GROUPS } from '../settings.js';
+import { cleanSettings, getSettings, saveSettings, SETTINGS_GROUPS } from '../settings.js';
 import { checkCsrf, csrfToken, hashPassword, verifyPassword } from '../security.js';
 import { pageContext } from './public.js';
 
@@ -36,6 +35,7 @@ export function adminRoutes({ db, blocks, config }) {
       user: req.session.username,
       section: req.path.split('/')[1] || 'dashboard',
       brand: getSettings(db),
+      waiting: req.session.userId ? countByStatus(db).new : 0,
       notice,
       errors: [],
       ...data,
@@ -89,12 +89,11 @@ export function adminRoutes({ db, blocks, config }) {
       days,
       chartMax: Math.max(...days.map((day) => day.count)),
       week: days.slice(-7).reduce((sum, day) => sum + day.count, 0),
-      total: db.prepare('SELECT count(*) AS n FROM enquiries').get().n,
       published: pages.filter((page) => page.published).length,
       pageCount: pages.length,
       photos: db.prepare('SELECT count(*) AS n FROM images').get().n,
       home: pages.find((page) => page.slug === ''),
-      recent: listEnquiries(db, config.timeZone, 5),
+      recent: listEnquiries(db, config.timeZone, { limit: 5 }),
     });
   });
   router.get('/pages', (req, res) => render(req, res, 'pages', { pages: listPages(db) }));
@@ -108,7 +107,7 @@ export function adminRoutes({ db, blocks, config }) {
     if (Array.isArray(input)) {
       page = { slug: '', title: String(req.body.title ?? ''), intro: String(req.body.intro ?? ''), body: cleanBody(blocks, input).body };
     } else {
-      settings = { ...settings, ...cleanFields(SETTINGS_FIELDS, input, [], 'Settings') };
+      settings = cleanSettings({ ...settings, ...input });
     }
     return res.render('page', { ...pageContext({ db, blocks }, page ?? { title: '', body: [] }, settings), preview: true });
   });
@@ -179,12 +178,30 @@ export function adminRoutes({ db, blocks, config }) {
   });
 
   // --- Enquiries ---------------------------------------------------------------
+  const chosenStatus = (value) => (typeof value === 'string' && Object.hasOwn(STATUSES, value) ? value : '');
+  /** Back to the list the admin was looking at. */
+  const inbox = (req) => {
+    const status = chosenStatus(req.body.view);
+    return `/admin/enquiries${status && `?status=${status}`}`;
+  };
   router.get('/enquiries', (req, res) => {
-    render(req, res, 'enquiries', { enquiries: listEnquiries(db, config.timeZone) });
+    const status = chosenStatus(req.query.status);
+    render(req, res, 'enquiries', {
+      status, statuses: STATUSES, counts: countByStatus(db), enquiries: listEnquiries(db, config.timeZone, { status }),
+    });
+  });
+  router.get('/enquiries.csv', (req, res) => {
+    const status = chosenStatus(req.query.status);
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: config.timeZone });
+    res.attachment(`enquiries-${status || 'all'}-${day}.csv`).send(enquiriesCsv(db, config.timeZone, status));
+  });
+  router.post('/enquiries/:id', (req, res, next) => {
+    if (!updateEnquiry(db, Number(req.params.id), req.body)) return next();
+    return done(req, res, inbox(req), 'Enquiry updated.');
   });
   router.post('/enquiries/:id/delete', (req, res) => {
     db.prepare('DELETE FROM enquiries WHERE id = ?').run(Number(req.params.id));
-    done(req, res, '/admin/enquiries', 'Enquiry deleted.');
+    done(req, res, inbox(req), 'Enquiry deleted.');
   });
 
   // --- Own password ------------------------------------------------------------

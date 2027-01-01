@@ -52,17 +52,17 @@ To run two sites at once, give each its own `PORT` in its `.env`.
 - **Dashboard:** enquiry totals, enquiries per day and the latest messages.
 - **Pages:** with a live preview beside the form (on screens 1200px and wider). Create, edit, preview, publish and delete. Each page is a list of sections (hero, text, services,
   pricing, gallery, testimonials, call to action, enquiry form) that can be added, reordered and removed.
-- **Settings:** business name, tagline, logo, theme colours, WhatsApp, contact details, social links, header and
-  footer menus.
+- **Settings:** brand (name, logos, tab icon), theme (ready-made looks, colours, fonts, corners, motion), WhatsApp,
+  contact details, opening hours, social links, menus, search engine texts, features on or off, and all fixed wording.
 - **Photos:** drag-and-drop upload, and delete. Uploads are converted to resized WebP files.
-- **Enquiries:** search, reply by WhatsApp, phone or email, and delete.
+- **Enquiries:** status and private notes, filter, search, reply by WhatsApp, phone or email, CSV download, and delete.
 
 There is one admin role. There are no revisions or saved drafts of an already published page.
 
 ## Search
 The magnifier in the header searches published pages: services, packages, prices and text sections (`src/core/search.js`).
 Results appear while typing; `/search?q=...` is the same search as a page. It can be turned off under
-**Brand & settings > Navigation**.
+**Brand & settings > Features**.
 
 ## Packages PDF
 The pricing section has a download button that serves `/packages.pdf` (or `/<page>/packages.pdf`), built from the
@@ -89,7 +89,9 @@ test/           node:test suite
 - **Add a section type:** add an entry to `src/core/blocks.js` and a template `src/core/views/blocks/<type>.html`,
   or the same two files under `src/vehicle_services/` if only vehicle businesses need it.
   The admin form is generated from the entry.
-- **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template.
+- **Add a setting:** add a field in `src/core/settings.js`, then use `settings.<name>` in a template. Visible words in
+  core templates are settings too (`wording(...)`), so every site can change or translate them.
+- **Use theme colours:** take the CSS variables listed at the top of `site.css`, never fixed colours.
 - **Change the database:** append a migration to `MIGRATIONS` in `src/core/db.js`.
 - **Test:** `npm test`.
 

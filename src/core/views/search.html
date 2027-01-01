@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Search{% endblock %}
+{% block title %}{{ settings.text_search }}{% endblock %}
 {% block content %}
 <section class="page-hero"><div class="wrap">
-  <h1>Search</h1>
+  <h1>{{ settings.text_search }}</h1>
   <form class="search-form" action="/search" role="search">
-    <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="{{ wording.search_hint }}" aria-label="Search this website">
-    <button class="button">Search</button>
+    <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="{{ settings.text_search_hint or wording.search_hint }}" aria-label="{{ settings.text_search }}">
+    <button class="button">{{ settings.text_search }}</button>
   </form>
 </div></section>
 <section class="wrap search-page">
-  {% if query %}<p>{% if results.length %}{{ results.length }} result{{ "" if results.length == 1 else "s" }} for “{{ query }}”{% else %}Nothing found for “{{ query }}”. Try a shorter word, or <a href="/#contact">ask us</a>.{% endif %}</p>{% endif %}
+  {% if query %}<p>“{{ query }}” · {% if results.length %}{{ fill(settings.text_search_count, { count: results.length }) }}{% else %}{{ settings.text_search_none }}{% endif %}</p>{% endif %}
   <ul class="search-results">
     {% for r in results %}
     <li><a href="{{ r.url }}">

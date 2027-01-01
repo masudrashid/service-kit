@@ -129,8 +129,8 @@ button:hover, .button:hover { transform: translateY(-1px); box-shadow: 0 8px 24p
 .field { display: block; min-width: 0; font-size: 14px; font-weight: 600; }
 .field > span:first-child { display: block; margin-bottom: 6px; color: var(--muted); }
 .field > small { display: block; margin-top: 5px; }
-input:not([type='checkbox'], [type='color'], [type='file']), textarea { display: block; width: 100%; padding: 10px 12px; font: 400 15px/1.45 'DM Sans', sans-serif; color: var(--ink); background: #0c1422; border: 1px solid var(--line); border-radius: 10px; }
-input:not([type='checkbox']):focus, textarea:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px #21c7f333; }
+input:not([type='checkbox'], [type='color'], [type='file']), textarea, select { display: block; width: 100%; padding: 10px 12px; font: 400 15px/1.45 'DM Sans', sans-serif; color: var(--ink); background: #0c1422; border: 1px solid var(--line); border-radius: 10px; }
+input:not([type='checkbox']):focus, textarea:focus, select:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px #21c7f333; }
 textarea { resize: vertical; }
 input[type='file'] { max-width: 100%; font: 400 14px 'DM Sans', sans-serif; color: var(--muted); }
 input[type='file']::file-selector-button { margin-right: 12px; padding: 9px 16px; font: 700 14px 'DM Sans', sans-serif; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
@@ -142,9 +142,34 @@ input[type='checkbox']:checked::after { transform: translateX(20px); }
 .narrow { max-width: 420px; }
 .narrow .field, .login-card .field { margin-bottom: 16px; }
 
+/* Theme presets */
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.preset { justify-content: flex-start; gap: 10px; padding: 9px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.preset:hover { border-color: var(--action); }
+.preset-swatch { display: flex; overflow: hidden; border-radius: 6px; border: 1px solid var(--line); }
+.preset-swatch i { width: 15px; height: 24px; }
+
+/* Enquiry follow-up */
+.badge { margin-left: auto; padding: 1px 8px; border-radius: 99px; font-size: 12px; color: var(--on-action); background: var(--action); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tabs a { padding: 7px 14px; border-radius: 99px; color: var(--muted); font-size: 14px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); }
+.tabs a:hover { border-color: var(--action); text-decoration: none; }
+.tabs [aria-current] { color: var(--ink); background: var(--raised); border-color: var(--action); }
+.status-new { background: #0d3a4d; color: #7fdcf7; }
+.status-contacted { background: #43350f; color: #ffd479; }
+.status-booked { background: #14382a; color: var(--good); }
+.follow-up { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.follow-up label > span { display: block; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+.follow-up .notes { flex: 1; min-width: 200px; }
+.follow-up textarea { field-sizing: content; }
+
 /* Section cards */
 summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
+[data-editor-root] > details.card:not(.sortable) > summary { justify-content: space-between; }
+[data-editor-root] > details.card:not(.sortable) > summary::after { content: '+'; font-size: 22px; line-height: 1; color: var(--muted); }
+[data-editor-root] > details.card:not(.sortable)[open] > summary::after { content: '–'; }
+[data-editor-root] > details.card:not(.sortable) h2 { margin: 0; }
 .chart-table summary { display: list-item; list-style: disclosure-closed inside; }
 details.card { padding: 14px 16px; margin-bottom: 10px; transition: border-color 0.2s; }
 details.card:hover, details.card[open] { border-color: color-mix(in srgb, var(--primary) 55%, var(--line)); }

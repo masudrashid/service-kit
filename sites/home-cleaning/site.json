@@ -11,8 +11,7 @@
     "phone": "",
     "email": "",
     "address": "Dhanmondi, Dhaka",
-    "facebook_url": "",
-    "instagram_url": "",
+    "social_links": [],
     "nav_links": [
       {
         "label": "Services",
@@ -31,18 +30,23 @@
         "url": "/#contact"
       }
     ],
-    "footer_links": [
+    "footer_columns": [
       {
-        "label": "Services",
-        "url": "/#services"
-      },
-      {
-        "label": "Packages",
-        "url": "/#packages"
-      },
-      {
-        "label": "Gallery",
-        "url": "/#gallery"
+        "title": "Explore",
+        "links": [
+          {
+            "label": "Services",
+            "url": "/#services"
+          },
+          {
+            "label": "Packages",
+            "url": "/#packages"
+          },
+          {
+            "label": "Gallery",
+            "url": "/#gallery"
+          }
+        ]
       }
     ],
     "show_search": true,

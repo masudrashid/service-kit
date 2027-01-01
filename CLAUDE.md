@@ -21,7 +21,8 @@ Add `-- --site <name>` to work on another site than carwash.
   as `#RRGGBB`, links with `isSafeUrl`.
 - **Escaping:** Nunjucks autoescapes. Do not use `| safe`; `richText` and `accentHeadline` escape before adding tags.
   In `public/js/admin.js` use `textContent`/`value`, never `innerHTML`.
-- **No hardcoded business content in templates.** Use settings or block fields.
+- **No hardcoded business content or visible wording in templates.** Use settings (`wording()` in `settings.js`) or block fields.
+- **No fixed colours in `site.css`.** Use its variables; `src/core/theme.js` keeps text readable on any theme.
 - **One block = one entry in `blocks.js` + one template**, in `src/core/` or `src/vehicle_services/`. Every block works on every page.
 - **Layers:** `src/core/` never imports from or mentions vehicle services; demo content lives only in `sites/`.
 - **Every admin POST** goes through the CSRF and sign-in checks in `src/core/routes/admin.js`.

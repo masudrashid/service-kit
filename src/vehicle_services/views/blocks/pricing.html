@@ -1,10 +1,8 @@
 <section class="section section-soft"{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>
   <div class="wrap">
     <div class="section-head reveal"><div><div class="eyebrow">{{ v.eyebrow }}</div><h2>{{ v.title }}</h2></div>
-      {# Sections saved before this field existed have no value: show the button with the default label #}
-      {% set pdfLabel = v.pdf_label if v.pdf_label is defined else "Download price list (PDF)" %}
-      {% if pdfLabel and v.packages.length %}<a class="button button-ghost pdf-button" href="{{ '/' + page.slug if page.slug else '' }}/packages.pdf" download>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{{ pdfLabel }}
+      {% if v.pdf_label and v.packages.length %}<a class="button button-ghost pdf-button" href="{{ '/' + page.slug if page.slug else '' }}/packages.pdf" download>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{{ v.pdf_label }}
       </a>{% endif %}
     </div>
     <div class="pricing-grid">
@@ -16,7 +14,7 @@
         <p>{{ package.description }}</p>
         <ul>{% for feature in package.features %}<li>✓ {{ feature }}</li>{% endfor %}</ul>
         {% if waDefault %}
-        <a class="button{% if not package.featured %} button-dark{% endif %}" target="_blank" rel="noopener" href="{{ whatsappUrl(settings.whatsapp_number, 'Hello! I would like to enquire about the ' + package.name + ' package.') }}">{{ package.button_label or "Choose package" }} ↗</a>
+        <a class="button{% if not package.featured %} button-dark{% endif %}" target="_blank" rel="noopener" href="{{ whatsappUrl(settings.whatsapp_number, fill(v.whatsapp_message, { package: package.name })) }}">{{ package.button_label or "Choose package" }} ↗</a>
         {% endif %}
       </article>
       {% endfor %}

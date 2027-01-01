@@ -228,6 +228,11 @@ function control(field, value) {
     const input = el('input', { type: 'checkbox', checked: value === true });
     return { node: input, read: () => input.checked };
   }
+  if (field.type === 'select') {
+    const input = el('select', {}, ...field.options.map((option) => el('option', { value: option.value, textContent: option.label })));
+    input.value = value ?? field.default;
+    return { node: input, read: () => input.value };
+  }
   const long = field.type === 'textarea' || field.type === 'richtext' || field.type === 'strings';
   const input = el(long ? 'textarea' : 'input');
   if (long) input.rows = field.type === 'richtext' ? 8 : 3;
@@ -294,11 +299,38 @@ function sectionsEditor(root, { blocks, value }) {
   return () => [...list.children].map((child) => child.read());
 }
 
+/** One click fills in a whole look; nothing is saved until the admin saves. */
+function presetButtons(presets, apply) {
+  const row = el('div', { className: 'presets', role: 'group', ariaLabel: 'Ready-made themes' });
+  presets.forEach((preset) => {
+    const swatch = el('span', { className: 'preset-swatch' });
+    preset.swatch.forEach((color) => {
+      const dot = el('i');
+      dot.style.background = color;
+      swatch.append(dot);
+    });
+    row.append(el('button', { type: 'button', className: 'plain preset', onclick: () => apply(preset.values) }, swatch, el('span', { textContent: preset.label })));
+  });
+  return row;
+}
+
 function settingsEditor(root, { groups, value }) {
-  const readers = groups.map((group) => {
-    const fields = buildFields(group.fields, value);
-    root.append(el('section', { className: 'card' }, el('h2', { textContent: group.label }), fields.node));
-    return fields.read;
+  const errors = [...document.querySelectorAll('.errors li')].map((item) => item.textContent);
+  const hasError = (group) => group.fields.some((field) => errors.some((text) => text.includes(field.label)));
+  const readers = groups.map((group, i) => {
+    let fields = buildFields(group.fields, value);
+    const card = el('details', { className: 'card', open: i < 2 || hasError(group) }, el('summary', {}, el('h2', { textContent: group.label })));
+    if (group.presets) {
+      card.append(presetButtons(group.presets, (values) => {
+        const changedFields = buildFields(group.fields, { ...fields.read(), ...values });
+        fields.node.replaceWith(changedFields.node);
+        fields = changedFields;
+        changed();
+      }));
+    }
+    card.append(fields.node);
+    root.append(card);
+    return () => fields.read();
   });
   return () => Object.assign({}, ...readers.map((read) => read()));
 }
@@ -353,10 +385,6 @@ function createPreview(panel, form, read) {
       }
       page.addEventListener('click', (event) => event.target.closest('a, button') && event.preventDefault(), true);
       page.addEventListener('submit', (event) => event.preventDefault(), true);
-      if (!Array.isArray(value)) {
-        ['primary', 'accent', 'dark'].forEach((name) =>
-          page.documentElement.style.setProperty(`--${name}`, value[`${name}_color`]));
-      }
       next.contentWindow.scrollTo(0, frame?.contentWindow.scrollY ?? 0);
       stage.querySelectorAll('iframe').forEach((old) => old !== next && old.remove());
       frame = next;

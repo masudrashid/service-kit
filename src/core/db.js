@@ -36,6 +36,19 @@ const MIGRATIONS = [
   CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL);
   CREATE TABLE sessions (sid TEXT PRIMARY KEY, data TEXT NOT NULL, expires INTEGER NOT NULL);
   `,
+  // Enquiry status and notes. In the settings, the two fixed social links and the single footer menu become lists.
+  `
+  ALTER TABLE enquiries ADD COLUMN status TEXT NOT NULL DEFAULT 'new';
+  ALTER TABLE enquiries ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+  UPDATE settings SET data = json_set(data,
+    '$.social_links', json((
+      SELECT json_group_array(json_object('label', label, 'url', url)) FROM (
+        SELECT 'Facebook' AS label, data ->> '$.facebook_url' AS url
+        UNION ALL SELECT 'Instagram', data ->> '$.instagram_url'
+      ) WHERE coalesce(url, '') <> '')),
+    '$.footer_columns', json(CASE WHEN coalesce(json_array_length(data, '$.footer_links'), 0) = 0 THEN json('[]')
+      ELSE json_array(json_object('title', 'Explore', 'links', json_extract(data, '$.footer_links'))) END));
+  `,
 ];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 

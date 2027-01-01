@@ -2,11 +2,12 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { withAnchors } from '../blocks.js';
 import { notify, saveEnquiry, validateEnquiry } from '../enquiries.js';
-import { imageMap, imageUrl } from '../images.js';
+import { getImage, iconPng, imageMap, imageUrl } from '../images.js';
 import { getPageBySlug, publishedPages } from '../pages.js';
 import { search } from '../search.js';
 import { getSettings } from '../settings.js';
 import { sameOrigin } from '../security.js';
+import { themeStyle } from '../theme.js';
 
 /** Everything views/page.html needs. Also used by the admin's live preview. */
 export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
@@ -22,8 +23,6 @@ export function pageContext({ db, blocks }, page, settings = getSettings(db)) {
     path: `/${page.slug ?? ''}`,
   };
 }
-
-const THANKS = "Thanks! Your request has been received. We'll get back to you soon.";
 
 /** Only ever redirect to a path on this site. */
 function returnPath(req) {
@@ -53,31 +52,39 @@ export function publicRoutes({ db, blocks, config, send }) {
     limit: config.enquiryRateLimit,
     standardHeaders: false,
     legacyHeaders: false,
-    handler: (req, res) => back(req, res, 'error', 'Too many requests. Please try again later or contact us on WhatsApp.'),
+    handler: (req, res) => back(req, res, 'error', getSettings(db).text_form_too_many),
   });
 
   // The honeypot runs before the limiter: bots learn nothing and use no quota.
-  const honeypot = (req, res, next) => (req.body.website ? back(req, res, 'success', THANKS) : next());
+  const honeypot = (req, res, next) =>
+    req.body.website ? back(req, res, 'success', getSettings(db).text_form_thanks) : next();
 
   router.post('/enquiry', express.urlencoded({ extended: false, limit: '20kb' }), (req, res, next) => {
     req.body ??= {};
     if (!sameOrigin(req)) return res.status(403).send('Cross-site requests are not allowed.');
     return next();
   }, honeypot, limiter, async (req, res) => {
-    const { data, errors } = validateEnquiry(req.body);
+    const settings = getSettings(db);
+    const { data, errors } = validateEnquiry(req.body, settings);
     if (Object.keys(errors).length) {
       req.session.form = { data, errors };
-      return back(req, res, 'error', 'Please check the highlighted fields and try again.');
+      return back(req, res, 'error', settings.text_form_invalid);
     }
     saveEnquiry(db, data);
-    await notify(send, config, getSettings(db), data);
-    return back(req, res, 'success', THANKS);
+    await notify(send, config, settings, data);
+    return back(req, res, 'success', settings.text_form_thanks);
   });
 
   router.get('/theme.css', (req, res) => {
-    const s = getSettings(db); // values are validated as #RRGGBB when saved
     res.type('css').set('Cache-Control', 'no-cache');
-    res.send(`:root{--primary:${s.primary_color};--accent:${s.accent_color};--dark:${s.dark_color}}\n`);
+    res.send(`:root{${themeStyle(getSettings(db))}}\n`); // colours and fonts are checked when saved
+  });
+
+  // Browsers want a small PNG; the address changes with the picture, so it can be cached for long.
+  router.get('/favicon.png', async (req, res, next) => {
+    const image = getImage(db, getSettings(db).favicon);
+    if (!image) return next();
+    return res.type('png').set('Cache-Control', 'public, max-age=86400').send(await iconPng(config.dataDir, image));
   });
 
   // The search page, or JSON for the instant results in site.js.
@@ -86,7 +93,7 @@ export function publicRoutes({ db, blocks, config, send }) {
     if (!settings.show_search) return next();
     const query = (typeof req.query.q === 'string' ? req.query.q : '').trim().slice(0, 100);
     const images = imageMap(db);
-    const results = search(blocks, publishedPages(db), query).map(({ image, ...result }) => ({
+    const results = search(blocks, publishedPages(db), query, settings).map(({ image, ...result }) => ({
       ...result,
       photo: images.has(image) ? imageUrl(images.get(image), 'card') : '',
     }));
@@ -100,6 +107,7 @@ export function publicRoutes({ db, blocks, config, send }) {
     const page = getPageBySlug(db, slug);
     const previewing = req.session.userId && req.query.preview !== undefined;
     if (!page || (!page.published && !previewing)) return next();
+    res.locals.origin = `${req.protocol}://${req.get('host')}`; // share pictures need a full address
 
     // One-shot values stored by the enquiry handler.
     const { flash, form } = req.session;

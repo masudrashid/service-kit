@@ -18,7 +18,7 @@ CSS for all blocks is still in one file, `public/css/site.css`.
 ## Request flow
 - `GET /<slug>` (`src/core/routes/public.js`): load the page row, render `src/core/views/page.html`, which includes
   `blocks/<type>.html` (from either layer's `views/`) for each block in the page body.
-- `GET /theme.css`: the three theme colours as CSS variables.
+- `GET /theme.css`: the theme settings as CSS variables (`src/core/theme.js`). `GET /favicon.png`: the tab icon.
 - `GET /search`: searches published pages (`src/core/search.js`); HTML, or JSON for the instant results.
 - `GET /packages.pdf` and `/<slug>/packages.pdf`: price list built from the page's packages (`src/vehicle_services/packages-pdf.js`).
 - `POST /enquiry`: same-origin check, honeypot, rate limit, validation, save, email, redirect back.
@@ -36,6 +36,8 @@ CSS for all blocks is still in one file, `public/css/site.css`.
 ## Schema-driven admin
 The `blocks.js` files and `src/core/settings.js` describe fields. `public/js/admin.js` builds forms from that description and
 posts JSON; the server keeps only known keys and validates them (`cleanFields`). A new field needs no admin code.
+Content saved before a field existed gets that field's default when it is read (`withDefaults`), so adding a field needs no
+migration. Renaming or restructuring one does.
 
 ## Limits
 No page history, scheduled publishing, nested pages, user roles, image focal point or redirects.

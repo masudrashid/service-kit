@@ -16,9 +16,9 @@
         <div class="service-meta"><span>{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>{% if service.price %}<b>{{ service.price }}</b>{% endif %}</div>
         <h3>{{ service.title }}</h3>
         <p>{{ service.description }}</p>
-        {% if waDefault %}
-        {% set message = service.whatsapp_message or ("Hello! I'm interested in " + service.title + ". Could you please share details and pricing?") %}
-        <a class="text-link" target="_blank" rel="noopener" href="{{ whatsappUrl(settings.whatsapp_number, message) }}">Enquire on WhatsApp ↗</a>
+        {% if waDefault and v.whatsapp_label %}
+        {% set message = service.whatsapp_message or fill(v.whatsapp_message, { service: service.title }) %}
+        <a class="text-link" target="_blank" rel="noopener" href="{{ whatsappUrl(settings.whatsapp_number, message) }}">{{ v.whatsapp_label }} ↗</a>
         {% endif %}
       </div>
     </article>
