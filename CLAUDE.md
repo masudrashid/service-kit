@@ -2,7 +2,8 @@
 
 Setup and layout are in `README.md`. Deeper context: `docs/PROJECT_CONTEXT.md` (goal, decisions),
 `docs/ARCHITECTURE.md` (how the app is put together), `docs/DESIGN.md` (design target), `docs/ISSUES.md` (open issues by
-ID; update it when you fix one), `docs/ROADMAP.md` (what comes next).
+ID; update it when you fix one), `docs/ROADMAP.md` (what comes next). For people who run a site:
+`docs/ADMIN_GUIDE.md` (client), `docs/HOSTING.md`. Update them when the admin or the setup changes.
 
 ## Stack
 Node.js 24+ (ES modules), Express 5, Nunjucks, SQLite via `node:sqlite`, plain CSS and vanilla JS.
@@ -13,6 +14,7 @@ Node.js 24+ (ES modules), Express 5, Nunjucks, SQLite via `node:sqlite`, plain C
 ```
 npm run dev      npm test      npm run seed      npm run create-admin -- <user> <password>
 npm run backup   npm run restore -- latest   (docs/BACKUPS.md)
+npm run create-site -- <name> --preset mobile-mechanic
 Add `-- --site <name>` to work on another site than carwash.
 ```
 

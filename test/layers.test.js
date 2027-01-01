@@ -83,8 +83,8 @@ test('a new site is made from a preset, without anything private', async () => {
     fs.cpSync(path.join(SITES, 'mobile-mechanic'), path.join(sites, 'mechanic'), { recursive: true, filter: (file) => !/[\\/](data|backups|\.env)$/.test(file) });
     fs.writeFileSync(path.join(sites, 'mechanic/.env'), 'PORT=8005\nSESSION_SECRET=private-value\n');
     fs.mkdirSync(path.join(sites, 'mechanic/data'));
-    const business = 'Rahim & "Sons" $&';
-    const { folder, port } = createSite({ name: 'rahim-auto', preset: 'mechanic', business, sites });
+    const business = 'City & "Sons" $&';
+    const { folder, port } = createSite({ name: 'city-mechanic', preset: 'mechanic', business, sites });
     assert.equal(port, 8006);
     assert.deepEqual(fs.readdirSync(folder).sort(), ['.env', 'CREDITS.md', 'images', 'site.json']);
     const env = fs.readFileSync(path.join(folder, '.env'), 'utf8');
@@ -100,7 +100,7 @@ test('a new site is made from a preset, without anything private', async () => {
     assert.equal(getPageBySlug(db, '').body.find((block) => block.type === 'features').value.eyebrow, `WHY ${business.toUpperCase()}`);
     db.close();
 
-    for (const [input, message] of [[{ name: 'rahim-auto', preset: 'mechanic' }, /already exists/], [{ name: '../x', preset: 'mechanic' }, /lower-case/], [{ name: 'x', preset: 'nope' }, /Presets: mechanic/], [{}, /lower-case/]]) {
+    for (const [input, message] of [[{ name: 'city-mechanic', preset: 'mechanic' }, /already exists/], [{ name: '../x', preset: 'mechanic' }, /lower-case/], [{ name: 'x', preset: 'nope' }, /Presets: city-mechanic, mechanic/], [{}, /lower-case/]]) {
       assert.throws(() => createSite({ ...input, sites }), message);
     }
   } finally {

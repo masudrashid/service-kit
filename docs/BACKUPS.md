@@ -8,8 +8,7 @@ A backup is a folder with the database (pages, settings, enquiries, admin users)
 npm run backup                            the default site, carwash
 npm run backup -- --site home-cleaning    another site
 ```
-Add `--site <name>` to `npm run restore` in the same way.
-It is safe while the site is running. Each backup is checked before it counts, and saved as `sites/<name>/backups/backup-<UTC time>/`.
+`npm run restore` takes `--site <name>` too. A backup is safe to make while the site is running. Each one is checked before it counts, and saved as `sites/<name>/backups/backup-<UTC time>/`.
 The newest 14 are kept. Change this with `BACKUP_DIR` and `BACKUP_KEEP` in the site's `.env`.
 If anything goes wrong it prints `BACKUP FAILED` and exits with an error code.
 

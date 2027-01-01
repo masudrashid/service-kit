@@ -6,7 +6,7 @@ One Express process serving server-rendered HTML, with its own small admin. One 
 | Folder | Holds | May use |
 |---|---|---|
 | `src/core/` | Anything a service business needs | core only |
-| `src/vehicle_services/` | Services and packages blocks, their templates, packages PDF | core |
+| `src/vehicle_services/` | Services, packages and extras blocks, their templates, packages PDF | core |
 | `sites/<name>/` | One business: `site.json`, `images/`, sample PDF, and the private `.env`, `data/`, `backups/` | no code |
 
 `src/site.js` picks the site (`--site`, else `SITE`, else `carwash`) and loads its `.env`.
@@ -43,13 +43,13 @@ The mobile mechanic (urgent call-outs) needed these code changes; everything els
 | Table | Holds |
 |---|---|
 | `settings` | One JSON document, shaped by `SETTINGS_GROUPS` in `src/core/settings.js` |
-| `pages` | One row per page; `body` is a JSON list of `{type, value}` blocks; the homepage has slug `''` |
-| `items` | Shared content: one row per service, package, testimonial, FAQ or location, as JSON, with its order and visibility |
+| `pages` | One row per page; `own_page` keeps it in the one-page layout; `body` is a JSON list of `{type, value}` blocks; the homepage has slug `''` |
+| `items` | Shared content: one row per service, package, extra, testimonial, FAQ or location, as JSON, with its order and visibility |
 | `images` | Title and base file name; resized WebP files live in the site's `data/media/` |
 | `enquiries`, `users`, `sessions` | As named |
 
 ## Shared content (`src/core/content.js`)
-Services, packages, testimonials, FAQs and locations are entered once under **Content** and shown by any page.
+Services, packages, extras, testimonials, FAQs and locations are entered once under **Content** and shown by any page.
 - A **collection** describes one kind of item. Blocks use it with `items('<field>', COLLECTION)` in their fields; the admin
   then has a list for it without more code.
 - In a page body the field holds only `{ show: 'all' | 'chosen', ids }`. `resolveBody()` in `blocks.js` replaces it with the
@@ -69,7 +69,7 @@ reduced motion, motion "off" or in the preview. The before/after slider is a ran
 played: `videoEmbed()` accepts only YouTube and Vimeo, and the CSP in `app.js` allows only those two players.
 
 ## Limits
-No page history, scheduled publishing, nested pages, user roles, image focal point or redirects.
+No page history, scheduled publishing, nested pages, user roles, image focal point or custom redirects.
 Saving a published page changes the live site at once. Login and enquiry rate limits are in memory, so they are
 per process: run one process, or move them to a shared store.
 

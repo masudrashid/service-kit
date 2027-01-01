@@ -7,7 +7,7 @@ features.** Restructuring now is cheap because there is no production data.
 
 **Stack change (2026-12-29):** the project moved from Django + Wagtail to **Node.js (Express, Nunjucks, SQLite)** with its
 own small admin. The phases are unchanged; only stack-specific steps were reworded. "✅ Node" marks steps the Node version
-already covers. Phases 0, 1 and Demo 1 were done on Django (kept on the `django-stack` branch) and carried over.
+already covers. **Status (2027-01-01):** phases 0 to 5 and 7 are built; phase 6 is next. Phases 0, 1 and Demo 1 were done on Django (kept on the `django-stack` branch) and carried over.
 
 Work in phases; each ends with a runnable site and passing tests. Issue IDs refer to `ISSUES.md`.
 
@@ -18,7 +18,7 @@ Work in phases; each ends with a runnable site and passing tests. Issue IDs refe
 - **Done when:** `npm test` passes in CI.
 
 ## Demo hosting on Render ✅ ready 2026-12-22
-This uses the free Render plan via `render.yaml`. It is a self-resetting SQLite demo (README > Demo hosting on Render).
+This uses the free Render plan via `render.yaml`. It is a self-resetting SQLite demo (HOSTING.md > Render).
 Not confirmed yet: the first Render deploy of the Node version. The visitor's IP address is read through `TRUST_PROXY` (the number
 of proxies in front), so a client can no longer spoof it.
 
@@ -76,7 +76,7 @@ CODE-02/03, README update.
   `npm run backup` copied to a versioned S3 bucket (BACKUPS.md). Secrets in SSM Parameter Store / Secrets Manager.
 - Compute: **EC2** (decided). nginx (TLS via Let's Encrypt or an ALB + ACM) → the Node app (systemd);
   set `NODE_ENV=production` and `TRUST_PROXY=1`. Decide instance size per client cost.
-- Dockerfile, deploy docs; infra as code (CDK/Terraform) so a new client stack
+- Dockerfile, deploy docs (✅ Node: HOSTING.md, not yet tried on a real server); infra as code (CDK/Terraform) so a new client stack
   is one command.
 - Editor roles (the Node admin has a single role today): "Editor" group with no settings/users access; "Site admin" group.
 - **Done when:** deployed to a staging URL over HTTPS; the backup/restore procedure has been tested.
@@ -93,5 +93,5 @@ Blog · Online payments (bKash/SSLCommerz/Stripe) · Multi-site single deploymen
 template gallery/marketing site for selling the templates.
 
 ## Immediate next step suggestion
-Phases 0 and 1 are done. Confirm the first Render deploy of the Node version, then continue with the remaining steps of
-**Phase 2** and **Phase 3** (admin control, the core user requirement).
+**Phase 6:** put one site on a staging address with HOSTING.md, rehearse a restore there, then add the Editor role. Also open: the user's sign-off on
+the design and the demo (phases 4 and 5), real client photos, and the first Render deploy of the Node version.
